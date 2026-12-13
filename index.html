@@ -76,6 +76,7 @@
   .call { background: var(--ok); } .wa { background: #25d366; }
   .phone { text-align: center; color: var(--hint); font-size: 13px; margin-top: 6px; }
   .hidden { display: none !important; }
+  .hint { font-size: 12px; color: var(--hint, #888); margin: -4px 0 8px; }
 </style>
 </head>
 <body>
@@ -131,7 +132,9 @@
 <script>
 // Веб-приложение Apps Script проекта «Уведомления Telegram» (MiniApp.gs, функция doGet)
 var API_URL = 'https://script.google.com/macros/s/AKfycbzK700p2dlIPdHK6f7BKc-cWt-03vKcSTOI6H4nwRnJ_aJy6xO8a4xEm4idfahi8XnZ/exec';
-var KOREA_CARS = 'https://korea-cars.com/report/'; // + VIN: открывается проверка с уже вставленным VIN
+// Бесплатная проверка на главной korea-cars.com. Адреса с готовым VIN у неё нет,
+// поэтому VIN копируем в буфер, а пользователь вставляет его в поле на сайте.
+var KOREA_CARS = 'https://korea-cars.com/#check';
 
 var tg = window.Telegram && Telegram.WebApp;
 var $ = function (id) { return document.getElementById(id); };
@@ -152,7 +155,11 @@ function badge(c) {
 }
 function isPass(c) { return c.kind === 'ok' || c.kind === 'seller'; }
 // Ссылка на korea-cars.com с VIN — только если VIN есть и машина проходная
-function koreaUrl(c) { var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); return v.length === 17 && isPass(c) ? KOREA_CARS + v : ''; }
+function koreaUrl(c) { var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); return v.length === 17 && isPass(c) ? v : ''; }
+function copyText(t, done) {
+  function fb() { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fb); else fb();
+}
 function photoOf(c) { return c.photos && c.photos.length ? c.photos[0] : ''; }
 function waUrl(c, phone) {
   var t = 'Здравствуйте! Пишу по объявлению: ' + name(c) + (c.year ? ', ' + c.year : '') + (c.price ? ', ' + fmt(c.price) + ' $' : '') + (c.url ? '\n' + c.url : '');
@@ -380,12 +387,15 @@ function openCar(id) {
       '<a class="wa" id="open-wa" href="' + esc(waUrl(c, phone)) + '" target="_blank">WhatsApp</a></div>' +
       '<div class="phone">' + esc((c.phones || []).join(', ')) + '</div>' : '') +
     '<div class="btns">' +
-    (ku ? '<button class="btn" id="open-kc">Проверить VIN на korea-cars.com</button>' : '') +
+    (ku ? '<button class="btn" id="open-kc">Бесплатно проверить VIN на korea-cars.com</button><div class="hint" id="kc-hint">VIN скопируется, вставьте его в поле на сайте и нажмите «Начать проверку».</div>' : '') +
     (c.url ? '<button class="btn' + (ku ? ' sec' : '') + '" id="open-ad">Открыть объявление</button>' : '') +
     '<button class="btn sec" id="back">Назад к списку</button></div></div>';
   show('detail');
   if ($('open-wa') && tg && tg.initData) $('open-wa').onclick = function (e) { e.preventDefault(); tg.openLink(this.href); };
-  if ($('open-kc')) $('open-kc').onclick = function () { openUrl(ku); };
+  if ($('open-kc')) $('open-kc').onclick = function () {
+    copyText(ku, function () { $('kc-hint').textContent = 'VIN ' + ku + ' скопирован. Вставьте его в поле на сайте.'; });
+    openUrl(KOREA_CARS);
+  };
   if ($('open-ad')) $('open-ad').onclick = function () { openUrl(c.url); };
   $('back').onclick = closeCar;
   if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeCar); }
