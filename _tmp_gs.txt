@@ -1,0 +1,573 @@
+/**
+ * Telegram Mini App «Проходные авто КГ → РБ» — сервер (тестовая версия).
+ * Отдаёт приложению каталог проходных машин из таблицы в виде JSON.
+ *
+ * Как подключить (один раз):
+ * 1. Файл лежит в проекте «Уведомления Telegram» рядом с Код.gs и Razdely.gs
+ *    (там уже есть BOT_TOKEN и CHAT_ID в свойствах скрипта).
+ * 2. Запустить maSetup — создаст лист «Клиенты», если его нет.
+ * 3. «Управление развертываниями» → существующее веб-приложение (то же, что вебхук бота) →
+ *    «Новая версия». Адрес …/exec не меняется.
+ *
+ * Доступ: каждый запрос несёт initData от Telegram, подпись проверяется токеном бота.
+ * Пускаем администратора (CHAT_ID) и тех, кто есть в листе «Клиенты» с непросроченной датой.
+ * Фильтр по тарифу делается здесь, на сервере: чужие объявления в приложение не уходят.
+ * Бота не трогает: вебхук не ставится, кнопки разделов работают как раньше.
+ */
+
+var MA_SPREADSHEET_ID = '1DMYsDvrzUHouKbmikAVU0cT5ZrhvmOcRyezeXjdAbNw';
+var MA_CLIENTS = 'Клиенты';
+var MA_CACHE_KEY = 'ma_catalog_v6';
+// Адрес веб-приложения (развёртывание «Telegram webhook»), страница приложения = этот адрес + ?app=1
+var MA_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzK700p2dlIPdHK6f7BKc-cWt-03vKcSTOI6H4nwRnJ_aJy6xO8a4xEm4idfahi8XnZ/exec';
+// Страница приложения на GitHub Pages (без плашки Google). Запасной вариант: MA_EXEC_URL + '?app=1'.
+var MA_PAGE_URL = 'https://muginbydw.github.io/avto-app/';
+var MA_CACHE_SEC = 300; // каталог пересобирается не чаще раза в 5 минут
+
+// Лист таблицы → марка и модель
+var MA_SHEETS = [
+  { sheet: 'Kia carnival',     brand: 'Kia',     model: 'Carnival' },
+  { sheet: 'Kia Sorento',      brand: 'Kia',     model: 'Sorento' },
+  { sheet: 'Kia Sportage',     brand: 'Kia',     model: 'Sportage' },
+  { sheet: 'Hyundai Santa Fe', brand: 'Hyundai', model: 'Santa Fe' },
+  { sheet: 'Hyundai Palisade', brand: 'Hyundai', model: 'Palisade' },
+  { sheet: 'bmw',              brand: 'BMW',     model: 'X5' }
+];
+
+// ---------- вход ----------
+// doPost в этом проекте занят вебхуком бота (Razdely.gs), поэтому приложение ходит через doGet:
+// …/exec?initData=<строка от Telegram>. Без initData отвечает «сервис жив».
+// …/exec?app=1 — страница приложения; данные она берёт через maApi (google.script.run).
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  // ?app=1 — сама страница приложения (файл MiniAppPage.html в этом проекте); её адрес стоит в кнопке бота
+  if (p.app) {
+    return HtmlService.createHtmlOutputFromFile('MiniAppPage')
+      .setTitle('Проходные авто КГ → РБ')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+  if (!p.initData) return maJson_({ ok: true, service: 'mini-app', time: new Date().toISOString() });
+  try { return maJson_(maHandle_(p)); }
+  catch (err) { console.log(err); return maJson_({ ok: false, error: 'server' }); }
+}
+
+/**
+ * Вызов со страницы через google.script.run (когда страница отдаётся из Apps Script).
+ * raw — либо готовая initData, либо весь «хвост» адреса после # (Google может отдать его
+ * уже раскодированным, поэтому разбираем здесь и пробуем оба варианта).
+ */
+function maApi(raw) {
+  try {
+    var cands = maInitCandidates_(String(raw || ''));
+    var res = { ok: false, error: 'auth' };
+    for (var i = 0; i < cands.length; i++) {
+      res = maHandle_({ initData: cands[i] });
+      if (res.error !== 'auth') return res;
+    }
+    // для отладки пишем в журнал только названия полей, без значений
+    console.log('auth fail: len=' + raw.length + ' cands=' + cands.length + ' keys=' +
+      cands.map(function (c) { return c.split('&').map(function (kv) { return kv.split('=')[0]; }).join(','); }).join(' | '));
+    return res;
+  } catch (err) { console.log(err); return { ok: false, error: 'server' }; }
+}
+
+function maInitCandidates_(raw) {
+  var s = raw.replace(/^#/, ''), out = [];
+  var i = s.indexOf('tgWebAppData=');
+  if (i >= 0) {
+    s = s.slice(i + 'tgWebAppData='.length);
+    var j = s.search(/&tgWebApp(?!Data)[A-Za-z]*=/);
+    if (j >= 0) s = s.slice(0, j);
+  }
+  function add(x) { if (x && out.indexOf(x) < 0) out.push(x); }
+  if (/%26|%3D/i.test(s) && !/&hash=/.test(s)) { try { add(decodeURIComponent(s)); } catch (e) {} }
+  add(s);
+  return out;
+}
+
+function maJson_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function maHandle_(req) {
+  var user = maCheckInitData_(String(req.initData || ''), maProp_('BOT_TOKEN'));
+  if (!user) return { ok: false, error: 'auth' };
+  var access = maAccess_(user);
+  if (!access) return { ok: false, error: 'no_access', user: { id: user.id, username: user.username || '' } };
+  var cars = maCatalog_().filter(function (c) { return maAllowed_(c, access.rules); });
+  if (req.action === 'comments' || req.action === 'comment') return maComments_(req, user, cars);
+  return {
+    ok: true,
+    user: { id: user.id, first_name: user.first_name || '', username: user.username || '' },
+    tariff: access.tariff, until: access.until, cars: cars, updated: maNow_(), ccount: maCommentCounts_()
+  };
+}
+
+function maProp_(k) { return PropertiesService.getScriptProperties().getProperty(k); }
+function maNow_() { return Utilities.formatDate(new Date(), 'Asia/Bishkek', 'dd.MM.yyyy HH:mm'); }
+
+// ---------- проверка подписи Telegram ----------
+
+/** Возвращает объект user или null. Подпись: HMAC_SHA256(HMAC_SHA256("WebAppData", token), строка). */
+function maCheckInitData_(initData, token) {
+  if (!initData || !token) return null;
+  var pairs = {}, hash = '';
+  initData.split('&').forEach(function (kv) {
+    var i = kv.indexOf('=');
+    if (i < 0) return;
+    var k = decodeURIComponent(kv.slice(0, i)), v = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, '%20'));
+    if (k === 'hash') hash = v; else pairs[k] = v;
+  });
+  if (!hash) return null;
+  var check = Object.keys(pairs).sort().map(function (k) { return k + '=' + pairs[k]; }).join('\n');
+  var secret = Utilities.computeHmacSha256Signature(Utilities.newBlob(token).getBytes(), Utilities.newBlob('WebAppData').getBytes());
+  var sig = Utilities.computeHmacSha256Signature(Utilities.newBlob(check).getBytes(), secret);
+  if (maHex_(sig) !== String(hash).toLowerCase()) return null;
+  var age = Date.now() / 1000 - Number(pairs.auth_date || 0);
+  if (!(age < 24 * 3600)) return null;
+  try { return JSON.parse(pairs.user || 'null'); } catch (e) { return null; }
+}
+
+function maHex_(bytes) {
+  return bytes.map(function (b) { var h = (b & 0xff).toString(16); return h.length < 2 ? '0' + h : h; }).join('');
+}
+
+// ---------- доступ и тарифы ----------
+
+/** Админ видит всё. Клиент — строка в «Клиенты» с его tg_id и непросроченной датой «оплачено до». */
+function maAccess_(user) {
+  var id = String(user.id);
+  if (id === String(maProp_('CHAT_ID'))) return { tariff: 'Администратор', until: '', rules: ['*'] };
+  var sh = SpreadsheetApp.openById(MA_SPREADSHEET_ID).getSheetByName(MA_CLIENTS);
+  if (!sh || sh.getLastRow() < 2) return null;
+  var vals = sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues();
+  var today = Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyyMMdd');
+  for (var i = 0; i < vals.length; i++) {
+    var r = vals[i];
+    if (String(r[0]).replace(/\D/g, '') !== id) continue;
+    var until = r[5], untilKey = maDayKey_(until);
+    if (untilKey && untilKey < today) return null; // срок истёк
+    var rules = String(r[4] || '').split(';').map(function (s) { return s.trim().toLowerCase(); }).filter(String);
+    if (!rules.length) return null;
+    // заодно запоминаем username, если его не было
+    if (user.username && !r[1]) sh.getRange(i + 2, 2).setValue('@' + user.username);
+    return {
+      tariff: String(r[3] || ''),
+      until: until instanceof Date ? Utilities.formatDate(until, 'Asia/Bishkek', 'dd.MM.yyyy') : String(until || ''),
+      rules: rules
+    };
+  }
+  return null;
+}
+
+function maDayKey_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Bishkek', 'yyyyMMdd');
+  var m = String(v || '').match(/(\d{2})\.(\d{2})\.(\d{4})/);
+  return m ? m[3] + m[2] + m[1] : '';
+}
+
+/** Правило тарифа: «*», «kia», «kia sorento», «sorento iv» и т.п. Совпадение по началу слов. */
+function maAllowed_(car, rules) {
+  var g = String(car.gen || ''), m = car.model;
+  var noBrand = (g.toLowerCase().indexOf(m.toLowerCase()) === 0 ? g : m + (g ? ' ' + g : '')).toLowerCase();
+  var full = (car.brand + ' ' + noBrand).toLowerCase();
+  return rules.some(function (r) {
+    if (r === '*') return true;
+    return maStarts_(full, r) || maStarts_(noBrand, r);
+  });
+}
+function maStarts_(text, rule) {
+  if (text.indexOf(rule) !== 0) return false;
+  var next = text.charAt(rule.length);
+  return next === '' || next === ' ';
+}
+
+// ---------- каталог ----------
+
+function maCatalog_() {
+  var cache = CacheService.getScriptCache();
+  var n = Number(cache.get(MA_CACHE_KEY + '_n') || 0);
+  if (n) {
+    var parts = cache.getAll(Array.apply(null, Array(n)).map(function (_, i) { return MA_CACHE_KEY + '_' + i; }));
+    var s = '';
+    for (var i = 0; i < n; i++) { var p = parts[MA_CACHE_KEY + '_' + i]; if (p == null) { s = null; break; } s += p; }
+    if (s) return JSON.parse(s);
+  }
+  var cars = maClean_(maBuildCatalog_());
+  var str = JSON.stringify(cars), chunk = 90000, put = {}, k = 0;
+  for (var j = 0; j < str.length; j += chunk) put[MA_CACHE_KEY + '_' + (k++)] = str.slice(j, j + chunk);
+  put[MA_CACHE_KEY + '_n'] = String(k);
+  try { cache.putAll(put, MA_CACHE_SEC); } catch (e) { console.log(e); }
+  return cars;
+}
+
+/** Сбросить кэш вручную (например, после правки таблицы). */
+function maClearCache() {
+  var c = CacheService.getScriptCache(), n = Number(c.get(MA_CACHE_KEY + '_n') || 0);
+  var keys = [MA_CACHE_KEY + '_n'];
+  for (var i = 0; i < n; i++) keys.push(MA_CACHE_KEY + '_' + i);
+  c.removeAll(keys);
+}
+
+/** Чистка для показа: убираем служебные пометки и дубли (одна машина — одна карточка). */
+function maClean_(cars) {
+  var seen = {}, out = [];
+  cars.forEach(function (c) {
+    if (c.passText) c.passText = String(c.passText).replace(/[,;]?\s*алексей\s+перепровер\S*/ig, '').replace(/\s+$/, '');
+    if (c.note) c.note = String(c.note).split(/\s*;\s*/).filter(function (x) {
+      return x && !/таблиц|строк[аеиуой]*\s*№?\s*\d|\bлист|дубл|^№\s*\d|см\.\s*(стр|№|выше|ниже)/i.test(x);
+    }).join('; ');
+    var vin = String(c.vin || '').replace(/\s/g, '').toUpperCase();
+    var keys = [];
+    if (vin.length >= 11) keys.push('v:' + vin);
+    if (c.url) keys.push('l:' + String(c.url).replace(/[?#].*$/, '').replace(/\/$/, ''));
+    if (keys.some(function (k) { return seen[k]; })) return;
+    keys.forEach(function (k) { seen[k] = 1; });
+    out.push(c);
+  });
+  maApplyTop_(out);
+  return out;
+}
+
+// ---------- ТОП-объявления ----------
+// Лист «ТОП»: в столбец A вставьте ссылку на объявление или VIN. Дату начала сервер поставит сам (сегодня),
+// конец = начало + 7 дней. После конца машина сама выходит из ТОПа. Чтобы снять раньше, удалите строку.
+var MA_TOP = 'ТОП', MA_TOP_DAYS = 7;
+function maTopSheet_() {
+  var ss = SpreadsheetApp.openById(MA_SPREADSHEET_ID), sh = ss.getSheetByName(MA_TOP);
+  if (!sh) {
+    sh = ss.insertSheet(MA_TOP);
+    sh.appendRow(['Ссылка на объявление или VIN', 'Начало ТОП', 'Конец ТОП', 'Заметка']);
+    sh.setFrozenRows(1); sh.setColumnWidth(1, 420);
+  }
+  return sh;
+}
+function maDate_(s) { var m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
+function maFmtDate_(d) { return Utilities.formatDate(d, 'Asia/Bishkek', 'dd.MM.yyyy'); }
+function maApplyTop_(cars) {
+  try {
+    var sh = maTopSheet_(), v = sh.getDataRange().getDisplayValues(), today = new Date(), now = today.getTime();
+    var norm = function (u) { return String(u || '').trim().replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase(); };
+    for (var r = 1; r < v.length; r++) {
+      var key = String(v[r][0] || '').trim(); if (!key) continue;
+      var start = maDate_(v[r][1]);
+      if (!start) { start = new Date(today.getFullYear(), today.getMonth(), today.getDate()); sh.getRange(r + 1, 2).setValue(maFmtDate_(start)); }
+      var end = new Date(start.getTime() + MA_TOP_DAYS * 864e5);
+      if (v[r][2] !== maFmtDate_(end)) sh.getRange(r + 1, 3).setValue(maFmtDate_(end));
+      if (now >= end.getTime() || now < start.getTime()) continue;
+      var k = norm(key), kv = key.replace(/\s/g, '').toUpperCase();
+      cars.forEach(function (c) {
+        var hit = (c.url && norm(c.url) === k) || (kv.length >= 11 && String(c.vin || '').replace(/\s/g, '').toUpperCase() === kv) || c.id === key;
+        if (hit) { c.top = true; c.topUntil = maFmtDate_(new Date(end.getTime() - 864e5)); }
+      });
+    }
+  } catch (e) { console.error('maApplyTop_: ' + e); }
+}
+
+function maBuildCatalog_() {
+  var ss = SpreadsheetApp.openById(MA_SPREADSHEET_ID), out = [];
+  MA_SHEETS.forEach(function (cfg) {
+    var sh = ss.getSheetByName(cfg.sheet);
+    if (!sh) return;
+    var rng = sh.getDataRange();
+    maRows_(rng.getDisplayValues(), rng.getRichTextValues(), rng.getFormulas(), cfg).forEach(function (c) { out.push(c); });
+  });
+  return out;
+}
+
+/** Разбор листа: только активные объявления с проходной «да», «проверить» или «станет <дата>». */
+function maRows_(vals, rich, formulas, cfg) {
+  var head = vals[0].map(function (h) { return String(h).trim(); });
+  function col(re) { for (var i = 0; i < head.length; i++) if (re.test(head[i])) return i; return -1; }
+  var c = {
+    n: col(/^№$/), src: col(/^Источник$/), gen: col(/^(Поколение|Кузов)$/), fuel: col(/^Топливо$/),
+    year: col(/^Год$/), km: col(/^Пробег/), price: col(/^Цена/), city: col(/^Город$/), seller: col(/^Продавец$/),
+    plate: col(/^Госномер$/), vin: col(/^VIN$/), link: col(/^Ссылка$/), first: col(/^Впервые замечено/),
+    status: col(/^Статус$/), oldPrice: col(/^Прошлая цена/), reg: col(/tolom/i), pass: col(/^Проходная$/),
+    note: col(/^Примечание/), passSince: col(/^Проходная с$/),
+    mod: col(/^Модификация/), gearCol: col(/^Коробка/), drive: col(/^Привод/), equip: col(/^Комплектация/), comment: col(/^Комментарий продавца/),
+    photo: col(/^Фото/), phone: col(/^Телефон продавца/)
+  };
+  function g(v, k) { return c[k] >= 0 && v[c[k]] != null ? String(v[c[k]]).trim() : ''; }
+  var today = new Date(), rows = [];
+  for (var r = 1; r < vals.length; r++) {
+    var v = vals[r];
+    if (!g(v, 'n')) continue;
+    var st = g(v, 'status').toLowerCase();
+    if (st && !/актив/.test(st)) continue; // снято, продано и т.п.
+    var pass = g(v, 'pass'), pl = pass.toLowerCase(), kind = '', soonDate = '', days = null;
+    var dm = pass.match(/станет\s+(\d{2}\.\d{2}\.\d{4})/i);
+    if (/^да/.test(pl)) kind = /со слов|перепровер/.test(pl) ? 'seller' : 'ok';
+    else if (/^проверить/.test(pl)) kind = 'seller';
+    else if (dm) {
+      kind = 'soon'; soonDate = dm[1];
+      var d = dm[1].split('.');
+      days = Math.ceil((new Date(+d[2], +d[1] - 1, +d[0]) - today) / 86400000);
+      if (days <= 0) { kind = 'ok'; days = 0; } // срок уже наступил
+    }
+    if (!kind) continue;
+
+    var url = '';
+    if (c.link >= 0) {
+      url = (rich && rich[r][c.link] && rich[r][c.link].getLinkUrl()) || '';
+      if (!url) { var mm = String((formulas && formulas[r][c.link]) || '').match(/HYPERLINK\("([^"]+)"/i); if (mm) url = mm[1]; }
+      if (!url && /^https?:\/\//.test(g(v, 'link'))) url = g(v, 'link');
+    }
+    var gen = g(v, 'gen');
+    var eng = maEngine_(g(v, 'fuel'), g(v, 'mod') + ' ' + g(v, 'note'));
+    var gc = g(v, 'gearCol').toLowerCase();
+    if (gc) eng.gear = /робот|amt|dct/.test(gc) ? 'Робот' : /вариат|cvt/.test(gc) ? 'Вариатор' : /механ|mt/.test(gc) ? 'Механика' : /автомат|at/.test(gc) ? 'Автомат' : eng.gear;
+    var since = g(v, 'passSince') || soonDate || ((pass.match(/с\s+(\d{2}\.\d{2}\.\d{4})/) || [])[1] || '');
+    rows.push({
+      id: cfg.sheet + '#' + g(v, 'n'),
+      n: g(v, 'n'), brand: cfg.brand, model: cfg.model, gen: gen,
+      fuel: eng.fuel, vol: eng.vol, engine: eng.engine, gear: eng.gear, year: maNum_(g(v, 'year')), km: maNum_(g(v, 'km')), price: maNum_(g(v, 'price')),
+      oldPrice: maNum_(g(v, 'oldPrice')), city: g(v, 'city'), seller: g(v, 'seller'), src: g(v, 'src'),
+      plate: g(v, 'plate'), vin: g(v, 'vin'), url: url, first: g(v, 'first'), reg: g(v, 'reg'),
+      kind: kind, days: days, passText: pass, passSince: since, note: g(v, 'note'),
+      mod: g(v, 'mod'), drive: g(v, 'drive'), equip: g(v, 'equip'), comment: g(v, 'comment'),
+      photos: (g(v, 'photo').match(/https?:\/\/[^\s;,]+/g) || []).slice(0, 12),
+      phones: g(v, 'phone').split(/[;,\n]+/).map(maPhone_).filter(String)
+    });
+  }
+  return rows;
+}
+
+/**
+ * Двигатель и коробка: отдельных колонок нет, поэтому берём из «Топливо» (у BMW) и «Примечания»,
+ * где пишут «2.2d AT (200 л.с.)», «8-speed 2.0d AT», «2 л», «дизель 2.0 т», «30d 3.0d» и т.п.
+ */
+function maEngine_(fuelCol, note) {
+  var t = String(note || ''), f = String(fuelCol || '').toLowerCase(), vol = '', fuel = '', gear = '';
+  var m = t.match(/(?:^|[^\d.,])(\d)[.,](\d)\s*(d|i|t|т|л|tdi|crdi|gdi|t-gdi)?(?![\d])/i);
+  if (m) vol = m[1] + '.' + m[2];
+  else { m = t.match(/(?:^|[^\d.,])(\d)\s*л(?![а-я])/i); if (m) vol = m[1] + '.0'; }
+  var suf = m && m[3] ? m[3].toLowerCase() : '';
+  if (/дизел/.test(f)) fuel = 'дизель';
+  else if (/бенз/.test(f)) fuel = 'бензин';
+  else if (/гибрид/.test(f)) fuel = 'гибрид';
+  else if (/дизел|crdi|\bdiesel/i.test(t) || suf === 'd' || suf === 'tdi' || suf === 'crdi') fuel = 'дизель';
+  else if (/гибрид|hybrid/i.test(t)) fuel = 'гибрид';
+  else if (/бенз|gdi|mpi|petrol/i.test(t)) fuel = 'бензин';
+  else if (/(?:^|[^а-яё])газ(?![а-яё])|\bLPI\b|\bLPG\b/i.test(t)) fuel = 'газ';
+  if (/\bAMT\b|робот|\bDCT\b/i.test(t)) gear = 'Робот';
+  else if (/\bCVT\b|вариатор/i.test(t)) gear = 'Вариатор';
+  else if (/\bMT\b|механ|МКПП/i.test(t)) gear = 'Механика';
+  else if (/\bAT\b|автомат|АКПП|\d-speed/i.test(t)) gear = 'Автомат';
+  return { vol: vol, fuel: fuel, engine: [vol, fuel].filter(String).join(' '), gear: gear };
+}
+
+/** Телефон → +996XXXXXXXXX (кыргызские 0XXX… и 996… приводим к одному виду). */
+function maPhone_(s) {
+  var d = String(s || '').replace(/\D/g, '');
+  if (/^0\d{9}$/.test(d)) d = '996' + d.slice(1);
+  if (/^\d{9}$/.test(d)) d = '996' + d;
+  return d.length >= 10 ? '+' + d : '';
+}
+
+function maNum_(s) { var n = Number(String(s).replace(/[^\d]/g, '')); return n || 0; }
+
+// ---------- настройка ----------
+
+/** Один раз: создаёт лист «Клиенты» с заголовками, если его нет. */
+function maSetup() {
+  var ss = SpreadsheetApp.openById(MA_SPREADSHEET_ID);
+  var sh = ss.getSheetByName(MA_CLIENTS);
+  if (!sh) {
+    sh = ss.insertSheet(MA_CLIENTS);
+    sh.getRange(1, 1, 1, 7).setValues([['tg_id', 'username', 'телефон', 'тариф', 'разрешено (марка/модель/поколение через ;)', 'оплачено до', 'заметка']])
+      .setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange('A:A').setNumberFormat('@');
+  }
+  maClearCache();
+  console.log('Готово. Админ (CHAT_ID) видит всё. Машин в каталоге: ' + maBuildCatalog_().length);
+}
+
+/**
+ * Ставит кнопку «Каталог» слева от поля ввода в чате с ботом.
+ * forAll = false — только в чате администратора (CHAT_ID); true — у всех, кто пишет боту.
+ */
+function maSetMenuButton(forAll) {
+  // ?v= — новый адрес при каждой установке, чтобы Telegram не показывал старую копию страницы
+  var url = MA_PAGE_URL + '?v=' + Date.now();
+  var payload = { menu_button: { type: 'web_app', text: 'Каталог', web_app: { url: url } } };
+  if (forAll !== true) payload.chat_id = Number(maProp_('CHAT_ID'));
+  var res = UrlFetchApp.fetch('https://api.telegram.org/bot' + maProp_('BOT_TOKEN') + '/setChatMenuButton', {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true
+  });
+  console.log('setChatMenuButton: ' + res.getContentText() + ' → ' + url);
+}
+
+/** Кнопка «Каталог» для всех пользователей бота (когда будете звать тестировщиков). */
+function maSetMenuButtonForAll() { maSetMenuButton(true); }
+
+/**
+ * Ответ на /start: сообщение с большой кнопкой «Открыть каталог» (открывает Mini App).
+ * Вызывается из обработчика /start в Razdely.gs одной строкой: maStartReply(chatId);
+ */
+function maTgCall_(method, payload) {
+  try {
+    var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + maProp_('BOT_TOKEN') + '/' + method, {
+      method: 'post', contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true
+    });
+    return JSON.parse(r.getContentText());
+  } catch (e) { console.error(method + ': ' + e); return {}; }
+}
+
+function maStartReply(chatId) {
+  // убираем старую клавиатуру разделов: короткое сообщение с remove_keyboard и сразу удаляем его
+  var tmp = maTgCall_('sendMessage', { chat_id: chatId, text: '…', disable_notification: true, reply_markup: { remove_keyboard: true } });
+  if (tmp && tmp.ok) maTgCall_('deleteMessage', { chat_id: chatId, message_id: tmp.result.message_id });
+  maTgCall_('sendMessage', {
+    chat_id: chatId,
+    text: 'Проходные авто из Кыргызстана в Беларусь. Всё работает в приложении: каталог, фото, VIN, комментарии. Нажмите кнопку, чтобы открыть.',
+    reply_markup: { inline_keyboard: [[{ text: '🚗 Открыть каталог', web_app: { url: MA_PAGE_URL + '?v=' + Date.now() } }]] }
+  });
+}
+
+/** Одно обновление Telegram в режиме «только Mini App» (зовётся из rzHandle_ в Razdely.gs и из doPost). */
+function maHandleUpdate_(u) {
+  var m = u.message || u.edited_message;
+  if (m && m.chat && m.chat.type === 'private') maStartReply(m.chat.id);
+  if (u.callback_query) {
+    maTgCall_('answerCallbackQuery', { callback_query_id: u.callback_query.id, text: 'Меню переехало в приложение' });
+    var cm = u.callback_query.message;
+    if (cm && cm.chat && cm.chat.type === 'private') maStartReply(cm.chat.id);
+  }
+}
+
+/**
+ * Режим «только Mini App» для вебхука: return maOnlyMiniApp_(e); в doPost. Всегда 200.
+ */
+function maOnlyMiniApp_(e) {
+  try { maHandleUpdate_(JSON.parse(e.postData.contents)); } catch (err) { console.error('maOnlyMiniApp_: ' + err); }
+  return ContentService.createTextOutput('ok');
+}
+
+// ---------- уведомления клиентам о новых проходных ----------
+// maNotifySetup() — один раз: включает проверку каждые 15 минут.
+// maNotifyNew() — сама проверка: новые «уже проходные» машины уходят каждому клиенту,
+// чей тариф их включает (личным сообщением бота: фото, цена, кнопка «Открыть карточку»).
+// Администратору не дублируем: ему уже пишет основной скрипт уведомлений.
+var MA_SEEN_KEY = 'ma_seen_ids';
+var MA_SOUND_URL = 'https://muginbydw.github.io/avto-app/zvuk_motora.mp3';
+
+function maNotifySetup() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'maNotifyNew') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('maNotifyNew').timeBased().everyMinutes(15).create();
+  maNotifyNew(); // первый запуск только запоминает текущие машины, ничего не шлёт
+  console.log('Уведомления включены: проверка каждые 15 минут');
+}
+
+function maClients_() {
+  var sh = SpreadsheetApp.openById(MA_SPREADSHEET_ID).getSheetByName(MA_CLIENTS);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var today = Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyyMMdd'), admin = String(maProp_('CHAT_ID'));
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues().map(function (r) {
+    var id = String(r[0]).replace(/\D/g, ''), k = maDayKey_(r[5]);
+    var rules = String(r[4] || '').split(';').map(function (s) { return s.trim().toLowerCase(); }).filter(String);
+    return { id: id, rules: rules, ok: id && id !== admin && rules.length && !(k && k < today) };
+  }).filter(function (c) { return c.ok; });
+}
+
+function maNotifyNew() {
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return;
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var cars = maClean_(maBuildCatalog_()).filter(function (c) { return c.kind === 'ok' || c.kind === 'seller'; });
+    var ids = cars.map(function (c) { return c.id; });
+    var seenRaw = props.getProperty(MA_SEEN_KEY);
+    props.setProperty(MA_SEEN_KEY, ids.join('|'));
+    if (seenRaw == null) { console.log('Первый запуск: запомнил ' + ids.length + ' машин'); return; }
+    var seen = {}; seenRaw.split('|').forEach(function (x) { seen[x] = 1; });
+    var fresh = cars.filter(function (c) { return !seen[c.id]; }).slice(0, 10);
+    if (!fresh.length) return;
+    var clients = maClients_(), sent = 0;
+    fresh.forEach(function (car) {
+      clients.forEach(function (cl) { if (maAllowed_(car, cl.rules) && maSendCar_(cl.id, car)) sent++; });
+    });
+    console.log('Новых проходных: ' + fresh.length + ', отправлено сообщений: ' + sent);
+  } catch (e) { console.error('maNotifyNew: ' + e); }
+  finally { lock.releaseLock(); }
+}
+
+function maH_(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function maSendCar_(chatId, c) {
+  var name = c.brand + ' ' + c.model + (c.gen && String(c.gen).toLowerCase().indexOf(c.model.toLowerCase()) !== 0 ? ' ' + c.gen : '');
+  var line = [c.year, c.km ? String(c.km).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' км' : '', c.engine, c.gear, c.city].filter(String).join(' · ');
+  var text = '🚗 <b>Новая проходная: ' + maH_(name) + '</b>\n' +
+    (c.price ? '💵 <b>' + String(c.price).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' $</b>\n' : '') +
+    maH_(line) + (c.passSince ? '\n✅ Проходная с ' + maH_(c.passSince) : (c.kind === 'seller' ? '\n✅ Проходная со слов продавца' : ''));
+  var kb = { inline_keyboard: [[{ text: 'Открыть карточку', web_app: { url: MA_PAGE_URL + '?car=' + encodeURIComponent(c.id) } }]] };
+  var photo = (c.photos || [])[0];
+  var method = photo ? 'sendPhoto' : 'sendMessage';
+  var p = photo ? { chat_id: chatId, photo: photo, caption: text, parse_mode: 'HTML', reply_markup: kb }
+                : { chat_id: chatId, text: text, parse_mode: 'HTML', reply_markup: kb };
+  var res = UrlFetchApp.fetch('https://api.telegram.org/bot' + maProp_('BOT_TOKEN') + '/' + method,
+    { method: 'post', contentType: 'application/json', payload: JSON.stringify(p), muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200 && photo) { // фото недоступно — шлём текстом
+    delete p.photo; delete p.caption; p.text = text; method = 'sendMessage';
+    res = UrlFetchApp.fetch('https://api.telegram.org/bot' + maProp_('BOT_TOKEN') + '/sendMessage',
+      { method: 'post', contentType: 'application/json', payload: JSON.stringify(p), muteHttpExceptions: true });
+  }
+  return res.getResponseCode() === 200;
+}
+
+/** Присылает звук мотора, чтобы поставить его на уведомления бота (Telegram: «Сохранить для уведомлений»). */
+function maSendSound(chatId) {
+  var ids = chatId ? [String(chatId)] : [String(maProp_('CHAT_ID'))].concat(maClients_().map(function (c) { return c.id; }));
+  ids.forEach(function (id) {
+    var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + maProp_('BOT_TOKEN') + '/sendAudio', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({ chat_id: id, audio: MA_SOUND_URL, title: 'Звук мотора', performer: 'Проходные авто',
+        caption: 'Звук для уведомлений о новых машинах: нажмите ⋯ на этом аудио → «Сохранить для уведомлений», затем в настройках чата с ботом выберите его как звук.' })
+    });
+    console.log('звук → ' + id + ': ' + r.getResponseCode());
+  });
+}
+
+
+// ---------- комментарии к объявлениям ----------
+// Лист «Комментарии»: дата | car_id | tg_id | имя | текст. Читать и писать может любой,
+// чей тариф включает эту машину. Удалить комментарий: удалить строку в листе.
+var MA_COMMENTS = 'Комментарии';
+
+function maCommentSheet_() {
+  var ss = SpreadsheetApp.openById(MA_SPREADSHEET_ID), sh = ss.getSheetByName(MA_COMMENTS);
+  if (!sh) { sh = ss.insertSheet(MA_COMMENTS); sh.appendRow(['дата', 'car_id', 'tg_id', 'имя', 'текст']); sh.setFrozenRows(1); }
+  return sh;
+}
+
+function maCommentCounts_() {
+  var cache = CacheService.getScriptCache(), hit = cache.get('ma_ccount');
+  if (hit) return JSON.parse(hit);
+  var sh = maCommentSheet_(), m = {};
+  if (sh.getLastRow() > 1) sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues().forEach(function (r) { var k = String(r[0]); if (k) m[k] = (m[k] || 0) + 1; });
+  cache.put('ma_ccount', JSON.stringify(m), 120);
+  return m;
+}
+
+function maComments_(req, user, cars) {
+  var car = String(req.car || '');
+  if (!cars.some(function (c) { return c.id === car; })) return { ok: false, error: 'no_car' };
+  var sh = maCommentSheet_();
+  if (req.action === 'comment') {
+    var text = String(req.text || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+    if (!text) return { ok: false, error: 'empty' };
+    var cache = CacheService.getScriptCache(), rk = 'ma_rate_' + user.id, n = Number(cache.get(rk) || 0);
+    if (n >= 10) return { ok: false, error: 'rate' }; // не больше 10 комментариев в час
+    cache.put(rk, String(n + 1), 3600);
+    var nm = String(user.first_name || '').slice(0, 40) || (user.username ? '@' + user.username : 'Пользователь');
+    sh.appendRow([maNow_(), car, String(user.id), nm, text]);
+    cache.remove('ma_ccount');
+  }
+  var list = [];
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 5).getDisplayValues().forEach(function (r) {
+    if (r[1] === car) list.push({ d: r[0], name: r[3], text: r[4], mine: r[2] === String(user.id) });
+  });
+  return { ok: true, comments: list.slice(-100) };
+}

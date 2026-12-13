@@ -35,6 +35,14 @@
   .price { font-weight: 700; font-size: 17px; white-space: nowrap; }
   .old { color: var(--hint); text-decoration: line-through; font-size: 13px; margin-left: 4px; font-weight: 400; }
   .meta { color: var(--hint); font-size: 13px; margin-top: 3px; }
+  .topstrip { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 12px; margin: 0 -2px 4px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+  .toph { font-weight: 700; font-size: 15px; margin: 2px 2px 8px; }
+  .card.tcard { flex: 0 0 72%; max-width: 270px; padding: 0; margin: 0; scroll-snap-align: start; overflow: hidden; color: #222;
+    background: linear-gradient(135deg, #fff8dc, #ffd966); border: 2px solid #f5b400; box-shadow: 0 2px 10px rgba(245,180,0,.45); }
+  .tcard img { width: 100%; height: 120px; object-fit: cover; display: block; }
+  .tcard .tb { padding: 8px 10px 10px; } .tcard .title { color: #222; } .tcard .meta { color: #5a4a00; }
+  .card.top { border: 2px solid #f5b400; box-shadow: 0 0 0 3px rgba(245,180,0,.18); background: linear-gradient(0deg, var(--bg), rgba(255,217,102,.18)); }
+  .b-top { background: #f5b400; color: #222; font-weight: 700; }
   .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; margin-top: 6px; color: #fff; }
   .b-ok { background: var(--ok); } .b-seller { background: var(--warn); } .b-soon { background: var(--soon); } .b-vin { background: var(--btn); color: var(--btn-text); }
   .empty, .msg { text-align: center; color: var(--hint); padding: 40px 16px; }
@@ -613,16 +621,23 @@ function render() {
   var list = filtered();
   $('count').textContent = 'Найдено: ' + list.length + (state.updated ? ' · обновлено ' + state.updated : '');
   favBtn();
-  if (!list.length) { $('cards').innerHTML = '<div class="empty">' + (state.onlyFav ? 'В избранном пока пусто. Откройте машину и нажмите «☆ В избранное».' : 'Ничего не найдено. Измените фильтры.') + '</div>'; return; }
-  $('cards').innerHTML = list.map(function (c) {
+  var tops = state.onlyFav ? [] : state.cars.filter(function (c) { return c.top; });
+  var strip = tops.length ? '<div class="toph">⭐ ТОП-объявления</div><div class="topstrip">' + tops.map(function (c) {
+    var ph = photoOf(c);
+    return '<div class="card tcard" data-id="' + esc(c.id) + '">' + (ph ? '<img loading="lazy" src="' + esc(ph) + '" onerror="this.remove()" alt="">' : '') +
+      '<div class="tb"><div class="title">' + esc(name(c)) + '</div><div class="price">' + (c.price ? fmt(c.price) + ' $' : '') + '</div>' +
+      '<div class="meta">' + esc([c.year, c.km ? fmt(c.km) + ' км' : ''].filter(Boolean).join(' · ')) + '</div></div></div>';
+  }).join('') + '</div>' : '';
+  if (!list.length) { $('cards').innerHTML = strip + '<div class="empty">' + (state.onlyFav ? 'В избранном пока пусто. Откройте машину и нажмите «☆ В избранное».' : 'Ничего не найдено. Измените фильтры.') + '</div>'; return; }
+  $('cards').innerHTML = strip + list.map(function (c) {
     var meta = [c.year, c.km ? fmt(c.km) + ' км' : '', c.engine, c.gear, c.city].filter(Boolean).join(' · ');
     var ph = photoOf(c);
-    return '<div class="card' + (ph ? ' has-ph' : '') + '" data-id="' + esc(c.id) + '">' +
+    return '<div class="card' + (ph ? ' has-ph' : '') + (c.top ? ' top' : '') + '" data-id="' + esc(c.id) + '">' +
       (ph ? '<img class="thumb" loading="lazy" src="' + esc(ph) + '" onerror="this.remove()" alt="">' : '') +
       '<div class="body"><div class="row between" style="align-items:flex-start">' +
       '<div class="title">' + (state.fav[c.id] ? '★ ' : '') + esc(name(c)) + '</div>' +
       '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'цена?') + (c.oldPrice && c.oldPrice > c.price ? '<span class="old">' + fmt(c.oldPrice) + '</span>' : '') + '</div></div>' +
-      '<div class="meta">' + esc(meta) + '</div>' + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') + '</div></div>';
+      '<div class="meta">' + esc(meta) + '</div>' + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') + '</div></div>';
   }).join('');
 }
 
