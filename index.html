@@ -101,7 +101,7 @@
 <!-- 0. Стартовый экран: анимация (или видео bg.mp4, если оно лежит рядом) и кнопка «Открыть каталог» -->
 <div id="splash" class="hidden">
   <canvas id="scene"></canvas>
-  <video id="bgv" class="hidden" muted loop playsinline autoplay preload="auto"></video>
+  <video id="bgv" src="bg.mp4" poster="bg.jpg" muted loop playsinline webkit-playsinline autoplay preload="auto"></video>
   <div class="brand">Проходные авто<br><span>Кыргызстан → Беларусь</span></div>
   <button class="snd" id="snd">🔊 Включить звук</button>
   <button class="btn go" id="go">Открыть каталог</button>
@@ -357,13 +357,16 @@ function startSound(isKg) {
   var sp = document.getElementById('splash'), v = document.getElementById('bgv');
   if (/script\.google|googleusercontent/.test(location.host)) { goFull(); return; } // внутри Apps Script — без заставки
   sp.classList.remove('hidden');
-  var sc = startScene(document.getElementById('scene')), vidOn = false;
-  // в ролике первые 5 секунд — горы Кыргызстана, дальше поля и автовоз
+  // Ролик bg.mp4 (с картинкой-обложкой bg.jpg). Если телефон не даёт запустить его сам,
+  // запускаем по первому касанию. Мультяшная анимация — только если ролик не загрузился.
+  var sc = { stop: function () {}, kg: function () { return true; } }, vidOn = false;
   function kgNow() { return vidOn ? v.currentTime < 5 : sc.kg(); }
-  fetch(BG_VIDEO, { method: 'HEAD' }).then(function (r) {
-    if (!r.ok) return;
-    v.src = BG_VIDEO; v.classList.remove('hidden'); v.play().then(function () { vidOn = true; sc.stop(); }).catch(function () { v.classList.add('hidden'); });
-  }).catch(function () {});
+  v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+  function tryPlay() { var p = v.play(); if (p && p.then) p.then(function () { vidOn = true; }).catch(function () {}); }
+  v.addEventListener('playing', function () { vidOn = true; });
+  v.addEventListener('error', function () { v.classList.add('hidden'); sc = startScene(document.getElementById('scene')); });
+  tryPlay();
+  sp.addEventListener('touchstart', tryPlay, { passive: true }); sp.addEventListener('click', tryPlay);
   // звук включается только по касанию (так требуют телефоны)
   var snd = null, sb = document.getElementById('snd');
   sb.onclick = function (e) {
