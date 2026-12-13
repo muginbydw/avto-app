@@ -83,10 +83,23 @@
   .call { background: var(--ok); } .wa { background: #25d366; }
   .phone { text-align: center; color: var(--hint); font-size: 13px; margin-top: 6px; }
   .hidden { display: none !important; }
+  /* полный экран Telegram: отступ под системную шапку */
+  body.fs header, body.fs #detail { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); }
+  body.fs header { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 10px); }
+  /* стартовый экран с фоновым видео */
+  #splash { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; align-items: flex-end; justify-content: center; }
+  #splash video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #splash .go { position: relative; margin: 0 16px calc(28px + var(--tg-safe-area-inset-bottom, 0px)); width: 100%; max-width: 420px; padding: 15px; font-size: 17px; }
   .hint { font-size: 12px; color: var(--hint, #888); margin: -4px 0 8px; }
 </style>
 </head>
 <body>
+<!-- 0. Стартовый экран: показывается, только если рядом лежит видео bg.mp4 -->
+<div id="splash" class="hidden">
+  <video id="bgv" muted loop playsinline autoplay preload="auto"></video>
+  <button class="btn go" id="go">Открыть каталог</button>
+</div>
+
 <!-- 1. Поиск и результаты на одной странице -->
 <div id="list">
   <header>
@@ -147,6 +160,24 @@ var $ = function (id) { return document.getElementById(id); };
 var state = { cars: [], sort: 'new' };
 
 if (tg) { tg.ready(); tg.expand(); }
+// Полный экран (Telegram 8.0+). Вызывать после нажатия пользователя надёжнее.
+function goFull() {
+  if (!tg) return;
+  try { if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && !tg.isFullscreen) tg.requestFullscreen(); } catch (e) {}
+  tg.expand();
+}
+if (tg && tg.onEvent) tg.onEvent('fullscreenChanged', function () { document.body.classList.toggle('fs', !!tg.isFullscreen); });
+// Фоновое видео: файл bg.mp4 рядом со страницей (лёгкий, без звука). Нет файла — сразу каталог на весь экран.
+var BG_VIDEO = 'bg.mp4';
+(function splash() {
+  var v = document.getElementById('bgv'), sp = document.getElementById('splash');
+  if (!/^https:/.test(location.protocol) || /script\.google|googleusercontent/.test(location.host)) { goFull(); return; }
+  fetch(BG_VIDEO, { method: 'HEAD' }).then(function (r) {
+    if (!r.ok) { goFull(); return; }
+    v.src = BG_VIDEO; sp.classList.remove('hidden'); v.play().catch(function () {});
+    document.getElementById('go').onclick = function () { goFull(); sp.classList.add('hidden'); v.pause(); };
+  }).catch(goFull);
+})();
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function fmt(n) { return n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : ''; }
