@@ -356,6 +356,7 @@ function startSound(isKg) {
 (function splash() {
   var sp = document.getElementById('splash'), v = document.getElementById('bgv');
   if (/script\.google|googleusercontent/.test(location.host)) { goFull(); return; } // внутри Apps Script — без заставки
+  if (/[?&]car=/.test(location.search)) { goFull(); return; } // из уведомления — сразу карточка, без заставки
   sp.classList.remove('hidden');
   // Ролик bg.mp4 (с картинкой-обложкой bg.jpg). Если телефон не даёт запустить его сам,
   // запускаем по первому касанию. Мультяшная анимация — только если ролик не загрузился.
@@ -431,6 +432,8 @@ function onData(d) {
   state.cars = d.cars; state.updated = d.updated;
   state.cars.forEach(function (c) { c.gens = gensOf(c); });
   refresh();
+  var cm = location.search.match(/[?&]car=([^&]+)/);
+  if (cm) openCar(decodeURIComponent(cm[1]));
 }
 function onFail() { $('cards').innerHTML = '<div class="msg">Сервер не отвечает. Попробуйте позже.</div>'; }
 function load() {
