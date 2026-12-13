@@ -94,6 +94,11 @@
   #splash .brand span { font-size: 15px; font-weight: 600; opacity: .95; }
   #splash video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #splash .go { position: relative; margin: 0 16px calc(28px + var(--tg-safe-area-inset-bottom, 0px)); width: 100%; max-width: 420px; padding: 15px; font-size: 17px; }
+  textarea { font: inherit; color: var(--text); background: var(--bg2); border: 0; border-radius: 10px; padding: 8px 10px; width: 100%; margin-top: 10px; resize: vertical; }
+  .cm-list { margin-top: 8px; }
+  .cm { padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,.06); font-size: 14px; }
+  .cm.mine .meta { color: var(--link); }
+  #cm-send { margin-top: 8px; }
   .hint { font-size: 12px; color: var(--hint, #888); margin: -4px 0 8px; }
 </style>
 </head>
@@ -429,11 +434,18 @@ function onData(d) {
       : 'Не удалось проверить вход. Закройте и откройте приложение заново.';
     $('cards').innerHTML = '<div class="msg">' + t + '</div>'; return;
   }
-  state.cars = d.cars; state.updated = d.updated;
+  state.cars = d.cars; state.updated = d.updated; state.cc = d.ccount || {};
   state.cars.forEach(function (c) { c.gens = gensOf(c); });
   refresh();
   var cm = location.search.match(/[?&]car=([^&]+)/);
   if (cm) openCar(decodeURIComponent(cm[1]));
+}
+function api(params, cb) {
+  if (inGas) { cb({ ok: false, error: 'old' }); return; }
+  getInitData(function (initData) {
+    var q = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+    fetch(API_URL + '?initData=' + encodeURIComponent(initData) + '&' + q).then(function (r) { return r.json(); }).then(cb).catch(function () { cb({ ok: false, error: 'net' }); });
+  });
 }
 function onFail() { $('cards').innerHTML = '<div class="msg">Сервер не отвечает. Попробуйте позже.</div>'; }
 function load() {
@@ -586,7 +598,7 @@ function render() {
       '<div class="body"><div class="row between" style="align-items:flex-start">' +
       '<div class="title">' + esc(name(c)) + '</div>' +
       '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'цена?') + (c.oldPrice && c.oldPrice > c.price ? '<span class="old">' + fmt(c.oldPrice) + '</span>' : '') + '</div></div>' +
-      '<div class="meta">' + esc(meta) + '</div>' + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">VIN</span>' : '') + '</div></div>';
+      '<div class="meta">' + esc(meta) + '</div>' + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') + '</div></div>';
   }).join('');
 }
 
@@ -617,7 +629,11 @@ function openCar(id) {
     '<div class="btns">' +
     (ku ? '<button class="btn" id="open-kc">Бесплатно проверить VIN на korea-cars.com</button><div class="hint" id="kc-hint">VIN скопируется, вставьте его в поле на сайте и нажмите «Начать проверку».</div>' : '') +
     (c.url ? '<button class="btn' + (ku ? ' sec' : '') + '" id="open-ad">Открыть объявление</button>' : '') +
-    '<button class="btn sec" id="back">Назад к списку</button></div></div>';
+    '<button class="btn sec" id="back">Назад к списку</button></div></div>' +
+    '<div class="card"><div class="title">Комментарии <span id="cm-n" class="old" style="text-decoration:none">' + (state.cc[c.id] || '') + '</span></div>' +
+    '<div id="cm-list" class="cm-list"><div class="meta">Загрузка…</div></div>' +
+    '<textarea id="cm-text" maxlength="500" rows="2" placeholder="Ваш комментарий об этой машине"></textarea>' +
+    '<button class="btn" id="cm-send">Отправить</button><div class="hint" id="cm-err"></div></div>';
   show('detail');
   if ($('open-wa') && tg && tg.initData) $('open-wa').onclick = function (e) { e.preventDefault(); tg.openLink(this.href); };
   if ($('open-kc')) $('open-kc').onclick = function () {
@@ -625,8 +641,31 @@ function openCar(id) {
     openUrl(KOREA_CARS);
   };
   if ($('open-ad')) $('open-ad').onclick = function () { openUrl(c.url); };
+  loadComments(c.id);
+  $('cm-send').onclick = function () {
+    var t = $('cm-text').value.trim(); if (!t) return;
+    this.disabled = true; var btn = this;
+    api({ action: 'comment', car: c.id, text: t }, function (d) {
+      btn.disabled = false;
+      if (!d.ok) { $('cm-err').textContent = d.error === 'rate' ? 'Слишком много комментариев, попробуйте через час.' : 'Не удалось отправить, попробуйте ещё раз.'; return; }
+      $('cm-text').value = ''; $('cm-err').textContent = ''; showComments(c.id, d.comments);
+    });
+  };
   $('back').onclick = closeCar;
   if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeCar); }
+}
+function showComments(id, list) {
+  state.cc[id] = list.length; $('cm-n').textContent = list.length || '';
+  $('cm-list').innerHTML = list.length ? list.map(function (x) {
+    return '<div class="cm' + (x.mine ? ' mine' : '') + '"><div class="meta">' + esc(x.name) + ' · ' + esc(x.d) + '</div><div>' + esc(x.text) + '</div></div>';
+  }).join('') : '<div class="meta">Пока нет комментариев. Будьте первым.</div>';
+}
+function loadComments(id) {
+  api({ action: 'comments', car: id }, function (d) {
+    if (!$('cm-list')) return;
+    if (d.ok) showComments(id, d.comments);
+    else $('cm-list').innerHTML = '<div class="meta">' + (d.error === 'old' ? 'Комментарии доступны в новой версии приложения.' : 'Не удалось загрузить комментарии.') + '</div>';
+  });
 }
 function closeCar() {
   show('list');
