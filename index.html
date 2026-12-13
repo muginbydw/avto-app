@@ -390,6 +390,9 @@ function startSound(isKg) {
   }
   var go = document.getElementById('go');
   go.addEventListener('click', openCatalog); go.addEventListener('touchend', openCatalog);
+  // касание в любом месте заставки (кроме кнопки звука) тоже открывает каталог, и сама заставка уходит через 15 секунд
+  sp.addEventListener('click', function (e) { if (e.target !== sb) openCatalog(e); });
+  setTimeout(openCatalog, 15000);
 })();
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -609,8 +612,8 @@ function openCar(id) {
   var kv = [
     ['Поколение', genText(c)], ['Год', c.year], ['Пробег', c.km ? fmt(c.km) + ' км' : ''], ['Модификация', c.mod], ['Двигатель', c.engine ? c.engine.replace(/^(\d\.\d)/, '$1 л') : ''], ['Коробка', c.gear], ['Привод', c.drive],
     ['Цена', c.price ? fmt(c.price) + ' $' : ''], ['Прошлая цена', c.oldPrice && c.oldPrice !== c.price ? fmt(c.oldPrice) + ' $' : ''],
-    ['Город', c.city], ['Продавец', c.seller], ['Госномер', c.plate], ['VIN', c.vin], ['На учёте в КР с (tolom.kg)', c.reg],
-    ['Проходная с', c.passSince], ['Источник', c.src], ['Впервые замечено', c.first]
+    ['Город', c.city], ['Госномер', c.plate], ['VIN', c.vin], ['На учёте в КР с (tolom.kg)', c.reg],
+    ['Проходная с', c.passSince], ['Впервые замечено', c.first]
   ].filter(function (p) { return p[1]; });
   var ku = koreaUrl(c);
   var phone = (c.phones || [])[0] || '';
