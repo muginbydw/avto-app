@@ -151,6 +151,7 @@
         <option value="yn">Год новее</option>
         <option value="yo">Год старше</option>
       </select>
+      <button class="btn sec" id="favbtn" style="flex:0 0 auto;width:auto;padding:0 14px;margin-left:8px">☆ Избранное</button>
     </div>
     <div class="count" id="count"></div>
   </header>
@@ -169,7 +170,26 @@ var KOREA_CARS = 'https://korea-cars.com/#check';
 
 var tg = window.Telegram && Telegram.WebApp;
 var $ = function (id) { return document.getElementById(id); };
-var state = { cars: [], sort: 'new' };
+var state = { cars: [], sort: 'new', fav: {}, onlyFav: false };
+// ---------- избранное: хранится в облаке Telegram (видно с любого устройства) и в браузере ----------
+try { state.fav = JSON.parse(localStorage.getItem('fav') || '{}') || {}; } catch (e) {}
+function saveFav() {
+  var s = JSON.stringify(state.fav);
+  try { localStorage.setItem('fav', s); } catch (e) {}
+  try { if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) tg.CloudStorage.setItem('fav', s); } catch (e) {}
+  favBtn();
+}
+function favCount() { return Object.keys(state.fav).filter(function (id) { return state.cars.some(function (c) { return c.id === id; }); }).length; }
+function favBtn() { var b = document.getElementById('favbtn'); if (b) b.textContent = (state.onlyFav ? '★ ' : '☆ ') + 'Избранное' + (favCount() ? ' (' + favCount() + ')' : ''); }
+function loadCloudFav() {
+  try {
+    if (!(tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9'))) return;
+    tg.CloudStorage.getItem('fav', function (err, v) {
+      if (err || !v) return;
+      try { var f = JSON.parse(v); Object.keys(f).forEach(function (k) { state.fav[k] = f[k]; }); localStorage.setItem('fav', JSON.stringify(state.fav)); favBtn(); if (state.cars.length) render(); } catch (e) {}
+    });
+  } catch (e) {}
+}
 
 if (tg) { tg.ready(); tg.expand(); }
 // Полный экран (Telegram 8.0+). Вызывать после нажатия пользователя надёжнее.
@@ -578,7 +598,7 @@ function summary() {
   return p.join(' · ');
 }
 function filtered() {
-  var list = state.cars.filter(function (c) { return match(c); });
+  var list = state.cars.filter(function (c) { return state.onlyFav ? !!state.fav[c.id] : match(c); });
   var big = 1e12, f = {
     'new': function (a, b) { return dateKey(b.first) - dateKey(a.first) || (+b.n - +a.n); },
     pa: function (a, b) { return (a.price || big) - (b.price || big); },
@@ -592,14 +612,15 @@ function filtered() {
 function render() {
   var list = filtered();
   $('count').textContent = 'Найдено: ' + list.length + (state.updated ? ' · обновлено ' + state.updated : '');
-  if (!list.length) { $('cards').innerHTML = '<div class="empty">Ничего не найдено. Измените фильтры.</div>'; return; }
+  favBtn();
+  if (!list.length) { $('cards').innerHTML = '<div class="empty">' + (state.onlyFav ? 'В избранном пока пусто. Откройте машину и нажмите «☆ В избранное».' : 'Ничего не найдено. Измените фильтры.') + '</div>'; return; }
   $('cards').innerHTML = list.map(function (c) {
     var meta = [c.year, c.km ? fmt(c.km) + ' км' : '', c.engine, c.gear, c.city].filter(Boolean).join(' · ');
     var ph = photoOf(c);
     return '<div class="card' + (ph ? ' has-ph' : '') + '" data-id="' + esc(c.id) + '">' +
       (ph ? '<img class="thumb" loading="lazy" src="' + esc(ph) + '" onerror="this.remove()" alt="">' : '') +
       '<div class="body"><div class="row between" style="align-items:flex-start">' +
-      '<div class="title">' + esc(name(c)) + '</div>' +
+      '<div class="title">' + (state.fav[c.id] ? '★ ' : '') + esc(name(c)) + '</div>' +
       '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'цена?') + (c.oldPrice && c.oldPrice > c.price ? '<span class="old">' + fmt(c.oldPrice) + '</span>' : '') + '</div></div>' +
       '<div class="meta">' + esc(meta) + '</div>' + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') + '</div></div>';
   }).join('');
@@ -632,6 +653,7 @@ function openCar(id) {
     '<div class="btns">' +
     (ku ? '<button class="btn" id="open-kc">Бесплатно проверить VIN на korea-cars.com</button><div class="hint" id="kc-hint">VIN скопируется, вставьте его в поле на сайте и нажмите «Начать проверку».</div>' : '') +
     (c.url ? '<button class="btn' + (ku ? ' sec' : '') + '" id="open-ad">Открыть объявление</button>' : '') +
+    '<button class="btn sec" id="fav">' + (state.fav[c.id] ? '★ В избранном (убрать)' : '☆ В избранное') + '</button>' +
     '<button class="btn sec" id="back">Назад к списку</button></div></div>' +
     '<div class="card"><div class="title">Комментарии <span id="cm-n" class="old" style="text-decoration:none">' + (state.cc[c.id] || '') + '</span></div>' +
     '<div id="cm-list" class="cm-list"><div class="meta">Загрузка…</div></div>' +
@@ -644,6 +666,14 @@ function openCar(id) {
     openUrl(KOREA_CARS);
   };
   if ($('open-ad')) $('open-ad').onclick = function () { openUrl(c.url); };
+  $('fav').onclick = function () {
+    if (state.fav[c.id]) delete state.fav[c.id]; else state.fav[c.id] = 1;
+    saveFav(); this.textContent = state.fav[c.id] ? '★ В избранном (убрать)' : '☆ В избранное';
+    [].forEach.call(document.querySelectorAll('#cards .card'), function (el) {
+      if (el.getAttribute('data-id') === String(c.id)) { var t = el.querySelector('.title'); if (t) t.textContent = (state.fav[c.id] ? '★ ' : '') + name(c); }
+    });
+    try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); } catch (e) {}
+  };
   loadComments(c.id);
   $('cm-send').onclick = function () {
     var t = $('cm-text').value.trim(); if (!t) return;
@@ -679,6 +709,8 @@ $('cards').onclick = function (e) { var c = e.target.closest('.card'); if (c && 
 SEL.concat(['kind']).forEach(function (k) { $('f-' + k).onchange = function () { if (k === 'brand') { $('f-model').value = ''; $('f-gen').value = ''; } if (k === 'model') $('f-gen').value = ''; refresh(); }; });
 ['f-p1', 'f-p2', 'f-days'].forEach(function (id) { $(id).oninput = refresh; });
 $('sort').onchange = function () { state.sort = this.value; render(); };
+$('favbtn').onclick = function () { state.onlyFav = !state.onlyFav; render(); window.scrollTo(0, 0); };
+loadCloudFav();
 $('fopen').onclick = function () { document.querySelector('header').classList.remove('collapsed'); window.scrollTo(0, 0); };
 $('fclose').onclick = function () { document.querySelector('header').classList.add('collapsed'); window.scrollTo(0, 0); };
 $('reset').onclick = function () { SEL.concat(['p1', 'p2', 'days']).forEach(function (k) { $('f-' + k).value = ''; }); $('f-kind').value = 'now'; refresh(); };
