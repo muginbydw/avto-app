@@ -374,7 +374,16 @@ function startSound(isKg) {
     if (snd) { snd.stop(); snd = null; sb.textContent = '🔊 Включить звук'; return; }
     snd = startSound(kgNow); sb.textContent = snd ? '🔇 Выключить звук' : 'Звук не поддерживается';
   };
-  document.getElementById('go').onclick = function () { goFull(); sp.classList.add('hidden'); sc.stop(); v.pause(); if (snd) snd.stop(); };
+  // «Открыть каталог»: сначала убираем заставку, потом просим полный экран (ошибка Telegram не должна мешать)
+  function openCatalog(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    if (sp.classList.contains('hidden')) return;
+    sp.classList.add('hidden'); sp.style.display = 'none';
+    try { v.pause(); } catch (x) {} try { sc.stop(); } catch (x) {} try { if (snd) snd.stop(); } catch (x) {}
+    try { goFull(); } catch (x) {}
+  }
+  var go = document.getElementById('go');
+  go.addEventListener('click', openCatalog); go.addEventListener('touchend', openCatalog);
 })();
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
