@@ -357,17 +357,19 @@ function startSound(isKg) {
   var sp = document.getElementById('splash'), v = document.getElementById('bgv');
   if (/script\.google|googleusercontent/.test(location.host)) { goFull(); return; } // внутри Apps Script — без заставки
   sp.classList.remove('hidden');
-  var sc = startScene(document.getElementById('scene'));
+  var sc = startScene(document.getElementById('scene')), vidOn = false;
+  // в ролике первые 5 секунд — горы Кыргызстана, дальше поля и автовоз
+  function kgNow() { return vidOn ? v.currentTime < 5 : sc.kg(); }
   fetch(BG_VIDEO, { method: 'HEAD' }).then(function (r) {
     if (!r.ok) return;
-    v.src = BG_VIDEO; v.classList.remove('hidden'); v.play().then(function () { sc.stop(); }).catch(function () { v.classList.add('hidden'); });
+    v.src = BG_VIDEO; v.classList.remove('hidden'); v.play().then(function () { vidOn = true; sc.stop(); }).catch(function () { v.classList.add('hidden'); });
   }).catch(function () {});
   // звук включается только по касанию (так требуют телефоны)
   var snd = null, sb = document.getElementById('snd');
   sb.onclick = function (e) {
     e.stopPropagation();
     if (snd) { snd.stop(); snd = null; sb.textContent = '🔊 Включить звук'; return; }
-    snd = startSound(sc.kg); sb.textContent = snd ? '🔇 Выключить звук' : 'Звук не поддерживается';
+    snd = startSound(kgNow); sb.textContent = snd ? '🔇 Выключить звук' : 'Звук не поддерживается';
   };
   document.getElementById('go').onclick = function () { goFull(); sp.classList.add('hidden'); sc.stop(); v.pause(); if (snd) snd.stop(); };
 })();
