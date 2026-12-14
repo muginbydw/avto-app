@@ -669,7 +669,8 @@ function openCar(id) {
     (ku ? '<button class="btn" id="open-kc">Бесплатно проверить VIN на korea-cars.com</button><div class="hint" id="kc-hint">VIN скопируется, вставьте его в поле на сайте и нажмите «Начать проверку».</div>' : '') +
     (c.url ? '<button class="btn' + (ku ? ' sec' : '') + '" id="open-ad">Открыть объявление</button>' : '') +
     '<button class="btn sec" id="fav">' + (state.fav[c.id] ? '★ В избранном (убрать)' : '☆ В избранное') + '</button>' +
-    '<button class="btn sec" id="back">Назад к списку</button></div></div>' +
+    '<button class="btn sec" id="back">Назад к списку</button>' +
+    '<button class="btn sec" id="stale" style="color:#c0392b">🚫 Не актуально (продана или снята)</button><div class="hint" id="stale-msg"></div></div></div>' +
     '<div class="card"><div class="title">Комментарии <span id="cm-n" class="old" style="text-decoration:none">' + (state.cc[c.id] || '') + '</span></div>' +
     '<div id="cm-list" class="cm-list"><div class="meta">Загрузка…</div></div>' +
     '<textarea id="cm-text" maxlength="500" rows="2" placeholder="Ваш комментарий об этой машине"></textarea>' +
@@ -681,6 +682,19 @@ function openCar(id) {
     openUrl(KOREA_CARS);
   };
   if ($('open-ad')) $('open-ad').onclick = function () { openUrl(c.url); };
+  $('stale').onclick = function () {
+    var btn = this;
+    var send = function (ok) {
+      if (!ok) return;
+      btn.disabled = true; $('stale-msg').textContent = 'Отправляю…';
+      api({ action: 'stale', car: c.id }, function (d) {
+        if (d && d.ok) { $('stale-msg').textContent = d.already ? 'Вы уже сообщали об этой машине. Спасибо!' : 'Спасибо! Администратор проверит объявление.'; }
+        else { btn.disabled = false; $('stale-msg').textContent = d && d.error === 'rate' ? 'Слишком много отметок, попробуйте позже.' : d && d.error === 'old' ? 'Откройте приложение из Telegram.' : 'Не получилось отправить, попробуйте ещё раз.'; }
+      });
+    };
+    try { if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) { tg.showConfirm('Сообщить, что эта машина уже продана или объявление снято?', send); return; } } catch (e) {}
+    send(confirm('Сообщить, что эта машина уже продана или объявление снято?'));
+  };
   $('fav').onclick = function () {
     if (state.fav[c.id]) delete state.fav[c.id]; else state.fav[c.id] = 1;
     saveFav(); this.textContent = state.fav[c.id] ? '★ В избранном (убрать)' : '☆ В избранное';
