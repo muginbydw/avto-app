@@ -623,7 +623,7 @@ function summary() {
 function filtered() {
   var list = state.cars.filter(function (c) { return state.onlyFav ? !!state.fav[c.id] : match(c); });
   var big = 1e12, f = {
-    'new': function (a, b) { return dateKey(b.first) - dateKey(a.first) || (+b.n - +a.n); },
+    'new': function (a, b) { return (b.seen || 0) - (a.seen || 0) || dateKey(b.first) - dateKey(a.first) || (+b.n - +a.n); },
     pa: function (a, b) { return (a.price || big) - (b.price || big); },
     pd: function (a, b) { return b.price - a.price; },
     km: function (a, b) { return (a.km || big) - (b.km || big); },
