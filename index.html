@@ -222,7 +222,7 @@ function loadCloudFav() {
   } catch (e) {}
 }
 
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) { tg.ready(); tg.expand(); try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {} } // свайп вниз больше не сворачивает приложение
 // Полный экран (Telegram 8.0+). Вызывать после нажатия пользователя надёжнее.
 function goFull() {
   if (!tg) return;
