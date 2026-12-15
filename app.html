@@ -117,8 +117,8 @@
   .req-id { opacity: .5; font-size: 12px; margin-top: 10px; text-align: center; }
   /* полный экран Telegram: отступ под системную шапку */
   /* полный экран: опускаем всё ниже кнопок Telegram «Закрыть» и «…» */
-  body.fs header, body.fs #detail { padding-top: max(calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)), 92px); }
-  body.fs header { padding-top: max(calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 10px), 100px); }
+  body.fs header, body.fs #detail { padding-top: max(calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)), 76px); }
+  body.fs header { padding-top: max(calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 2px), 84px); }
   /* стартовый экран с фоновым видео */
   #splash { position: fixed; inset: 0; z-index: 50; background: #000 url(zastavka.jpg?v=4) center / cover no-repeat; display: flex; align-items: flex-end; justify-content: center; }
   #splash canvas, #splash #bgimg { position: absolute; inset: 0; width: 100%; height: 100%; }
