@@ -200,21 +200,6 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzK700p2dlIPdHK6f7BKc-cWt
 var KOREA_CARS = 'https://korea-cars.com/#check';
 
 var tg = window.Telegram && Telegram.WebApp;
-// Самообновление: если на сервере уже новая версия страницы, перезагружаемся на неё
-// (Telegram любит показывать сохранённую старую копию). Данные входа в адресе после # сохраняются.
-var BUILD = '20261215182641';
-(function () {
-  try {
-    if (/[?&]nb=/.test(location.search) && sessionStorage.getItem('nb_done') === BUILD) return;
-    fetch(location.pathname + '?nc=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
-      var m = t.match(/var BUILD = '20261215182641']+)'/);
-      if (m && m[1] !== BUILD && sessionStorage.getItem('nb_try') !== m[1]) {
-        sessionStorage.setItem('nb_try', m[1]);
-        location.replace(location.pathname + '?nb=' + m[1] + location.hash);
-      } else sessionStorage.setItem('nb_done', BUILD);
-    }).catch(function () {});
-  } catch (e) {}
-})();
 var $ = function (id) { return document.getElementById(id); };
 var state = { cars: [], sort: 'new', fav: {}, onlyFav: false };
 // ---------- избранное: хранится в облаке Telegram (видно с любого устройства) и в браузере ----------
