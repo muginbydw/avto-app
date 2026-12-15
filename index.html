@@ -433,6 +433,18 @@ function badge(c) {
 }
 function isPass(c) { return c.kind === 'ok' || c.kind === 'seller'; }
 // Ссылка на korea-cars.com с VIN — только если VIN есть и машина проходная
+// Рынок по VIN: колонка «Рынок» в таблице, иначе первый знак VIN (K — Корея, 1/4/5 — США)
+function vinMarket(c) {
+  var m = String(c.market || '').toLowerCase();
+  if (/коре|korea|kr\b/.test(m)) return 'kr';
+  if (/сша|usa|америк|us\b/.test(m)) return 'us';
+  var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (v.length !== 17) return '';
+  if (v[0] === 'K') return 'kr';
+  if ('145'.indexOf(v[0]) >= 0) return 'us';
+  return '';
+}
+function vinFlag(c) { var m = vinMarket(c); return m === 'kr' ? '🇰🇷' : m === 'us' ? '🇺🇸' : ''; }
 function koreaUrl(c) { var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); return v.length === 17 && isPass(c) ? v : ''; }
 function copyText(t, done) {
   function fb() { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); }
@@ -680,7 +692,7 @@ function render() {
       '<div class="body"><div class="row between" style="align-items:flex-start">' +
       '<div class="title">' + (state.fav[c.id] ? '★ ' : '') + esc(name(c)) + '</div>' +
       '<div class="price">' + (c.price ? fmt(c.price) + ' $' : '<span class="dog">Договорная</span>') + (c.oldPrice && c.oldPrice > c.price ? '<span class="old">' + fmt(c.oldPrice) + '</span>' : '') + '</div></div>' +
-      '<div class="meta">' + esc(meta) + '</div>' + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
+      '<div class="meta">' + esc(meta) + '</div>' + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">' + (vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
 '</div></div>';
   }).join('');
 }
@@ -692,10 +704,10 @@ function openCar(id) {
   var kv = [
     ['Поколение', genText(c)], ['Год', c.year], ['Пробег', c.km ? fmt(c.km) + ' км' : ''], ['Модификация', c.mod], ['Двигатель', c.engine ? c.engine.replace(/^(\d\.\d)/, '$1 л') : ''], ['Коробка', c.gear], ['Привод', c.drive],
     ['Цена', c.price ? fmt(c.price) + ' $' : 'договорная'], ['Прошлая цена', c.oldPrice && c.oldPrice !== c.price ? fmt(c.oldPrice) + ' $' : ''],
-    ['Город', c.city], ['Госномер', c.plate], ['VIN', c.vin], ['На учёте в КР с (tolom.kg)', c.reg],
+    ['Город', c.city], ['Госномер', c.plate], ['VIN', c.vin ? (vinFlag(c) ? vinFlag(c) + ' ' : '') + c.vin : ''], ['На учёте в КР с (tolom.kg)', c.reg],
     ['Проходная с', c.passSince], ['Впервые замечено', c.first]
   ].filter(function (p) { return p[1]; });
-  var ku = koreaUrl(c);
+  var ku = koreaUrl(c), mk = vinMarket(c);
   var phone = (c.phones || [])[0] || '';
   $('detail-body').innerHTML = '<div class="card">' +
     (c.photos && c.photos.length ? '<div class="gal">' + c.photos.map(function (u) { return '<img loading="lazy" src="' + esc(u) + '" onerror="this.remove()" alt="">'; }).join('') + '</div>' : '') +
@@ -710,7 +722,8 @@ function openCar(id) {
       '<a class="wa" id="open-wa" href="' + esc(waUrl(c, phone)) + '" target="_blank">WhatsApp</a></div>' +
       '<div class="phone">' + esc((c.phones || []).join(', ')) + '</div>' : '') +
     '<div class="btns">' +
-    (ku ? '<button class="btn" id="open-kc">Бесплатно проверить VIN на korea-cars.com</button><div class="hint" id="kc-hint">VIN скопируется, вставьте его в поле на сайте и нажмите «Начать проверку».</div>' : '') +
+    (ku && mk === 'us' ? '<button class="btn" id="open-gv">🇺🇸 Проверить VIN в Google</button>' : '') +
+    (ku && mk !== 'us' ? '<button class="btn" id="open-kc">' + (mk === 'kr' ? '🇰🇷 ' : '') + 'Бесплатно проверить VIN на korea-cars.com</button><div class="hint" id="kc-hint">VIN скопируется, вставьте его в поле на сайте и нажмите «Начать проверку».</div>' : '') +
     (c.url ? '<button class="btn' + (ku ? ' sec' : '') + '" id="open-ad">Открыть объявление</button>' : '') +
     '<button class="btn sec" id="fav">' + (state.fav[c.id] ? '★ В избранном (убрать)' : '☆ В избранное') + '</button>' +
     '<button class="btn sec" id="back">Назад к списку</button>' +
@@ -725,6 +738,7 @@ function openCar(id) {
     copyText(ku, function () { $('kc-hint').textContent = 'VIN ' + ku + ' скопирован. Вставьте его в поле на сайте.'; });
     openUrl(KOREA_CARS);
   };
+  if ($('open-gv')) $('open-gv').onclick = function () { openUrl('https://www.google.com/search?q=' + encodeURIComponent(ku)); };
   if ($('open-ad')) $('open-ad').onclick = function () { openUrl(c.url); };
   $('stale').onclick = function () {
     var btn = this;
