@@ -421,6 +421,7 @@ function startScene(cv) {
   function openCatalog(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
     if (sp.classList.contains('hidden')) return;
+    if (!window.__catReady) return; // пока каталог не загрузился, открыть нельзя
     sp.classList.add('hidden'); sp.style.display = 'none';
     try { sc.stop(); } catch (x) {}
     try { goFull(); } catch (x) {}
@@ -429,7 +430,14 @@ function startScene(cv) {
   go.addEventListener('click', openCatalog); go.addEventListener('touchend', openCatalog);
   // касание в любом месте заставки (кроме кнопки звука) тоже открывает каталог, и сама заставка уходит через 15 секунд
   sp.addEventListener('click', openCatalog);
-  setTimeout(openCatalog, 15000);
+  // кнопка неактивна, пока не загрузится каталог и счётчик; потом заставка сама уходит через 15 секунд
+  go.disabled = true; go.style.opacity = '.6'; go.textContent = 'Загружаем объявления…';
+  window.catalogReady = function () {
+    if (window.__catReady) return; window.__catReady = true;
+    go.disabled = false; go.style.opacity = ''; go.textContent = 'Открыть каталог';
+    setTimeout(openCatalog, 15000);
+  };
+  setTimeout(function () { window.catalogReady(); }, 30000); // на всякий случай, если сервер не ответил
 })();
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -506,7 +514,9 @@ function getInitData(cb) {
   if (!inGas) return cb('');
   google.script.url.getLocation(function (loc) { cb(String((loc && loc.hash) || '')); });
 }
+function readyNow() { try { window.catalogReady && window.catalogReady(); } catch (e) {} }
 function onData(d) {
+  readyNow();
   if (!d || !d.ok) {
     if (d && d.error === 'no_access') { showRequest(d); return; }
     $('cards').innerHTML = '<div class="msg">Не удалось проверить вход. Закройте и откройте приложение заново.</div>'; return;
@@ -558,11 +568,11 @@ function api(params, cb) {
     fetch(API_URL + '?initData=' + encodeURIComponent(initData) + '&' + q).then(function (r) { return r.json(); }).then(cb).catch(function () { cb({ ok: false, error: 'net' }); });
   });
 }
-function onFail() { $('cards').innerHTML = '<div class="msg">Сервер не отвечает. Попробуйте позже.</div>'; }
+function onFail() { readyNow(); $('cards').innerHTML = '<div class="msg">Сервер не отвечает. Попробуйте позже.</div>'; }
 function load() {
   getInitData(function (initData) {
     if (!initData || (inGas && initData.indexOf('tgWebAppData') < 0 && initData.indexOf('hash=') < 0)) {
-      $('cards').innerHTML = '<div class="msg">Откройте приложение из Telegram-бота.</div>'; return;
+      readyNow(); $('cards').innerHTML = '<div class="msg">Откройте приложение из Telegram-бота.</div>'; return;
     }
     if (inGas) { google.script.run.withSuccessHandler(onData).withFailureHandler(onFail).maApi(initData); return; }
     fetch(API_URL + '?initData=' + encodeURIComponent(initData)).then(function (r) { return r.json(); }).then(onData).catch(onFail);
