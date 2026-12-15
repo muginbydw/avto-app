@@ -596,7 +596,7 @@ function match(c, skip) {
   if (skip !== 'km' && F.km && c.km && c.km > F.km) return false;
   if (F.p1 && c.price && c.price < F.p1) return false;
   if (F.p2 && c.price && c.price > F.p2) return false;
-  if (F.kind === 'now' && c.kind === 'soon') return false;
+  if (F.kind === 'now' && !isPass(c)) return false;
   if (F.kind === 'ok' && c.kind !== 'ok') return false;
   if (F.kind === 'soon' && (c.kind !== 'soon' || (F.days && c.days > F.days))) return false;
   return true;
