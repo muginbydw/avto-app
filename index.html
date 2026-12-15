@@ -686,10 +686,7 @@ function render() {
     var ph = photoOf(c);
     return '<div class="card tcard" data-id="' + esc(c.id) + '">' + (ph ? '<img loading="lazy" src="' + esc(ph) + '" onerror="this.remove()" alt="">' : '') +
       '<div class="tb"><div class="title">' + esc(name(c)) + '</div><div class="price">' + (c.price ? fmt(c.price) + ' $' : '') + '</div>' +
-      '<div class="meta">' + esc([c.year, c.km ? fmt(c.km) + ' км' : '', c.engine, c.gear, c.city].filter(Boolean).join(' · ')) + '</div>' +
-      (isPass(c) ? '<div class="tpass">✅ ' + (c.kind === 'seller' ? 'Проходная со слов продавца' : 'Проходная' + (c.passSince ? ' с ' + esc(c.passSince) : '')) + '</div>' : '') +
-      (c.comment || c.equip ? '<div class="tdesc">' + esc(String(c.comment || c.equip)) + '</div>' : '') +
-      '<div class="tuntil">⭐ в ТОП до ' + esc(c.topUntil || '') + '</div></div></div>';
+      '<div class="tdesc">' + esc([c.year ? c.year + ' г.' : '', c.engine ? c.engine.replace(/^(\d\.\d)/, '$1 л') : '', c.gear, c.km ? fmt(c.km) + ' км' : '', c.city].filter(Boolean).join(' · ')) + '</div></div></div>';
   }).join('') + '</div>' : '';
   if (!list.length) { $('cards').innerHTML = strip + '<div class="empty">' + (state.onlyFav ? 'В избранном пока пусто. Откройте машину и нажмите «☆ В избранное».' : 'Ничего не найдено. Измените фильтры.') + '</div>'; return; }
   $('cards').innerHTML = strip + list.map(function (c) {
@@ -701,7 +698,7 @@ function render() {
       '<div class="title">' + (state.fav[c.id] ? '★ ' : '') + esc(name(c)) + '</div>' +
       '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'цена?') + (c.oldPrice && c.oldPrice > c.price ? '<span class="old">' + fmt(c.oldPrice) + '</span>' : '') + '</div></div>' +
       '<div class="meta">' + esc(meta) + '</div>' + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
-      (c.top && (c.comment || c.equip) ? '<div class="tdesc2">' + esc(String(c.comment || c.equip)) + '</div>' : '') + '</div></div>';
+'</div></div>';
   }).join('');
 }
 
