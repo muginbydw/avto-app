@@ -95,7 +95,7 @@
   .note.km { border-left: 4px solid #d62828; color: #d62828; font-weight: 700; }
   #pv { position: fixed; inset: 0; z-index: 9999; background: #000; display: none; touch-action: none; user-select: none; }
   #pv.on { display: block; }
-  #pv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform .22s ease; }
+  #pv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 50%; will-change: transform; }
   #pv .pv-x { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 24px; line-height: 40px; z-index: 2; }
   #pv .pv-n { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: #fff; font-size: 14px; opacity: .85; z-index: 2; }
   #pv .pv-a { position: absolute; top: 50%; margin-top: -24px; width: 44px; height: 48px; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 26px; z-index: 2; }
@@ -763,7 +763,7 @@ function openCar(id) {
     (c.url ? '<button class="btn' + (ku ? ' sec' : '') + '" id="open-ad">Открыть объявление</button>' : '') +
     '<button class="btn sec" id="fav">' + (state.fav[c.id] ? '★ В избранном (убрать)' : '☆ В избранное') + '</button>' +
     '<button class="btn sec" id="back">Назад к списку</button>' +
-    '<button class="btn sec" id="stale" style="color:#c0392b">🚫 Не актуально (продана или снята)</button><div class="hint" id="stale-msg"></div></div></div>' +
+    '<button class="btn sec" id="stale" style="color:#c0392b">🚫 Не актуально (продана или не проходная)</button><div class="hint" id="stale-msg"></div></div></div>' +
     '<div class="card"><div class="title">Комментарии <span id="cm-n" class="old" style="text-decoration:none">' + (state.cc[c.id] || '') + '</span></div>' +
     '<div id="cm-list" class="cm-list"><div class="meta">Загрузка…</div></div>' +
     '<textarea id="cm-text" maxlength="500" rows="2" placeholder="Ваш комментарий об этой машине"></textarea>' +
@@ -777,17 +777,22 @@ function openCar(id) {
   if ($('open-gv')) $('open-gv').onclick = function () { openUrl('https://www.google.com/search?q=' + encodeURIComponent(ku)); };
   if ($('open-ad')) $('open-ad').onclick = function () { openUrl(c.url); };
   $('stale').onclick = function () {
-    var btn = this;
-    var send = function (ok) {
-      if (!ok) return;
-      btn.disabled = true; $('stale-msg').textContent = 'Отправляю…';
-      api({ action: 'stale', car: c.id }, function (d) {
-        if (d && d.ok) { $('stale-msg').textContent = d.already ? 'Вы уже сообщали об этой машине. Спасибо!' : 'Спасибо! Администратор проверит объявление.'; }
-        else { btn.disabled = false; $('stale-msg').textContent = d && d.error === 'rate' ? 'Слишком много отметок, попробуйте позже.' : d && d.error === 'old' ? 'Откройте приложение из Telegram.' : 'Не получилось отправить, попробуйте ещё раз.'; }
-      });
-    };
-    try { if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) { tg.showConfirm('Сообщить, что эта машина уже продана или объявление снято?', send); return; } } catch (e) {}
-    send(confirm('Сообщить, что эта машина уже продана или объявление снято?'));
+    var box = $('stale-msg');
+    box.innerHTML = '<div style="margin:6px 0 4px">Что случилось с этой машиной?</div>' +
+      '<button class="btn sec" data-why="Продана">Продана или объявление снято</button>' +
+      '<button class="btn sec" data-why="Не проходная">Не проходная (нельзя ввезти в РБ)</button>' +
+      '<button class="btn sec" data-why="">Отмена</button>';
+    [].forEach.call(box.querySelectorAll('button'), function (b) {
+      b.onclick = function () {
+        var why = b.getAttribute('data-why');
+        if (!why) { box.textContent = ''; return; }
+        $('stale').disabled = true; box.textContent = 'Отправляю…';
+        api({ action: 'stale', car: c.id, why: why }, function (d) {
+          if (d && d.ok) { box.textContent = d.already ? 'Вы уже сообщали об этой машине. Спасибо!' : 'Спасибо! Администратор проверит объявление.'; }
+          else { $('stale').disabled = false; box.textContent = d && d.error === 'rate' ? 'Слишком много отметок, попробуйте позже.' : d && d.error === 'old' ? 'Откройте приложение из Telegram.' : 'Не получилось отправить, попробуйте ещё раз.'; }
+        });
+      };
+    });
   };
   $('fav').onclick = function () {
     if (state.fav[c.id]) delete state.fav[c.id]; else state.fav[c.id] = 1;
@@ -842,33 +847,62 @@ load();
 </script>
 <div id="pv"><button class="pv-x" aria-label="Закрыть">×</button><button class="pv-a pv-prev" aria-label="Предыдущее">‹</button><img alt=""><button class="pv-a pv-next" aria-label="Следующее">›</button><div class="pv-n"></div></div>
 <script>
-// Просмотр фото на весь экран. Свайп вправо — следующее фото, свайп влево — предыдущее.
+// Просмотр фото на весь экран. Свайп вправо — следующее фото, влево — предыдущее.
+// Два пальца — приблизить, двойное касание — приблизить/вернуть, при увеличении фото двигается пальцем.
 (function () {
   var pv = document.getElementById('pv'), img = pv.querySelector('img'), num = pv.querySelector('.pv-n');
-  var list = [], i = 0, x0 = null, y0 = 0;
-  function draw() { img.style.transform = ''; img.src = list[i]; num.textContent = (i + 1) + ' / ' + list.length; }
-  function go(d) { if (list.length < 2) return; i = (i + d + list.length) % list.length; draw(); }
-  function close() { pv.classList.remove('on'); img.src = ''; if (window.Telegram && Telegram.WebApp && Telegram.WebApp.BackButton && window.__pvBack) { Telegram.WebApp.BackButton.offClick(window.__pvBack); } }
+  var list = [], i = 0, sc = 1, tx = 0, ty = 0, g = null, lastTap = 0;
+  function apply(anim) { img.style.transition = anim ? 'transform .2s ease' : 'none'; img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ')'; }
+  function reset() { sc = 1; tx = ty = 0; apply(true); }
+  function clampPan() {
+    var mx = img.clientWidth * (sc - 1) / 2, my = img.clientHeight * (sc - 1) / 2;
+    tx = Math.max(-mx, Math.min(mx, tx)); ty = Math.max(-my, Math.min(my, ty));
+  }
+  function draw() { sc = 1; tx = ty = 0; apply(false); img.src = list[i]; num.textContent = (i + 1) + ' / ' + list.length; }
+  function go(d) { if (list.length < 2) { reset(); return; } i = (i + d + list.length) % list.length; draw(); }
+  function close() { pv.classList.remove('on'); img.src = ''; try { if (window.__pvBack) Telegram.WebApp.BackButton.offClick(window.__pvBack); } catch (e) {} }
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (t.tagName !== 'IMG' || !t.parentNode || !t.parentNode.classList || !t.parentNode.classList.contains('gal')) return;
     list = Array.prototype.map.call(t.parentNode.querySelectorAll('img'), function (x) { return x.src; });
     i = Math.max(0, list.indexOf(t.src)); draw(); pv.classList.add('on');
     pv.querySelector('.pv-prev').style.display = pv.querySelector('.pv-next').style.display = list.length > 1 ? '' : 'none';
-    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.BackButton) { window.__pvBack = function () { close(); }; Telegram.WebApp.BackButton.onClick(window.__pvBack); }
+    try { window.__pvBack = function () { close(); }; Telegram.WebApp.BackButton.onClick(window.__pvBack); } catch (e2) {}
   });
   pv.querySelector('.pv-x').onclick = close;
   pv.querySelector('.pv-next').onclick = function (e) { e.stopPropagation(); go(1); };
   pv.querySelector('.pv-prev').onclick = function (e) { e.stopPropagation(); go(-1); };
-  pv.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-  pv.addEventListener('touchmove', function (e) { if (x0 != null) img.style.transform = 'translateX(' + (e.touches[0].clientX - x0) + 'px)'; }, { passive: true });
+  function dist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+  pv.addEventListener('touchstart', function (e) {
+    var t = e.touches;
+    if (t.length === 2) g = { pinch: true, d0: dist(t), s0: sc, tx0: tx, ty0: ty };
+    else if (t.length === 1) {
+      var now = Date.now();
+      if (now - lastTap < 280 && e.target === img) { if (sc > 1) reset(); else { sc = 2.5; apply(true); } g = null; lastTap = 0; return; }
+      lastTap = now;
+      g = { pinch: false, x0: t[0].clientX, y0: t[0].clientY, tx0: tx, ty0: ty };
+    }
+  }, { passive: true });
+  pv.addEventListener('touchmove', function (e) {
+    if (!g) return; var t = e.touches;
+    if (g.pinch && t.length === 2) { sc = Math.max(1, Math.min(5, g.s0 * dist(t) / g.d0)); clampPan(); apply(false); return; }
+    if (!g.pinch && t.length === 1) {
+      var dx = t[0].clientX - g.x0, dy = t[0].clientY - g.y0;
+      if (sc > 1) { tx = g.tx0 + dx; ty = g.ty0 + dy; clampPan(); apply(false); }
+      else { tx = dx; apply(false); }
+    }
+  }, { passive: true });
   pv.addEventListener('touchend', function (e) {
-    if (x0 == null) return;
-    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (!g) return;
+    if (g.pinch) { if (e.touches.length === 0) { if (sc < 1.05) reset(); g = null; } return; }
+    var dx = e.changedTouches[0].clientX - g.x0, dy = e.changedTouches[0].clientY - g.y0; g = null;
+    if (sc > 1) return;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx > 0 ? 1 : -1);   // вправо — дальше
     else if (dy > 110) close();                                                    // смахнуть вниз — закрыть
-    else img.style.transform = '';
+    else reset();
   });
+  img.addEventListener('dblclick', function () { if (sc > 1) reset(); else { sc = 2.5; apply(true); } });
+  pv.addEventListener('wheel', function (e) { e.preventDefault(); sc = Math.max(1, Math.min(5, sc * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); clampPan(); apply(false); }, { passive: false });
   document.addEventListener('keydown', function (e) { if (!pv.classList.contains('on')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
 })();
 </script>
