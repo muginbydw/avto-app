@@ -471,8 +471,8 @@ function vinMarket(c) {
 // Метка «пробег смотан» из примечания или проверки korea-cars
 function kmRolled(c) { return /пробег\s+(смотан|скручен|отмотан)/i.test([c.note, c.comment, c.passText].join(' ')); }
 var KM_BADGE = '<span class="badge b-km">⚠️ ПРОБЕГ СМОТАН</span>';
-function crashed(c) { return /(^|[!;])[\s!;]*бит(ая|ый)(?![а-яё])|(^|[^а-яё])бит(ая|ый)\s*!/i.test([c.note, c.comment].join(' ')); }
-var CRASH_BADGE = '<span class="badge b-km">💥 БИТАЯ</span>';
+function crashed(c) { return /была\s+бита|(^|[!;])[\s!;]*бит(ая|ый)(?![а-яё])|(^|[^а-яё])бит(ая|ый)\s*!/i.test([c.note, c.comment].join(' ')); }
+var CRASH_BADGE = '<span class="badge b-km">! БЫЛА БИТА !</span>';
 function redBadges(c) { return (kmRolled(c) ? KM_BADGE + ' ' : '') + (crashed(c) ? CRASH_BADGE + ' ' : ''); }
 // Примечание без ссылок и названий сайтов-источников
 function noteText(s) {
