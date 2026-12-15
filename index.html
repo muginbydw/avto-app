@@ -471,6 +471,15 @@ function vinMarket(c) {
 // Метка «пробег смотан» из примечания или проверки korea-cars
 function kmRolled(c) { return /пробег\s+(смотан|скручен|отмотан)/i.test([c.note, c.comment, c.passText].join(' ')); }
 var KM_BADGE = '<span class="badge b-km">⚠️ ПРОБЕГ СМОТАН</span>';
+function crashed(c) { return /!\s*бит(ая|ый)|\bбит(ая|ый)\s*!/i.test([c.note, c.comment].join(' ')); }
+var CRASH_BADGE = '<span class="badge b-km">💥 БИТАЯ</span>';
+function redBadges(c) { return (kmRolled(c) ? KM_BADGE + ' ' : '') + (crashed(c) ? CRASH_BADGE + ' ' : ''); }
+// Примечание без ссылок и названий сайтов-источников
+function noteText(s) {
+  return String(s || '').replace(/\(?\s*(источник|по данным|см\.?)\s*:?\s*(https?:\/\/\S+|[\w.-]+\.(ru|com|kr|net|org|auction|kg|by)\S*)\s*\)?/ig, '')
+    .replace(/https?:\/\/\S+/g, '').replace(/\b(www\.)?[\w-]+\.(ru|com|kr|net|org|auction|kg|by)(\/\S*)?/ig, function (m) { return /korea-cars|mashina\.kg|lalafo/i.test(m) ? m : ''; })
+    .replace(/\s(по|на|с|из|в)\s*(?=[.;,]|$)/gi, '').replace(/\(\s*\)/g, '').replace(/\s+([,.;:!])/g, '$1').replace(/[,;:]\s*$/, '').replace(/\s{2,}/g, ' ').trim();
+}
 function vinFlag(c) { var m = vinMarket(c); return m === 'kr' ? '🇰🇷' : m === 'us' ? '🇺🇸' : ''; }
 function koreaUrl(c) { var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); return v.length === 17 && isPass(c) ? v : ''; }
 function copyText(t, done) {
@@ -708,7 +717,7 @@ function render() {
     var ph = photoOf(c);
     return '<div class="card tcard" data-id="' + esc(c.id) + '">' + (ph ? '<img loading="lazy" src="' + esc(ph) + '" onerror="this.remove()" alt="">' : '') +
       '<div class="tb"><div class="title">' + esc(name(c)) + '</div><div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div>' +
-      (kmRolled(c) ? KM_BADGE : '') + '<div class="tdesc">' + esc([c.year ? c.year + ' г.' : '', c.engine ? c.engine.replace(/^(\d\.\d)/, '$1 л') : '', c.gear, c.km ? fmt(c.km) + ' км' : '', c.city].filter(Boolean).join(' · ')) + '</div></div></div>';
+      redBadges(c) + '<div class="tdesc">' + esc([c.year ? c.year + ' г.' : '', c.engine ? c.engine.replace(/^(\d\.\d)/, '$1 л') : '', c.gear, c.km ? fmt(c.km) + ' км' : '', c.city].filter(Boolean).join(' · ')) + '</div></div></div>';
   }).join('') + '</div>' : '';
   if (!list.length) { $('cards').innerHTML = strip + '<div class="empty">' + (state.onlyFav ? 'В избранном пока пусто. Откройте машину и нажмите «☆ В избранное».' : 'Ничего не найдено. Измените фильтры.') + '</div>'; return; }
   $('cards').innerHTML = strip + list.map(function (c) {
@@ -719,7 +728,7 @@ function render() {
       '<div class="body"><div class="row between" style="align-items:flex-start">' +
       '<div class="title">' + (state.fav[c.id] ? '★ ' : '') + esc(name(c)) + '</div>' +
       '<div class="price">' + (c.price ? fmt(c.price) + ' $' : '<span class="dog">Договорная</span>') + (c.oldPrice && c.oldPrice > c.price ? '<span class="old">' + fmt(c.oldPrice) + '</span>' : '') + '</div></div>' +
-      '<div class="meta">' + esc(meta) + '</div>' + (kmRolled(c) ? KM_BADGE + ' ' : '') + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">' + (vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
+      '<div class="meta">' + esc(meta) + '</div>' + redBadges(c) + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">' + (vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
 '</div></div>';
   }).join('');
 }
@@ -739,12 +748,12 @@ function openCar(id) {
   $('detail-body').innerHTML = '<div class="card">' +
     (c.photos && c.photos.length ? '<div class="gal">' + c.photos.map(function (u) { return '<img loading="lazy" src="' + esc(u) + '" onerror="this.remove()" alt="">'; }).join('') + '</div>' : '') +
     '<div class="row between" style="align-items:flex-start"><div class="title">' + esc(name(c)) + '</div>' +
-    '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div></div>' + (kmRolled(c) ? KM_BADGE + ' ' : '') + badge(c) +
+    '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div></div>' + redBadges(c) + badge(c) +
     '<div class="kv">' + kv.map(function (p) { return '<div>' + esc(p[0]) + '</div><div>' + esc(p[1]) + '</div>'; }).join('') + '</div>' +
     (c.passText ? '<div class="note"><b>Проходная:</b> ' + esc(c.passText) + '</div>' : '') +
     (c.comment ? '<div class="note"><b>Комментарий продавца:</b> ' + esc(c.comment) + '</div>' : '') +
     (c.equip ? '<div class="note"><b>Комплектация:</b><ul class="eq">' + String(c.equip).split(/\s*;\s*/).filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
-    (c.note ? '<div class="note' + (kmRolled(c) ? ' km' : '') + '"><b>Примечание:</b> ' + esc(c.note) + '</div>' : '') +
+    (noteText(c.note) ? '<div class="note' + (kmRolled(c) || crashed(c) ? ' km' : '') + '"><b>Примечание:</b> ' + esc(noteText(c.note)) + '</div>' : '') +
     (phone ? '<div class="contact"><a class="call" href="tel:' + esc(phone) + '" target="_blank">Позвонить</a>' +
       '<a class="wa" id="open-wa" href="' + esc(waUrl(c, phone)) + '" target="_blank">WhatsApp</a></div>' +
       '<div class="phone">' + esc((c.phones || []).join(', ')) + '</div>' : '') +
