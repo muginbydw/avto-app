@@ -110,7 +110,8 @@
   body.fs header { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 10px); }
   /* стартовый экран с фоновым видео */
   #splash { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; align-items: flex-end; justify-content: center; }
-  #splash canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #splash canvas, #splash #bgimg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #splash #bgimg { object-fit: cover; }
   #splash .brand { position: absolute; left: 0; right: 0; top: calc(9% + var(--tg-safe-area-inset-top, 0px)); text-align: center; color: #fff; font-size: 26px; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
   #splash .brand span { font-size: 15px; font-weight: 600; opacity: .95; }
   #splash .go { position: relative; margin: 0 16px calc(28px + var(--tg-safe-area-inset-bottom, 0px)); width: 100%; max-width: 420px; padding: 15px; font-size: 17px; }
@@ -126,6 +127,7 @@
 <!-- 0. Стартовый экран: анимация (или видео bg.mp4, если оно лежит рядом) и кнопка «Открыть каталог» -->
 <div id="splash" class="hidden">
   <canvas id="scene"></canvas>
+  <img id="bgimg" src="zastavka.webp" alt="">
   <div class="brand">Проходные авто<br><span>Кыргызстан → Беларусь</span></div>
   <button class="btn go" id="go">Открыть каталог</button>
 </div>
@@ -400,7 +402,9 @@ function startScene(cv) {
   if (/script\.google|googleusercontent/.test(location.host)) { goFull(); return; } // внутри Apps Script — без заставки
   if (/[?&]car=/.test(location.search)) { goFull(); return; } // из уведомления — сразу карточка, без заставки
   sp.classList.remove('hidden');
-  var sc = startScene(document.getElementById('scene'));
+  // живая картинка из настоящих кадров (zastavka.webp); нарисованная анимация — только если картинка не загрузилась
+  var sc = { stop: function () {} }, bi = document.getElementById('bgimg');
+  bi.onerror = function () { bi.style.display = 'none'; sc = startScene(document.getElementById('scene')); };
   // «Открыть каталог»: сначала убираем заставку, потом просим полный экран (ошибка Telegram не должна мешать)
   function openCatalog(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
