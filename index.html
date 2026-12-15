@@ -90,6 +90,14 @@
   .gal::-webkit-scrollbar { display: none; }
   .gal img { flex: none; width: 88%; max-height: 260px; object-fit: cover; border-radius: 12px; scroll-snap-align: start; background: var(--bg2); }
   .gal img:only-child { width: 100%; }
+  .gal img { cursor: zoom-in; }
+  #pv { position: fixed; inset: 0; z-index: 9999; background: #000; display: none; touch-action: none; user-select: none; }
+  #pv.on { display: block; }
+  #pv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform .22s ease; }
+  #pv .pv-x { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 24px; line-height: 40px; z-index: 2; }
+  #pv .pv-n { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: #fff; font-size: 14px; opacity: .85; z-index: 2; }
+  #pv .pv-a { position: absolute; top: 50%; margin-top: -24px; width: 44px; height: 48px; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 26px; z-index: 2; }
+  #pv .pv-prev { left: 0; border-radius: 0 10px 10px 0; } #pv .pv-next { right: 0; border-radius: 10px 0 0 10px; }
   .contact { display: flex; gap: 8px; margin-top: 12px; }
   .contact a { flex: 1; text-align: center; border-radius: 10px; padding: 11px; font-weight: 600; text-decoration: none; color: #fff; }
   .call { background: var(--ok); } .wa { background: #25d366; }
@@ -817,6 +825,38 @@ $('fclose').onclick = function () { document.querySelector('header').classList.a
 $('reset').onclick = function () { SEL.concat(['p1', 'p2', 'days']).forEach(function (k) { $('f-' + k).value = ''; }); $('f-kind').value = 'now'; refresh(); };
 
 load();
+</script>
+<div id="pv"><button class="pv-x" aria-label="Закрыть">×</button><button class="pv-a pv-prev" aria-label="Предыдущее">‹</button><img alt=""><button class="pv-a pv-next" aria-label="Следующее">›</button><div class="pv-n"></div></div>
+<script>
+// Просмотр фото на весь экран. Свайп вправо — следующее фото, свайп влево — предыдущее.
+(function () {
+  var pv = document.getElementById('pv'), img = pv.querySelector('img'), num = pv.querySelector('.pv-n');
+  var list = [], i = 0, x0 = null, y0 = 0;
+  function draw() { img.style.transform = ''; img.src = list[i]; num.textContent = (i + 1) + ' / ' + list.length; }
+  function go(d) { if (list.length < 2) return; i = (i + d + list.length) % list.length; draw(); }
+  function close() { pv.classList.remove('on'); img.src = ''; if (window.Telegram && Telegram.WebApp && Telegram.WebApp.BackButton && window.__pvBack) { Telegram.WebApp.BackButton.offClick(window.__pvBack); } }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.tagName !== 'IMG' || !t.parentNode || !t.parentNode.classList || !t.parentNode.classList.contains('gal')) return;
+    list = Array.prototype.map.call(t.parentNode.querySelectorAll('img'), function (x) { return x.src; });
+    i = Math.max(0, list.indexOf(t.src)); draw(); pv.classList.add('on');
+    pv.querySelector('.pv-prev').style.display = pv.querySelector('.pv-next').style.display = list.length > 1 ? '' : 'none';
+    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.BackButton) { window.__pvBack = function () { close(); }; Telegram.WebApp.BackButton.onClick(window.__pvBack); }
+  });
+  pv.querySelector('.pv-x').onclick = close;
+  pv.querySelector('.pv-next').onclick = function (e) { e.stopPropagation(); go(1); };
+  pv.querySelector('.pv-prev').onclick = function (e) { e.stopPropagation(); go(-1); };
+  pv.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  pv.addEventListener('touchmove', function (e) { if (x0 != null) img.style.transform = 'translateX(' + (e.touches[0].clientX - x0) + 'px)'; }, { passive: true });
+  pv.addEventListener('touchend', function (e) {
+    if (x0 == null) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx > 0 ? 1 : -1);   // вправо — дальше
+    else if (dy > 110) close();                                                    // смахнуть вниз — закрыть
+    else img.style.transform = '';
+  });
+  document.addEventListener('keydown', function (e) { if (!pv.classList.contains('on')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+})();
 </script>
 </body>
 </html>
