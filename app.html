@@ -229,6 +229,7 @@ function goFull() {
   try { if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && !tg.isFullscreen) tg.requestFullscreen(); } catch (e) {}
   tg.expand();
 }
+try { goFull(); } catch (e) {} // полный экран сразу при запуске (если Telegram не даст, повторим при нажатии «Открыть каталог»)
 if (tg && tg.onEvent) tg.onEvent('fullscreenChanged', function () { document.body.classList.toggle('fs', !!tg.isFullscreen); });
 // Стартовый экран: анимация пейзажа или видео bg.mp4 (если файл лежит рядом со страницей).
 // ---------- заставка: флаги КР и РБ, солнце, горы и поля, по дороге едет машина ----------
