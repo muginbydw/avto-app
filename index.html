@@ -119,10 +119,10 @@
   body.fs header, body.fs #detail { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); }
   body.fs header { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 10px); }
   /* стартовый экран с фоновым видео */
-  #splash { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; align-items: flex-end; justify-content: center; }
+  #splash { position: fixed; inset: 0; z-index: 50; background: #000 url(zastavka.jpg?v=4) center / cover no-repeat; display: flex; align-items: flex-end; justify-content: center; }
   #splash canvas, #splash #bgimg { position: absolute; inset: 0; width: 100%; height: 100%; }
   #splash #bgimg { object-fit: cover; }
-  #splash .brand { position: absolute; left: 0; right: 0; top: calc(9% + var(--tg-safe-area-inset-top, 0px)); text-align: center; color: #fff; font-size: 26px; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  #splash .brand { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100px + var(--tg-safe-area-inset-bottom, 0px)); white-space: nowrap; text-align: center; color: #fff; font-size: 24px; font-weight: 800; padding: 10px 20px; border-radius: 16px; background: rgba(0,0,0,.5); text-shadow: 0 1px 4px rgba(0,0,0,.4); }
   #splash .brand span { font-size: 15px; font-weight: 600; opacity: .95; }
   #splash .go { position: relative; margin: 0 16px calc(28px + var(--tg-safe-area-inset-bottom, 0px)); width: 100%; max-width: 420px; padding: 15px; font-size: 17px; }
   textarea { font: inherit; color: var(--text); background: var(--bg2); border: 0; border-radius: 10px; padding: 8px 10px; width: 100%; margin-top: 10px; resize: vertical; }
@@ -137,8 +137,8 @@
 <!-- 0. Стартовый экран: анимация (или видео bg.mp4, если оно лежит рядом) и кнопка «Открыть каталог» -->
 <div id="splash">
   <canvas id="scene"></canvas>
-  <img id="bgimg" src="zastavka.webp?v=3" alt="">
-  <div class="brand">Проходные авто<br><span>Кыргызстан → Беларусь</span></div>
+  <video id="bgimg" src="zastavka.mp4?v=4" poster="zastavka.jpg?v=4" muted autoplay loop playsinline webkit-playsinline preload="auto"></video>
+  <div class="brand" id="sp-brand">Проходные авто<br><span>Загружаем объявления…</span></div>
   <button class="btn go" id="go">Открыть каталог</button>
 </div>
 
@@ -414,7 +414,9 @@ function startScene(cv) {
   sp.classList.remove('hidden');
   // живая картинка из настоящих кадров (zastavka.webp); нарисованная анимация — только если картинка не загрузилась
   var sc = { stop: function () {} }, bi = document.getElementById('bgimg');
-  bi.onerror = function () { bi.style.display = 'none'; sc = startScene(document.getElementById('scene')); };
+  // видео без звука; если телефон его не запустит, остаётся неподвижная картинка того же кадра
+  bi.addEventListener('error', function () { bi.style.display = 'none'; });
+  try { var pr = bi.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
   // «Открыть каталог»: сначала убираем заставку, потом просим полный экран (ошибка Telegram не должна мешать)
   function openCatalog(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -510,6 +512,7 @@ function onData(d) {
     $('cards').innerHTML = '<div class="msg">Не удалось проверить вход. Закройте и откройте приложение заново.</div>'; return;
   }
   state.cars = d.cars; state.updated = d.updated; state.cc = d.ccount || {};
+  try { var pc = d.cars.filter(isPass).length; $('sp-brand').innerHTML = 'Проходных авто: ' + pc + '<br><span>Всего объявлений: ' + d.cars.length + '</span>'; } catch (e) {}
   state.cars.forEach(function (c) { c.gens = gensOf(c); });
   refresh();
   var cm = location.search.match(/[?&]car=([^&]+)/);
@@ -735,6 +738,7 @@ function render() {
 
 // ---------- карточка ----------
 function openCar(id) {
+  state.listY = window.scrollY || document.documentElement.scrollTop || 0; // чтобы вернуться на то же место в списке
   var c = state.cars.filter(function (x) { return x.id === id; })[0];
   if (!c) return;
   var kv = [
@@ -832,6 +836,7 @@ function loadComments(id) {
 function closeCar() {
   if (window.__pvIsOpen && window.__pvIsOpen()) { window.__pvClose(); return; } // сначала закрываем фото, карточка остаётся
   show('list');
+  var y = state.listY || 0; window.scrollTo(0, y); setTimeout(function () { window.scrollTo(0, y); }, 30);
   if (tg && tg.BackButton) { tg.BackButton.offClick(closeCar); tg.BackButton.hide(); }
 }
 
