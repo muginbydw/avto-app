@@ -854,7 +854,7 @@ load();
 </script>
 <div id="pv"><button class="pv-x">✕ Закрыть фото</button><button class="pv-a pv-prev" aria-label="Предыдущее">‹</button><img alt=""><button class="pv-a pv-next" aria-label="Следующее">›</button><div class="pv-n"></div></div>
 <script>
-// Просмотр фото на весь экран. Свайп вправо — следующее фото, влево — предыдущее.
+// Просмотр фото на весь экран. Свайп влево — следующее фото, вправо — предыдущее.
 // Два пальца — приблизить, двойное касание — приблизить/вернуть, при увеличении фото двигается пальцем.
 (function () {
   var pv = document.getElementById('pv'), img = pv.querySelector('img'), num = pv.querySelector('.pv-n');
@@ -873,7 +873,7 @@ load();
     var t = e.target;
     if (t.tagName !== 'IMG' || !t.parentNode || !t.parentNode.classList || !t.parentNode.classList.contains('gal')) return;
     list = Array.prototype.map.call(t.parentNode.querySelectorAll('img'), function (x) { return x.src; });
-    i = 0; draw(); pv.classList.add('on'); // всегда с главного (первого) фото
+    i = Math.max(0, list.indexOf(t.src)); draw(); pv.classList.add('on'); // открывается то фото, на которое нажали
     pv.querySelector('.pv-prev').style.display = pv.querySelector('.pv-next').style.display = list.length > 1 ? '' : 'none';
     try { Telegram.WebApp.BackButton.show(); } catch (e2) {}
   });
@@ -905,7 +905,7 @@ load();
     if (g.pinch) { if (e.touches.length === 0) { if (sc < 1.05) reset(); g = null; } return; }
     var dx = e.changedTouches[0].clientX - g.x0, dy = e.changedTouches[0].clientY - g.y0; g = null;
     if (sc > 1) return;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx > 0 ? 1 : -1);   // вправо — дальше
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);   // влево — следующее фото, вправо — предыдущее
     else if (dy > 110) close();                                                    // смахнуть вниз — закрыть
     else reset();
   });
