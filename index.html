@@ -95,6 +95,7 @@
   .call { background: var(--ok); } .wa { background: #25d366; }
   .phone { text-align: center; color: var(--hint); font-size: 13px; margin-top: 6px; }
   .hidden { display: none !important; }
+  .price .dog { font-size: 13px; font-weight: 600; }
   .req { text-align: left; color: var(--text, inherit); padding-top: 24px; }
   .req-o input[type=radio] { width: auto; display: inline; margin: 0 6px 0 0; }
   .req-t { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
@@ -663,7 +664,7 @@ function render() {
   var strip = tops.length ? '<div class="toph">⭐ ТОП-объявления</div><div class="topstrip">' + tops.map(function (c) {
     var ph = photoOf(c);
     return '<div class="card tcard" data-id="' + esc(c.id) + '">' + (ph ? '<img loading="lazy" src="' + esc(ph) + '" onerror="this.remove()" alt="">' : '') +
-      '<div class="tb"><div class="title">' + esc(name(c)) + '</div><div class="price">' + (c.price ? fmt(c.price) + ' $' : '') + '</div>' +
+      '<div class="tb"><div class="title">' + esc(name(c)) + '</div><div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div>' +
       '<div class="tdesc">' + esc([c.year ? c.year + ' г.' : '', c.engine ? c.engine.replace(/^(\d\.\d)/, '$1 л') : '', c.gear, c.km ? fmt(c.km) + ' км' : '', c.city].filter(Boolean).join(' · ')) + '</div></div></div>';
   }).join('') + '</div>' : '';
   if (!list.length) { $('cards').innerHTML = strip + '<div class="empty">' + (state.onlyFav ? 'В избранном пока пусто. Откройте машину и нажмите «☆ В избранное».' : 'Ничего не найдено. Измените фильтры.') + '</div>'; return; }
@@ -674,7 +675,7 @@ function render() {
       (ph ? '<img class="thumb" loading="lazy" src="' + esc(ph) + '" onerror="this.remove()" alt="">' : '') +
       '<div class="body"><div class="row between" style="align-items:flex-start">' +
       '<div class="title">' + (state.fav[c.id] ? '★ ' : '') + esc(name(c)) + '</div>' +
-      '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'цена?') + (c.oldPrice && c.oldPrice > c.price ? '<span class="old">' + fmt(c.oldPrice) + '</span>' : '') + '</div></div>' +
+      '<div class="price">' + (c.price ? fmt(c.price) + ' $' : '<span class="dog">Договорная</span>') + (c.oldPrice && c.oldPrice > c.price ? '<span class="old">' + fmt(c.oldPrice) + '</span>' : '') + '</div></div>' +
       '<div class="meta">' + esc(meta) + '</div>' + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
 '</div></div>';
   }).join('');
@@ -686,7 +687,7 @@ function openCar(id) {
   if (!c) return;
   var kv = [
     ['Поколение', genText(c)], ['Год', c.year], ['Пробег', c.km ? fmt(c.km) + ' км' : ''], ['Модификация', c.mod], ['Двигатель', c.engine ? c.engine.replace(/^(\d\.\d)/, '$1 л') : ''], ['Коробка', c.gear], ['Привод', c.drive],
-    ['Цена', c.price ? fmt(c.price) + ' $' : ''], ['Прошлая цена', c.oldPrice && c.oldPrice !== c.price ? fmt(c.oldPrice) + ' $' : ''],
+    ['Цена', c.price ? fmt(c.price) + ' $' : 'договорная'], ['Прошлая цена', c.oldPrice && c.oldPrice !== c.price ? fmt(c.oldPrice) + ' $' : ''],
     ['Город', c.city], ['Госномер', c.plate], ['VIN', c.vin], ['На учёте в КР с (tolom.kg)', c.reg],
     ['Проходная с', c.passSince], ['Впервые замечено', c.first]
   ].filter(function (p) { return p[1]; });
@@ -695,7 +696,7 @@ function openCar(id) {
   $('detail-body').innerHTML = '<div class="card">' +
     (c.photos && c.photos.length ? '<div class="gal">' + c.photos.map(function (u) { return '<img loading="lazy" src="' + esc(u) + '" onerror="this.remove()" alt="">'; }).join('') + '</div>' : '') +
     '<div class="row between" style="align-items:flex-start"><div class="title">' + esc(name(c)) + '</div>' +
-    '<div class="price">' + (c.price ? fmt(c.price) + ' $' : '') + '</div></div>' + badge(c) +
+    '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div></div>' + badge(c) +
     '<div class="kv">' + kv.map(function (p) { return '<div>' + esc(p[0]) + '</div><div>' + esc(p[1]) + '</div>'; }).join('') + '</div>' +
     (c.passText ? '<div class="note"><b>Проходная:</b> ' + esc(c.passText) + '</div>' : '') +
     (c.comment ? '<div class="note"><b>Комментарий продавца:</b> ' + esc(c.comment) + '</div>' : '') +
