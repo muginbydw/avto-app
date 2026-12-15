@@ -779,9 +779,10 @@ function openCar(id) {
   $('stale').onclick = function () {
     var box = $('stale-msg');
     box.innerHTML = '<div style="margin:6px 0 4px">Что случилось с этой машиной?</div>' +
-      '<button class="btn sec" data-why="Продана">Продана или объявление снято</button>' +
-      '<button class="btn sec" data-why="Не проходная">Не проходная (нельзя ввезти в РБ)</button>' +
-      '<button class="btn sec" data-why="">Отмена</button>';
+      '<div style="display:flex;flex-direction:column;gap:6px;width:100%">' +
+      '<button class="btn sec" style="width:100%" data-why="Продана">Продана или объявление снято</button>' +
+      '<button class="btn sec" style="width:100%" data-why="Не проходная">Не проходная (нельзя ввезти в РБ)</button>' +
+      '<button class="btn sec" style="width:100%" data-why="">Отмена</button></div>';
     [].forEach.call(box.querySelectorAll('button'), function (b) {
       b.onclick = function () {
         var why = b.getAttribute('data-why');
