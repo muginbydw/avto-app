@@ -91,6 +91,15 @@
   .call { background: var(--ok); } .wa { background: #25d366; }
   .phone { text-align: center; color: var(--hint); font-size: 13px; margin-top: 6px; }
   .hidden { display: none !important; }
+  .req { text-align: left; color: var(--text, inherit); padding-top: 24px; }
+  .req-o input[type=radio] { width: auto; display: inline; margin: 0 6px 0 0; }
+  .req-t { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .req-s { opacity: .75; margin-bottom: 12px; }
+  .req-o { display: block; padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: var(--card, rgba(127,127,127,.12)); }
+  .req-o span { opacity: .7; font-size: 13px; }
+  .req-o select { display: block; width: 100%; margin-top: 8px; padding: 8px; border-radius: 8px; }
+  .req-b { width: 100%; padding: 13px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 600; background: var(--tg-theme-button-color, #2481cc); color: var(--tg-theme-button-text-color, #fff); }
+  .req-id { opacity: .5; font-size: 12px; margin-top: 10px; text-align: center; }
   /* полный экран Telegram: отступ под системную шапку */
   body.fs header, body.fs #detail { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); }
   body.fs header { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 10px); }
@@ -461,16 +470,39 @@ function getInitData(cb) {
 }
 function onData(d) {
   if (!d || !d.ok) {
-    var t = d && d.error === 'no_access'
-      ? 'Нет доступа. Напишите администратору и сообщите ваш ID: <b>' + esc(d.user && d.user.id) + '</b>'
-      : 'Не удалось проверить вход. Закройте и откройте приложение заново.';
-    $('cards').innerHTML = '<div class="msg">' + t + '</div>'; return;
+    if (d && d.error === 'no_access') { showRequest(d); return; }
+    $('cards').innerHTML = '<div class="msg">Не удалось проверить вход. Закройте и откройте приложение заново.</div>'; return;
   }
   state.cars = d.cars; state.updated = d.updated; state.cc = d.ccount || {};
   state.cars.forEach(function (c) { c.gens = gensOf(c); });
   refresh();
   var cm = location.search.match(/[?&]car=([^&]+)/);
   if (cm) openCar(decodeURIComponent(cm[1]));
+}
+function showRequest(d) {
+  var models = d.models || [];
+  var hd = document.querySelector('header'); if (hd) hd.style.display = 'none';
+  var ts = $('topstrip'); if (ts) ts.style.display = 'none';
+  $('cards').innerHTML = '<div class="msg req">' +
+    '<div class="req-t">Доступ к каталогу проходных</div>' +
+    '<div class="req-s">Выберите тариф. Срок любого тарифа 30 дней.</div>' +
+    '<label class="req-o"><input type="radio" name="rt" value="all" checked> <b>Всё включено</b><br><span>все объявления всех марок</span></label>' +
+    '<label class="req-o"><input type="radio" name="rt" value="one"> <b>Одна модель</b><br><span>объявления только выбранной модели</span>' +
+    '<select id="req-m" disabled>' + models.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + '</option>'; }).join('') + '</select></label>' +
+    '<button id="req-go" class="req-b">Запросить доступ</button>' +
+    '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div></div>';
+  var rs = document.getElementsByName('rt');
+  for (var i = 0; i < rs.length; i++) rs[i].onchange = function () { $('req-m').disabled = this.value !== 'one' || !this.checked; };
+  $('req-go').onclick = function () {
+    var b = this, one = document.querySelector('input[name=rt]:checked').value === 'one';
+    b.disabled = true; b.textContent = 'Отправляю…';
+    api({ action: 'request', t: one ? 'one' : 'all', m: one ? $('req-m').value : '' }, function (r) {
+      if (r && r.requested) {
+        $('cards').innerHTML = '<div class="msg">✅ Запрос отправлен' + (r.again ? ' (вы уже отправляли его недавно)' : '') +
+          '.<br>Как только администратор подтвердит, бот пришлёт вам сообщение, и каталог откроется.</div>';
+      } else { b.disabled = false; b.textContent = 'Запросить доступ'; if (tg && tg.showAlert) tg.showAlert('Не получилось отправить, попробуйте ещё раз.'); }
+    });
+  };
 }
 function api(params, cb) {
   if (inGas) { cb({ ok: false, error: 'old' }); return; }
