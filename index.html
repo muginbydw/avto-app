@@ -471,12 +471,12 @@ function vinMarket(c) {
 // Метка «пробег смотан» из примечания или проверки korea-cars
 function kmRolled(c) { return /пробег\s+(смотан|скручен|отмотан)/i.test([c.note, c.comment, c.passText].join(' ')); }
 var KM_BADGE = '<span class="badge b-km">⚠️ ПРОБЕГ СМОТАН</span>';
-function crashed(c) { return /!\s*бит(ая|ый)|\bбит(ая|ый)\s*!/i.test([c.note, c.comment].join(' ')); }
+function crashed(c) { return /(^|[!;])[\s!;]*бит(ая|ый)(?![а-яё])|(^|[^а-яё])бит(ая|ый)\s*!/i.test([c.note, c.comment].join(' ')); }
 var CRASH_BADGE = '<span class="badge b-km">💥 БИТАЯ</span>';
 function redBadges(c) { return (kmRolled(c) ? KM_BADGE + ' ' : '') + (crashed(c) ? CRASH_BADGE + ' ' : ''); }
 // Примечание без ссылок и названий сайтов-источников
 function noteText(s) {
-  return String(s || '').replace(/\(?\s*(источник|по данным|см\.?)\s*:?\s*(https?:\/\/\S+|[\w.-]+\.(ru|com|kr|net|org|auction|kg|by)\S*)\s*\)?/ig, '')
+  return String(s || '').replace(/!\s*;\s*/g, '! ').replace(/\(?\s*(источник|по данным|см\.?)\s*:?\s*(https?:\/\/\S+|[\w.-]+\.(ru|com|kr|net|org|auction|kg|by)\S*)\s*\)?/ig, '')
     .replace(/https?:\/\/\S+/g, '').replace(/\b(www\.)?[\w-]+\.(ru|com|kr|net|org|auction|kg|by)(\/\S*)?/ig, function (m) { return /korea-cars|mashina\.kg|lalafo/i.test(m) ? m : ''; })
     .replace(/\s(по|на|с|из|в)\s*(?=[.;,]|$)/gi, '').replace(/\(\s*\)/g, '').replace(/\s+([,.;:!])/g, '$1').replace(/[,;:]\s*$/, '').replace(/\s{2,}/g, ' ').trim();
 }
