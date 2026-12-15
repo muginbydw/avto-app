@@ -40,6 +40,10 @@
   .card.tcard { flex: 0 0 72%; max-width: 270px; padding: 0; margin: 0; scroll-snap-align: start; overflow: hidden; color: #222;
     background: linear-gradient(135deg, #fff8dc, #ffd966); border: 2px solid #f5b400; box-shadow: 0 2px 10px rgba(245,180,0,.45); }
   .tcard img { width: 100%; height: 120px; object-fit: cover; display: block; }
+  .tcard .tdesc { font-size: 12.5px; color: #3a3320; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tcard .tpass { font-size: 12.5px; color: #1d6b2a; font-weight: 600; margin-top: 3px; }
+  .tcard .tuntil { font-size: 11.5px; color: #8a6d00; margin-top: 5px; }
+  .card.top .tdesc2 { font-size: 13px; color: var(--hint); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .tcard .tb { padding: 8px 10px 10px; } .tcard .title { color: #222; } .tcard .meta { color: #5a4a00; }
   .card.top { border: 2px solid #f5b400; box-shadow: 0 0 0 3px rgba(245,180,0,.18); background: linear-gradient(0deg, var(--bg), rgba(255,217,102,.18)); }
   .b-top { background: #f5b400; color: #222; font-weight: 700; }
@@ -441,6 +445,7 @@ function show(id) { ['list', 'detail'].forEach(function (x) { $(x).classList.tog
 function badge(c) {
   if (c.kind === 'ok') return '<span class="badge b-ok">Проходная' + (c.passSince ? ' с ' + esc(c.passSince) : '') + '</span>';
   if (c.kind === 'seller') return '<span class="badge b-seller">Проходная со слов продавца</span>';
+  if (!c.passSince) return '';
   return '<span class="badge b-soon">Станет ' + esc(c.passSince) + (c.days != null ? ' (через ' + c.days + ' дн.)' : '') + '</span>';
 }
 function isPass(c) { return c.kind === 'ok' || c.kind === 'seller'; }
@@ -488,15 +493,23 @@ function showRequest(d) {
     '<div class="req-s">Выберите тариф. Срок любого тарифа 30 дней.</div>' +
     '<label class="req-o"><input type="radio" name="rt" value="all" checked> <b>Всё включено</b><br><span>все объявления всех марок</span></label>' +
     '<label class="req-o"><input type="radio" name="rt" value="one"> <b>Одна модель</b><br><span>объявления только выбранной модели</span>' +
-    '<select id="req-m" disabled>' + models.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + '</option>'; }).join('') + '</select></label>' +
+    '<select id="req-m" disabled>' + models.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + '</option>'; }).join('') + '</select>' +
+    '<select id="req-g" disabled></select></label>' +
     '<button id="req-go" class="req-b">Запросить доступ</button>' +
     '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div></div>';
+  function fillGens() {
+    var m = models[+$('req-m').value] || '', sp = m.indexOf(' '), list = gensFor(m.slice(0, sp), m.slice(sp + 1)) || [];
+    $('req-g').innerHTML = '<option value="">Все поколения</option>' + list.map(function (g, i) { return '<option value="' + i + '">' + esc(genLabel(g)) + '</option>'; }).join('');
+    $('req-g').list = list;
+  }
+  fillGens(); $('req-m').onchange = fillGens;
   var rs = document.getElementsByName('rt');
-  for (var i = 0; i < rs.length; i++) rs[i].onchange = function () { $('req-m').disabled = this.value !== 'one' || !this.checked; };
+  for (var i = 0; i < rs.length; i++) rs[i].onchange = function () { var off = this.value !== 'one' || !this.checked; $('req-m').disabled = off; $('req-g').disabled = off; };
   $('req-go').onclick = function () {
     var b = this, one = document.querySelector('input[name=rt]:checked').value === 'one';
     b.disabled = true; b.textContent = 'Отправляю…';
-    api({ action: 'request', t: one ? 'one' : 'all', m: one ? $('req-m').value : '' }, function (r) {
+    var gi = $('req-g').value, gg = one && gi !== '' ? $('req-g').list[+gi] : null;
+    api({ action: 'request', t: one ? 'one' : 'all', m: one ? $('req-m').value : '', g: gg ? gg[0] : '', y1: gg ? gg[1] : '', y2: gg ? gg[2] : '' }, function (r) {
       if (r && r.requested) {
         $('cards').innerHTML = '<div class="msg">✅ Запрос отправлен' + (r.again ? ' (вы уже отправляли его недавно)' : '') +
           '.<br>Как только администратор подтвердит, бот пришлёт вам сообщение, и каталог откроется.</div>';
@@ -673,7 +686,10 @@ function render() {
     var ph = photoOf(c);
     return '<div class="card tcard" data-id="' + esc(c.id) + '">' + (ph ? '<img loading="lazy" src="' + esc(ph) + '" onerror="this.remove()" alt="">' : '') +
       '<div class="tb"><div class="title">' + esc(name(c)) + '</div><div class="price">' + (c.price ? fmt(c.price) + ' $' : '') + '</div>' +
-      '<div class="meta">' + esc([c.year, c.km ? fmt(c.km) + ' км' : ''].filter(Boolean).join(' · ')) + '</div></div></div>';
+      '<div class="meta">' + esc([c.year, c.km ? fmt(c.km) + ' км' : '', c.engine, c.gear, c.city].filter(Boolean).join(' · ')) + '</div>' +
+      (isPass(c) ? '<div class="tpass">✅ ' + (c.kind === 'seller' ? 'Проходная со слов продавца' : 'Проходная' + (c.passSince ? ' с ' + esc(c.passSince) : '')) + '</div>' : '') +
+      (c.comment || c.equip ? '<div class="tdesc">' + esc(String(c.comment || c.equip)) + '</div>' : '') +
+      '<div class="tuntil">⭐ в ТОП до ' + esc(c.topUntil || '') + '</div></div></div>';
   }).join('') + '</div>' : '';
   if (!list.length) { $('cards').innerHTML = strip + '<div class="empty">' + (state.onlyFav ? 'В избранном пока пусто. Откройте машину и нажмите «☆ В избранное».' : 'Ничего не найдено. Измените фильтры.') + '</div>'; return; }
   $('cards').innerHTML = strip + list.map(function (c) {
@@ -684,7 +700,8 @@ function render() {
       '<div class="body"><div class="row between" style="align-items:flex-start">' +
       '<div class="title">' + (state.fav[c.id] ? '★ ' : '') + esc(name(c)) + '</div>' +
       '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'цена?') + (c.oldPrice && c.oldPrice > c.price ? '<span class="old">' + fmt(c.oldPrice) + '</span>' : '') + '</div></div>' +
-      '<div class="meta">' + esc(meta) + '</div>' + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') + '</div></div>';
+      '<div class="meta">' + esc(meta) + '</div>' + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
+      (c.top && (c.comment || c.equip) ? '<div class="tdesc2">' + esc(String(c.comment || c.equip)) + '</div>' : '') + '</div></div>';
   }).join('');
 }
 
