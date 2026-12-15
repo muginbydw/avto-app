@@ -433,16 +433,30 @@ function badge(c) {
 }
 function isPass(c) { return c.kind === 'ok' || c.kind === 'seller'; }
 // Ссылка на korea-cars.com с VIN — только если VIN есть и машина проходная
-// Рынок по VIN: колонка «Рынок» в таблице, иначе первый знак VIN (K — Корея, 1/4/5 — США)
+// Рынок: главное — колонка «Рынок» в таблице. Без неё — по VIN, только если признаки сходятся:
+// у машин для США 9-й знак VIN — верная контрольная цифра; у машин для Кореи она обычно не сходится.
+// Первая буква VIN — страна сборки, поэтому одна она рынок не решает. Если признаки спорят, флага нет.
+function vinCheckOk(v) {
+  var T = { A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:1,K:2,L:3,M:4,N:5,P:7,R:9,S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9 };
+  var Wt = [8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2], sum = 0;
+  for (var i = 0; i < 17; i++) {
+    var ch = v[i], n = /\d/.test(ch) ? +ch : T[ch];
+    if (n == null) return false;
+    sum += n * Wt[i];
+  }
+  var r = sum % 11;
+  return v[8] === (r === 10 ? 'X' : String(r));
+}
 function vinMarket(c) {
   var m = String(c.market || '').toLowerCase();
   if (/коре|korea|kr\b/.test(m)) return 'kr';
   if (/сша|usa|америк|us\b/.test(m)) return 'us';
   var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  if (v.length !== 17) return '';
-  if (v[0] === 'K') return 'kr';
-  if ('145'.indexOf(v[0]) >= 0) return 'us';
-  return '';
+  if (v.length !== 17 || /[IOQ]/.test(v)) return '';
+  var ok = vinCheckOk(v);
+  if ('145'.indexOf(v[0]) >= 0 && ok) return 'us';   // собрана в Северной Америке и контрольная цифра верна
+  if (v[0] === 'K' && !ok) return 'kr';               // собрана в Корее, контрольная цифра не по стандарту США
+  return '';                                           // K с верной цифрой может быть экспортом в США: флаг не ставим
 }
 function vinFlag(c) { var m = vinMarket(c); return m === 'kr' ? '🇰🇷' : m === 'us' ? '🇺🇸' : ''; }
 function koreaUrl(c) { var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); return v.length === 17 && isPass(c) ? v : ''; }
