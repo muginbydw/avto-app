@@ -475,12 +475,15 @@ function vinMarket(c) {
   var m = String(c.market || '').toLowerCase();
   if (/коре|korea|kr\b/.test(m)) return 'kr';
   if (/сша|usa|америк|us\b/.test(m)) return 'us';
-  var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  if (v.length !== 17 || /[IOQ]/.test(v)) return '';
-  var ok = vinCheckOk(v);
+  var txt = [c.note, c.kc, c.comment].join(' ').toLowerCase();
+  var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(), ok17 = v.length === 17 && !/[IOQ]/.test(v), ok = ok17 && vinCheckOk(v);
+  // прямые признаки из проверок: «из США», аукцион в США; вывоз из Кореи / корейская база (korea-cars)
+  if (/из\s+сша|аукцион[^.;]{0,40}сша|salvage|copart|iaai/.test(txt)) return 'us';
+  if (/вывоз\s+из\s+кореи|корейск\S*\s+баз|корейского\s+рынка/.test(txt)) return 'kr';
+  if (!ok17) return '';
   if ('145'.indexOf(v[0]) >= 0 && ok) return 'us';   // собрана в Северной Америке и контрольная цифра верна
   if (v[0] === 'K' && !ok) return 'kr';               // собрана в Корее, контрольная цифра не по стандарту США
-  return '';                                           // K с верной цифрой может быть экспортом в США: флаг не ставим
+  return '';                                           // признаки спорят или их нет — флаг не ставим
 }
 // Метка «пробег смотан» из примечания или проверки korea-cars
 function kmRolled(c) { return /пробег\s+(смотан|скручен|отмотан)/i.test([c.note, c.comment, c.passText].join(' ')); }
@@ -745,7 +748,7 @@ function render() {
       '<div class="body"><div class="row between" style="align-items:flex-start">' +
       '<div class="title">' + (state.fav[c.id] ? '★ ' : '') + esc(name(c)) + '</div>' +
       '<div class="price">' + (c.price ? fmt(c.price) + ' $' : '<span class="dog">Договорная</span>') + (c.oldPrice && c.oldPrice > c.price ? '<span class="old">' + fmt(c.oldPrice) + '</span>' : '') + '</div></div>' +
-      '<div class="meta">' + esc(meta) + '</div>' + redBadges(c) + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + badge(c) + (koreaUrl(c) ? ' <span class="badge b-vin">' + (vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
+      '<div class="meta">' + esc(meta) + '</div>' + redBadges(c) + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + badge(c) + (c.vin ? ' <span class="badge b-vin">' + (vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
 '</div></div>';
   }).join('');
 }
