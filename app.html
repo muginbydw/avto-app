@@ -483,6 +483,7 @@ function vinMarket(c) {
   if (!ok17) return '';
   if ('145'.indexOf(v[0]) >= 0 && ok) return 'us';   // собрана в Северной Америке и контрольная цифра верна
   if (v[0] === 'K' && !ok) return 'kr';               // собрана в Корее, контрольная цифра не по стандарту США
+  if ('WVZSYT'.indexOf(v[0]) >= 0) return 'eu';      // европейская сборка (рынок не подтверждён)
   return '';                                           // признаки спорят или их нет — флаг не ставим
 }
 // Метка «пробег смотан» из примечания или проверки korea-cars
@@ -497,7 +498,7 @@ function noteText(s) {
     .replace(/https?:\/\/\S+/g, '').replace(/\b(www\.)?[\w-]+\.(ru|com|kr|net|org|auction|kg|by)(\/\S*)?/ig, function (m) { return /korea-cars|mashina\.kg|lalafo/i.test(m) ? m : ''; })
     .replace(/\s(по|на|с|из|в)\s*(?=[.;,]|$)/gi, '').replace(/\(\s*\)/g, '').replace(/\s+([,.;:!])/g, '$1').replace(/[,;:]\s*$/, '').replace(/\s{2,}/g, ' ').trim();
 }
-function vinFlag(c) { var m = vinMarket(c); return m === 'kr' ? '🇰🇷' : m === 'us' ? '🇺🇸' : ''; }
+function vinFlag(c) { var m = vinMarket(c); return m === 'kr' ? '🇰🇷' : m === 'us' ? '🇺🇸' : m === 'eu' ? '🇪🇺' : ''; }
 function koreaUrl(c) { var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); return v.length === 17 && isPass(c) ? v : ''; }
 function copyText(t, done) {
   function fb() { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); }
