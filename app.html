@@ -97,6 +97,7 @@
   /* на фото с mashina.kg вверху логотип: показываем фото без верхней полосы */
   .gal .gi img.wm { height: 115%; object-position: 50% 100%; }
   .gone-box { margin: 8px 0 4px; }
+  .adm-b { width: 100%; margin-top: 10px; }
   .pay { margin-top: 14px; padding: 12px; border-radius: 14px; background: var(--bg2); text-align: left; }
   .pay-h { font-size: 16px; margin-bottom: 8px; }
   .pay-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
@@ -683,7 +684,7 @@ function onData(d) {
   readyNow();
   if (!d || !d.ok) {
     if (d && d.error === 'no_access') { showRequest(d); return; }
-    if (d && d.error === 'banned') { showBanned(); return; }
+    if (d && d.error === 'banned') { if (d.adminUrl) state.adminUrl = d.adminUrl; showBanned(); return; }
     $('cards').innerHTML = '<div class="msg">Не удалось проверить вход. Закройте и откройте приложение заново.</div>'; return;
   }
   applyData(d, true);
@@ -702,7 +703,7 @@ function spStats(st) {
 function applyData(d, first) {
   var had = {}, wasNew = {};
   state.cars.forEach(function (c) { had[c.id] = 1; if (c.isNew) wasNew[c.id] = 1; });
-  state.cars = d.cars || []; state.updated = d.updated; state.cc = d.ccount || {}; state.reacts = d.reacts || {}; state.avg = d.avg || {};
+  state.cars = d.cars || []; if (d.adminUrl) state.adminUrl = d.adminUrl; state.updated = d.updated; state.cc = d.ccount || {}; state.reacts = d.reacts || {}; state.avg = d.avg || {};
   state.srv2 = !!d.stats; // новый сервер (mini_app.gs от 18.12); со старым кабинет, реакции и статистика не вызываются
   state.bot = d.bot || state.bot || ''; state.me = { id: d.user && d.user.id, admin: !!d.admin, tariff: d.tariff, until: d.until, notif: d.notif || '' };
   state.cars.forEach(function (c) { c.gens = gensOf(c); c.mkt = vinMarket(c); if (wasNew[c.id] || (!first && !had[c.id])) c.isNew = true; });
@@ -745,12 +746,20 @@ function startParam() { try { return (tg && tg.initDataUnsafe && tg.initDataUnsa
 function shareCarId() { var m = String(startParam()).match(/^c(\d*)_([A-Za-z0-9_-]+)$/); if (!m) return ''; try { return unb64u(m[2]); } catch (e) { return ''; } }
 function shareLink(c) { return 'https://t.me/' + state.bot + '?startapp=c' + (state.me && state.me.id || '') + '_' + b64u(c.id); }
 function track(t, car, x) { if (!state.srv2) return; api({ action: 'ev', t: t, car: car || '', x: x || '' }, function () {}); }
+// Связь с администратором: ссылка приходит с сервера (t.me/<ник> администратора)
+function admBtn(label, cls) { return state.adminUrl ? '<button class="' + (cls || 'rq-sec') + ' adm-b" data-adm="1">✉️ ' + (label || 'Написать администратору') + '</button>' : ''; }
+function openAdmin() {
+  var u = state.adminUrl; if (!u) return;
+  try { if (/^https:\/\/t\.me\//.test(u) && tg && tg.openTelegramLink) { tg.openTelegramLink(u); return; } } catch (e) {}
+  location.href = u;
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-adm]'); if (b) { e.preventDefault(); openAdmin(); } });
 // Пользователь заблокирован администратором: видно сразу на заставке и на главном экране
 function showBanned() {
   document.body.classList.add('noacc');
   try { var b = $('sp-brand'); if (b) b.innerHTML = '⛔ Доступ заблокирован<br><span>Администратор закрыл вам доступ к каталогу</span>'; var g = $('go'); if (g) g.textContent = 'Подробнее'; } catch (e) {}
   $('cards').innerHTML = '<div class="msg req"><div class="rq-ok">⛔</div><div class="req-t" style="text-align:center">Доступ заблокирован</div>' +
-    '<div class="req-s" style="text-align:center">Администратор закрыл вам доступ к каталогу. Если вы считаете, что это ошибка, напишите администратору в Telegram.</div></div>';
+    '<div class="req-s" style="text-align:center">Администратор закрыл вам доступ к каталогу. Если вы считаете, что это ошибка, напишите администратору в Telegram.</div>' + admBtn('Написать администратору', 'req-b') + '</div>';
   try { var hd = document.querySelector('#list header'); if (hd) hd.style.display = 'none'; } catch (e) {}
 }
 function showRequest(d) {
@@ -758,7 +767,7 @@ function showRequest(d) {
   var hd = document.querySelector('header'); if (hd) hd.style.display = 'none';
   var ts = $('topstrip'); if (ts) ts.style.display = 'none';
   document.body.classList.add('noacc');
-  state.req = d;
+  state.req = d; if (d.adminUrl) state.adminUrl = d.adminUrl;
   if (d.stats) spStats(d.stats);
   // по ссылке «Поделиться» сразу форма подписки, иначе — выбор
   if (d.preview) reqSub(); else reqHome();
@@ -780,7 +789,7 @@ function reqHome() {
     '<button class="rq-c" id="rq-top"><span class="rq-i">⭐</span><span><b>Разместить объявление в ТОП</b><i>Ваша машина первой в каталоге на 7 дней. Её видят все подписчики, статистика просмотров в кабинете.</i></span><span class="rq-ar">›</span></button>';
   if (bm.length) h += '<div class="rq-q2">Сейчас в каталоге</div><div class="rq-bm">' + bm.map(function (x) { return '<span>' + esc(x[0]) + ' <b>' + x[1] + '</b></span>'; }).join('') + '</div>';
   if (tz.length) h += '<div class="rq-q2">Свежие проходные</div><div class="tz-g">' + tz.map(reqCarCard).join('') + '</div>';
-  h += '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div></div>';
+  h += '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div>' + admBtn('Есть вопрос? Написать администратору') + '</div>';
   $('cards').innerHTML = h; window.scrollTo(0, 0);
   $('rq-sub').onclick = reqSub; $('rq-top').onclick = reqTop;
 }
@@ -841,7 +850,7 @@ function reqSub() {
     api({ action: 'request', t: one ? 'one' : 'all', m: one ? $('req-m').value : '', g: gg ? gg[0] : '', y1: gg ? gg[1] : '', y2: gg ? gg[2] : '' }, function (r) {
       if (r && r.requested) {
         $('cards').innerHTML = '<div class="msg req"><div class="rq-ok">✅</div><div class="req-t" style="text-align:center">Заявка отправлена' + (r.again ? ' (вы уже отправляли её недавно)' : '') + '</div>' +
-          '<div class="req-s" style="text-align:center">Как только оплата будет подтверждена, бот пришлёт вам сообщение, и каталог откроется.</div>' + payBlock(r) + '</div>';
+          '<div class="req-s" style="text-align:center">Как только оплата будет подтверждена, бот пришлёт вам сообщение, и каталог откроется.</div>' + payBlock(r) + admBtn('Написать администратору') + '</div>';
         bindPay(r);
       } else { b.disabled = false; b.textContent = 'Отправить заявку на подписку'; if (tg && tg.showAlert) tg.showAlert('Не получилось отправить, попробуйте ещё раз.'); }
     });
@@ -898,7 +907,7 @@ function reqTop() {
     api({ action: 'top_req', text: t, price: $('tp-p').value }, function (r) {
       if (r && r.ok) {
         $('cards').innerHTML = '<div class="msg req"><div class="rq-ok">⭐</div><div class="req-t" style="text-align:center">Заявка в ТОП отправлена</div>' +
-          '<div class="req-s" style="text-align:center">Администратор свяжется с вами в Telegram' + (d.hasPhone ? ' или по телефону' : '') + '.</div>' + payBlock(r) +
+          '<div class="req-s" style="text-align:center">Администратор свяжется с вами в Telegram' + (d.hasPhone ? ' или по телефону' : '') + '.</div>' + payBlock(r) + admBtn('Написать администратору') +
           '<button class="rq-sec" id="rq-home" style="width:100%;margin-top:10px">На главную</button></div>';
         $('rq-home').onclick = reqHome; bindPay(r);
       } else {
@@ -1262,7 +1271,7 @@ function carGone(id) {
   api({ action: 'car', car: id }, function (d) {
     var m = $('gone-msg'); if (!m) return;
     if (d && d.status === 'gone' && d.car && state.openId === id) { d.car.gone = true; d.car.phones = []; d.car.url = ''; openCar(id, d.car); return; }
-    m.innerHTML = d && d.status === 'tariff' ? 'Эта машина не входит в ваш тариф. Чтобы её открыть, напишите администратору.'
+    m.innerHTML = d && d.status === 'tariff' ? 'Эта машина не входит в ваш тариф. Чтобы её открыть, напишите администратору.' + admBtn()
       : '<span class="badge b-sold">ПРОДАНА ИЛИ СНЯТА С ПРОДАЖИ</span><div style="margin-top:8px">Объявления больше нет в каталоге.</div>';
   });
 }
@@ -1353,6 +1362,7 @@ function drawCabinet() {
     });
     if ((d.partners || []).length) h += '<h3>🤝 Партнёры</h3>' + d.partners.map(function (p) { return '<div class="cl">' + esc(p.code) + ': ТОП ' + p.count + ', оплачено ' + fmt(p.paid) + ' $, доля партнёра ' + fmt(p.share) + ' $</div>'; }).join('');
   }
+  if (!d.admin) h += '<h3>💬 Связь</h3><div class="meta">Вопросы по подписке, оплате или объявлению — напишите администратору.</div>' + admBtn('Написать администратору', 'btn sec');
   h += '<div class="btns"><button class="btn sec" id="back">Назад к списку</button></div></div>';
   $('detail-body').innerHTML = h;
   $('back').onclick = closeCar;
