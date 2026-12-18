@@ -1345,10 +1345,11 @@ function drawCabinet() {
     d.clients.forEach(function (c) {
       var a = c.act;
       h += '<div class="cl"><b>' + esc(c.name || c.user || c.id) + '</b> ' + esc(c.user || '') + ' <span class="meta">ID ' + esc(c.id) + (c.phone ? ' · ' + esc(c.phone) : '') + '</span>' +
-        '<div class="meta">' + (c.active ? '✅ ' : '⛔ ') + esc(c.tariff || 'нет тарифа') + (c.rules && c.rules !== '*' ? ': ' + esc(c.rules) : '') + (c.until ? ' · до ' + esc(c.until) : '') + (c.seen ? ' · был ' + esc(c.seen) : '') + '</div>' +
+        (c.banned ? '<div class="meta" style="color:#c0392b;font-weight:600">🚫 Заблокирован</div>' : '') + '<div class="meta">' + (c.active ? '✅ ' : '⛔ ') + esc(c.tariff || 'нет тарифа') + (c.rules && c.rules !== '*' ? ': ' + esc(c.rules) : '') + (c.until ? ' · до ' + esc(c.until) : '') + (c.seen ? ' · был ' + esc(c.seen) : '') + '</div>' +
         actHtml(a) +
         '<div class="btns"><button class="btn sec" data-op="extend" data-id="' + esc(c.id) + '">+30 дней</button><button class="btn sec" data-op="all" data-id="' + esc(c.id) + '">Всё включено</button>' +
-        '<button class="btn sec" data-op="off" data-id="' + esc(c.id) + '">Отключить</button><button class="btn sec" data-op="ban" data-id="' + esc(c.id) + '" style="color:#c0392b">Блок</button></div></div>';
+        '<button class="btn sec" data-op="off" data-id="' + esc(c.id) + '">Отключить</button><button class="btn sec" data-op="ban" data-id="' + esc(c.id) + '" style="color:#c0392b">Блок</button>' +
+        '<button class="btn sec" data-op="unban" data-id="' + esc(c.id) + '" style="color:#1f9d55">Снять блок</button></div></div>';
     });
     if ((d.partners || []).length) h += '<h3>🤝 Партнёры</h3>' + d.partners.map(function (p) { return '<div class="cl">' + esc(p.code) + ': ТОП ' + p.count + ', оплачено ' + fmt(p.paid) + ' $, доля партнёра ' + fmt(p.share) + ' $</div>'; }).join('');
   }
