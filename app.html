@@ -587,6 +587,7 @@ function applyData(d, first) {
   var had = {}, wasNew = {};
   state.cars.forEach(function (c) { had[c.id] = 1; if (c.isNew) wasNew[c.id] = 1; });
   state.cars = d.cars || []; state.updated = d.updated; state.cc = d.ccount || {}; state.reacts = d.reacts || {}; state.avg = d.avg || {};
+  state.srv2 = !!d.stats; // новый сервер (mini_app.gs от 18.12); со старым кабинет, реакции и статистика не вызываются
   state.bot = d.bot || state.bot || ''; state.me = { id: d.user && d.user.id, admin: !!d.admin, tariff: d.tariff, until: d.until, notif: d.notif || '' };
   state.cars.forEach(function (c) { c.gens = gensOf(c); c.mkt = vinMarket(c); if (wasNew[c.id] || (!first && !had[c.id])) c.isNew = true; });
   if (first) {
@@ -631,7 +632,7 @@ function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.lengt
 function startParam() { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || (location.search.match(/[?&]tgWebAppStartParam=([^&]+)/) || [])[1] || ''; } catch (e) { return ''; } }
 function shareCarId() { var m = String(startParam()).match(/^c(\d*)_([A-Za-z0-9_-]+)$/); if (!m) return ''; try { return unb64u(m[2]); } catch (e) { return ''; } }
 function shareLink(c) { return 'https://t.me/' + state.bot + '?startapp=c' + (state.me && state.me.id || '') + '_' + b64u(c.id); }
-function track(t, car, x) { api({ action: 'ev', t: t, car: car || '', x: x || '' }, function () {}); }
+function track(t, car, x) { if (!state.srv2) return; api({ action: 'ev', t: t, car: car || '', x: x || '' }, function () {}); }
 function showRequest(d) {
   var models = d.models || [];
   var hd = document.querySelector('header'); if (hd) hd.style.display = 'none';
@@ -908,7 +909,7 @@ function openCar(id) {
     (phone ? '<div class="contact"><a class="call" id="open-call" href="tel:' + esc(phone) + '" target="_blank">Позвонить</a>' +
       '<a class="wa" id="open-wa" href="' + esc(waUrl(c, phone)) + '" target="_blank">WhatsApp</a></div>' +
       '<div class="phone">' + esc((c.phones || []).join(', ')) + '</div>' : '') +
-    '<div class="rx"><button id="rx-up" class="' + (my > 0 ? 'on' : '') + '">👍 <span>' + (rc[0] || '') + '</span></button><button id="rx-down" class="' + (my < 0 ? 'on' : '') + '">👎 <span>' + (rc[1] || '') + '</span></button></div>' +
+    (!state.srv2 ? '' : '<div class="rx"><button id="rx-up" class="' + (my > 0 ? 'on' : '') + '">👍 <span>' + (rc[0] || '') + '</span></button><button id="rx-down" class="' + (my < 0 ? 'on' : '') + '">👎 <span>' + (rc[1] || '') + '</span></button></div>') +
     '<div class="btns">' +
     (ku && (mk === 'us' || mk === 'eu') ? '<button class="btn" id="open-gv">' + (mk === 'us' ? '🇺🇸 ' : '🇪🇺 ') + 'Проверить VIN в Google</button>' : '') +
     (ku && mk !== 'us' ? '<button class="btn' + (mk === 'eu' ? ' sec' : '') + '" id="open-kc">' + (mk === 'kr' ? '🇰🇷 ' : '') + 'Бесплатно проверить VIN на korea-cars.com</button><div class="hint" id="kc-hint">VIN скопируется, вставьте его в поле на сайте и нажмите «Начать проверку».</div>' : '') +
@@ -950,7 +951,7 @@ function openCar(id) {
       $('rx-up').querySelector('span').textContent = d.up || ''; $('rx-down').querySelector('span').textContent = d.down || '';
     });
   }
-  $('rx-up').onclick = function () { rx(1); }; $('rx-down').onclick = function () { rx(-1); };
+  if ($('rx-up')) { $('rx-up').onclick = function () { rx(1); }; $('rx-down').onclick = function () { rx(-1); }; }
   $('stale').onclick = function () {
     var box = $('stale-msg');
     box.innerHTML = '<div style="margin:6px 0 4px">Что случилось с этой машиной?</div>' +
@@ -1029,6 +1030,7 @@ function priceMeter(c) {
 }
 // ---------- личный кабинет (п. 16, 18, 23) ----------
 function openCabinet() {
+  if (!state.srv2) { if (tg && tg.showAlert) tg.showAlert('Кабинет заработает после обновления сервера.'); return; }
   state.listY = window.scrollY || 0; state.openId = '';
   $('detail-body').innerHTML = '<div class="card cab"><div class="title">👤 Личный кабинет</div><div class="meta">Загрузка…</div></div>';
   show('detail');
