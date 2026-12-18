@@ -99,6 +99,7 @@
   .gal .gi img.pano, #pv img.pano { object-fit: contain; background: transparent; }
   .gal .gi.blurbg::before { content: ''; position: absolute; inset: -20px; background: var(--ph) center / cover; filter: blur(18px) brightness(.65); }
   .gal .gi.blurbg img { z-index: 1; }
+  .gal .gi img.trim { object-fit: fill; max-width: none; bottom: auto; }
   .gal .gi img.wm { height: 115%; object-position: 50% 100%; }
   .gone-box { margin: 8px 0 4px; }
   .adm-b { width: 100%; margin-top: 10px; }
@@ -625,11 +626,25 @@ function name(c) { return c.brand + ' ' + c.model + (c.gens && c.gens.length ===
 function show(id) { ['list', 'detail'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); }); document.body.classList.toggle('inlist', id === 'list'); window.scrollTo(0, 0); }
 // п. 30: чем подтверждена проходная
 function passMethod(c) {
-  var t = [c.passText, c.kc].join(' ');
+  // Источник проходной указываем точно: tolom.kg (учёт в КР), Google (продажа на аукционе США) или korea-cars (вывоз из Кореи).
+  // Фразы вида «нет на korea-cars» — это отрицательный результат, а не источник.
+  var pt = String(c.passText || ''), kc = String(c.kc || '');
+  // главное: явная пометка проверяющего «источник проходной: …» в столбце korea-cars
+  var src = /источник\s+проходной\s*:\s*([^;.\n]+)/i.exec(kc + ' ' + pt);
+  if (src) { var v = src[1];
+    if (/таможен/i.test(v)) return 'таможенная база';
+    if (/google|гугл|аукцион|сша/i.test(v)) return 'Google';
+    if (/tolom|толом/i.test(v)) return 'tolom.kg';
+    if (/korea|коре/i.test(v)) return 'korea-cars';
+  }
   if (c.reg) return 'tolom.kg';
-  if (/korea-?cars|вывоз\s+из\s+кореи/i.test(t)) return 'korea-cars';
-  if (/google|гугл|дата\s+продаж/i.test(t)) return 'Google';
-  if (/tolom/i.test(t)) return 'tolom.kg';
+  if (/таможенн\S*\s+баз/i.test(pt)) return 'таможенная база';
+  var usSale = /продан[аы]?\s+в\s+сша|google|гугл|аукцион|copart|iaai|manheim/i.test(pt);
+  if (usSale || vinMarket(c) === 'us') return /tolom|толом/i.test(pt) && !usSale ? 'tolom.kg' : 'Google';
+  var kcNeg = /^\s*(нет|не\s+найден|не\s+проверен|ошибка)/i.test(kc) || /нет\s+на\s+korea-?cars|не\s+найден/i.test(kc);
+  if (/вывоз\s+из\s+кореи|korea-?cars|корея/i.test(pt)) return 'korea-cars';
+  if (kc && !kcNeg && /вывоз|экспорт|export|кореи|\d{2}\.\d{2}\.\d{4}/i.test(kc)) return 'korea-cars';
+  if (/tolom|толом/i.test(pt)) return 'tolom.kg';
   return '';
 }
 function badge(c) {
@@ -1642,9 +1657,10 @@ load();
     if (im && im.tagName === 'IMG' && im.naturalWidth && im.closest && im.closest('.gal, #pv')) {
       var rt = im.naturalHeight / im.naturalWidth;
       // склейка из нескольких фото (очень широкая) — показываем целиком
-      if (rt < 0.45) { im.classList.add('pano'); if (im.parentNode && im.parentNode.classList.contains('gi')) { im.parentNode.classList.add('blurbg'); im.parentNode.style.setProperty('--ph', 'url("' + (im.currentSrc || im.src).replace(/"/g, '%22') + '")'); } im.classList.remove('wm'); im.style.clipPath = im.style.transform = im.style.objectPosition = ''; return; }
-      // вертикальное фото (часто скриншот с телефона): берём середину кадра, где сама машина; логотип и размытые поля остаются за кадром
-      if (rt > 1.25) { im.classList.remove('wm'); im.style.clipPath = im.style.transform = ''; im.style.objectPosition = '50% 50%'; return; }
+      // и вертикальное фото (часто скриншот с телефона) — тоже целиком, по бокам размытый фон из этого же фото
+      if (rt < 0.45 || rt > 1.25) { im.classList.add('pano'); if (im.parentNode && im.parentNode.classList.contains('gi')) { im.parentNode.classList.add('blurbg'); im.parentNode.style.setProperty('--ph', 'url("' + (im.currentSrc || im.src).replace(/"/g, '%22') + '")'); } im.classList.remove('wm'); im.style.clipPath = im.style.transform = im.style.objectPosition = ''; if (im.parentNode && im.parentNode.classList.contains('gi') && !WM.test(im.currentSrc || im.src || '')) trim(im); return; }
+      // горизонтальное фото: убираем пустые однотонные поля (рамки скриншота), если хост фото это разрешает
+      if (im.parentNode && im.parentNode.classList.contains('gi') && !WM.test(im.currentSrc || im.src || '')) trim(im);
     }
     if (!im || im.tagName !== 'IMG' || !WM.test(im.currentSrc || im.src || '')) { if (im && im.dataset && im.dataset.wm) { im.style.clipPath = im.style.transform = im.style.transformOrigin = im.style.objectPosition = ''; delete im.dataset.wm; im.classList.remove('wm'); } return; }
     var nw = im.naturalWidth, nh = im.naturalHeight; if (!nw || !nh) return;
@@ -1665,9 +1681,59 @@ load();
     im.style.transformOrigin = '50% 100%'; im.style.transform = 'scale(' + z.toFixed(3) + ')';
     im.style.clipPath = 'inset(' + (H - H / z).toFixed(1) + 'px ' + ((W - W / z) / 2).toFixed(1) + 'px 0 ' + ((W - W / z) / 2).toFixed(1) + 'px round ' + (r / z).toFixed(1) + 'px)';
   }
+  // Ищем однотонные поля по краям (на уменьшенной копии) и показываем только саму картинку
+  function trim(im) {
+    var src = im.currentSrc || im.src;
+    if (im.dataset.trimSrc === src) { if (im.dataset.box) place(im); return; }
+    im.dataset.trimSrc = src; delete im.dataset.box;
+    var t = new Image(); t.crossOrigin = 'anonymous';
+    t.onload = function () {
+      if ((im.currentSrc || im.src) !== src) return;
+      try {
+        var nw = t.naturalWidth, nh = t.naturalHeight, k = Math.min(1, 160 / Math.max(nw, nh));
+        var w = Math.max(8, Math.round(nw * k)), h = Math.max(8, Math.round(nh * k));
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var x = c.getContext('2d'); x.drawImage(t, 0, 0, w, h);
+        var d = x.getImageData(0, 0, w, h).data;
+        function px(i, j) { var o = (j * w + i) * 4; return [d[o], d[o + 1], d[o + 2]]; }
+        function flat(cells) { // линия однотонная: почти без разброса цвета
+          var s = [0, 0, 0], q = 0, n = cells.length;
+          cells.forEach(function (p) { s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; });
+          var m = [s[0] / n, s[1] / n, s[2] / n];
+          cells.forEach(function (p) { q += Math.abs(p[0] - m[0]) + Math.abs(p[1] - m[1]) + Math.abs(p[2] - m[2]); });
+          return q / n < 14;
+        }
+        function row(j) { var a = []; for (var i = 0; i < w; i++) a.push(px(i, j)); return a; }
+        function col(i, y0, y1) { var a = []; for (var j = y0; j < y1; j++) a.push(px(i, j)); return a; }
+        var top = 0, bot = h, lef = 0, rig = w;
+        while (top < h / 3 && flat(row(top))) top++;
+        while (bot > h * 2 / 3 && flat(row(bot - 1))) bot--;
+        while (lef < w / 3 && flat(col(lef, top, bot))) lef++;
+        while (rig > w * 2 / 3 && flat(col(rig - 1, top, bot))) rig--;
+        if (top + (h - bot) < h * 0.04 && lef + (w - rig) < w * 0.04) return; // полей нет
+        var pad = 1; top = Math.min(top + pad, bot - 1); bot = Math.max(bot - pad, top + 1); lef = Math.min(lef + pad, rig - 1); rig = Math.max(rig - pad, lef + 1);
+        var bw = (rig - lef) / w, bh = (bot - top) / h;
+        if (bw < 0.3 || bh < 0.3) return; // подозрительно мало картинки — не трогаем
+        im.dataset.box = [lef / w, top / h, bw, bh].join(',');
+        place(im);
+      } catch (e) { /* хост не разрешил чтение пикселей */ }
+    };
+    t.src = src;
+  }
+  function place(im) { // увеличиваем фото так, чтобы найденная картинка заполнила плитку
+    var b = im.dataset.box.split(',').map(Number), box = im.parentNode, W = box.clientWidth, H = box.clientHeight;
+    var nw = im.naturalWidth, nh = im.naturalHeight; if (!W || !H || !nw) return;
+    var cw = b[2] * nw, ch = b[3] * nh, s = Math.max(W / cw, H / ch);
+    if ((cw / ch) / (W / H) > 1.6 || (W / H) / (cw / ch) > 1.6) { s = Math.min(W / cw, H / ch); box.classList.add('blurbg'); box.style.setProperty('--ph', 'url("' + (im.currentSrc || im.src).replace(/"/g, '%22') + '")'); }
+    im.classList.add('trim');
+    im.style.width = (nw * s).toFixed(1) + 'px'; im.style.height = (nh * s).toFixed(1) + 'px';
+    im.style.left = (W / 2 - (b[0] * nw + cw / 2) * s).toFixed(1) + 'px';
+    im.style.top = (H / 2 - (b[1] * nh + ch / 2) * s).toFixed(1) + 'px';
+    im.style.clipPath = 'inset(' + (b[1] * nh * s).toFixed(1) + 'px ' + ((1 - b[0] - b[2]) * nw * s).toFixed(1) + 'px ' + ((1 - b[1] - b[3]) * nh * s).toFixed(1) + 'px ' + (b[0] * nw * s).toFixed(1) + 'px)';
+  }
   document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') fix(e.target); }, true);
   window.__wmFix = fix;
-  window.addEventListener('resize', function () { Array.prototype.forEach.call(document.querySelectorAll('img[data-wm]'), fix); });
+  window.addEventListener('resize', function () { Array.prototype.forEach.call(document.querySelectorAll('img[data-wm]'), fix); Array.prototype.forEach.call(document.querySelectorAll('img.trim[data-box]'), place); });
 })();
 // Просмотр фото на весь экран. Свайп влево — следующее фото, вправо — предыдущее.
 // Два пальца — приблизить, двойное касание — приблизить/вернуть, при увеличении фото двигается пальцем.
