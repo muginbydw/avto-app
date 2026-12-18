@@ -91,8 +91,12 @@
   .thumb { width: 92px; height: 70px; border-radius: 10px; object-fit: cover; background: var(--bg2); flex: none; }
   .gal { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -2px -2px 10px; scrollbar-width: none; }
   .gal::-webkit-scrollbar { display: none; }
-  .gal img { flex: none; width: 88%; max-height: 260px; object-fit: cover; border-radius: 12px; scroll-snap-align: start; background: var(--bg2); }
-  .gal img:only-child { width: 100%; }
+  .gal .gi { flex: none; width: 88%; height: 260px; overflow: hidden; position: relative; border-radius: 12px; scroll-snap-align: start; background: var(--bg2); }
+  .gal .gi:only-child { width: 100%; }
+  .gal .gi img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* на фото с mashina.kg вверху логотип: показываем фото без верхней полосы */
+  .gal .gi img.wm { height: 115%; object-position: 50% 100%; }
+  .gone-box { margin: 8px 0 4px; }
   .gal img { cursor: zoom-in; }
   .b-km { background: #d62828; color: #fff; font-weight: 700; }
   .note.km { border-left: 4px solid #d62828; color: #d62828; font-weight: 700; }
@@ -509,8 +513,9 @@ function startScene(cv) {
   // Цифры и кнопка появляются, когда ролик закончился И каталог загружен.
   var videoDone = false, shown = false;
   function maybeShow() {
-    if (shown || !videoDone) return;
-    if (!window.__catReady) { sp.classList.remove('sp-wait'); sp.classList.add('sp-load'); return; } // ждём каталог: видно «Загружаем…»
+    if (shown) return;
+    if (!window.__catReady) { if (!videoDone) return; sp.classList.remove('sp-wait'); sp.classList.add('sp-load'); return; } // ролик кончился, каталог ещё грузится: видно «Загружаем…»
+    // каталог готов: цифры и кнопка появляются сразу, даже если ролик ещё идёт (ролик доигрывает и замирает)
     shown = true; sp.classList.remove('sp-wait'); sp.classList.remove('sp-load');
     // каталог открывается только по кнопке
   }
@@ -1011,7 +1016,7 @@ function render() {
   var sold = state.onlyFav && state.loaded ? Object.keys(state.fav).filter(function (id) { return !state.cars.some(function (c) { return c.id === id; }); }) : [];
   var soldHtml = sold.map(function (id) {
     var f = typeof state.fav[id] === 'object' ? state.fav[id] : { n: String(id).replace(/#.*/, '') };
-    return '<div class="card sold' + (f.ph ? ' has-ph' : '') + '">' + (f.ph ? '<img class="thumb" src="' + esc(f.ph) + '" onerror="this.remove()" alt="">' : '') +
+    return '<div class="card sold' + (f.ph ? ' has-ph' : '') + '" data-id="' + esc(id) + '">' + (f.ph ? '<img class="thumb" src="' + esc(f.ph) + '" onerror="this.remove()" alt="">' : '') +
       '<div class="body"><div class="title">' + esc(f.n || '') + '</div>' + (f.p ? '<div class="meta">' + fmt(f.p) + ' $</div>' : '') +
       '<span class="badge b-sold">ПРОДАНА ИЛИ СНЯТА С ПРОДАЖИ</span></div><button class="x" data-unfav="' + esc(id) + '" aria-label="Убрать">✕</button></div>';
   }).join('');
@@ -1030,10 +1035,10 @@ function render() {
 }
 
 // ---------- карточка ----------
-function openCar(id) {
+function openCar(id, gc) {
   state.listY = window.scrollY || document.documentElement.scrollTop || 0; // чтобы вернуться на то же место в списке
   state.openId = id;
-  var c = state.cars.filter(function (x) { return x.id === id; })[0];
+  var c = gc || state.cars.filter(function (x) { return x.id === id; })[0];
   if (!c) { carGone(id); return; }
   c.isNew = false;
   track('view', c.id);
@@ -1050,9 +1055,11 @@ function openCar(id) {
   // п. 22: если контакты продавца есть, ссылку на объявление показываем только администратору
   var showAd = c.url && (!phone || (state.me && state.me.admin));
   $('detail-body').innerHTML = '<div class="card">' +
-    (c.photos && c.photos.length ? '<div class="gal">' + c.photos.map(function (u) { return '<img loading="lazy" src="' + esc(u) + '" onerror="this.remove()" alt="">'; }).join('') + '</div>' : '') +
+    (c.photos && c.photos.length ? '<div class="gal">' + c.photos.map(function (u) { return '<div class="gi"><img loading="' + (u === c.photos[0] ? 'eager' : 'lazy') + '" src="' + esc(u) + '" onerror="this.parentNode.remove()" alt=""></div>'; }).join('') + '</div>' : '') +
     '<div class="row between" style="align-items:flex-start"><div class="title">' + esc(name(c)) + '</div>' +
-    '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div></div>' + redBadges(c) + badge(c) +
+    '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div></div>' +
+    (c.gone ? '<div class="gone-box"><span class="badge b-sold">ПРОДАНА ИЛИ СНЯТА С ПРОДАЖИ</span><div class="meta" style="margin-top:6px">Контакты продавца больше недоступны.</div></div>' : '') +
+    redBadges(c) + (c.gone ? '' : badge(c)) +
     priceMeter(c) +
     '<div class="kv">' + kv.map(function (p) { return '<div>' + esc(p[0]) + '</div><div>' + (p[2] || esc(p[1])) + '</div>'; }).join('') + '</div>' +
     (c.passText ? '<div class="note"><b>Проходная:</b> ' + esc(c.passText) + '</div>' : '') +
@@ -1149,7 +1156,7 @@ function openCar(id) {
 // Машины нет в каталоге: продана/снята или не входит в тариф (п. 42)
 function carGone(id) {
   var f = typeof state.fav[id] === 'object' ? state.fav[id] : null;
-  $('detail-body').innerHTML = '<div class="card">' + (f && f.ph ? '<div class="gal"><img src="' + esc(f.ph) + '" onerror="this.remove()" alt=""></div>' : '') +
+  $('detail-body').innerHTML = '<div class="card">' + (f && f.ph ? '<div class="gal"><div class="gi"><img src="' + esc(f.ph) + '" onerror="this.parentNode.remove()" alt=""></div></div>' : '') +
     (f ? '<div class="title">' + esc(f.n) + '</div>' : '') + '<div id="gone-msg" class="meta">Проверяем…</div>' +
     '<div class="btns">' + (f ? '<button class="btn sec" id="gone-unfav">✕ Убрать из избранного</button>' : '') + '<button class="btn sec" id="back">Назад к списку</button></div></div>';
   show('detail');
@@ -1158,6 +1165,7 @@ function carGone(id) {
   if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeCar); }
   api({ action: 'car', car: id }, function (d) {
     var m = $('gone-msg'); if (!m) return;
+    if (d && d.status === 'gone' && d.car && state.openId === id) { d.car.gone = true; d.car.phones = []; d.car.url = ''; openCar(id, d.car); return; }
     m.innerHTML = d && d.status === 'tariff' ? 'Эта машина не входит в ваш тариф. Чтобы её открыть, напишите администратору.'
       : '<span class="badge b-sold">ПРОДАНА ИЛИ СНЯТА С ПРОДАЖИ</span><div style="margin-top:8px">Объявления больше нет в каталоге.</div>';
   });
@@ -1313,6 +1321,33 @@ load();
 </script>
 <div id="pv"><button class="pv-x">✕ Закрыть фото</button><button class="pv-a pv-prev" aria-label="Предыдущее">‹</button><img alt=""><button class="pv-a pv-next" aria-label="Следующее">›</button><div class="pv-n"></div></div>
 <script>
+// Фото с mashina.kg (s3.mashina.kg) несут логотип в верхней полосе. Прячем верхние ~12% кадра.
+(function () {
+  var WM = /(^|\/\/)s3\.mashina\.kg\//i, CUT = 0.12;
+  function fix(im) {
+    if (!im || im.tagName !== 'IMG' || !WM.test(im.currentSrc || im.src || '')) { if (im && im.dataset && im.dataset.wm) { im.style.clipPath = im.style.transform = im.style.transformOrigin = im.style.objectPosition = ''; delete im.dataset.wm; im.classList.remove('wm'); } return; }
+    var nw = im.naturalWidth, nh = im.naturalHeight; if (!nw || !nh) return;
+    im.dataset.wm = '1';
+    if (im.parentNode && im.parentNode.classList && im.parentNode.classList.contains('gi')) { im.classList.add('wm'); return; } // галерея: CSS
+    var W = im.clientWidth, H = im.clientHeight; if (!W || !H) return;
+    var fit = getComputedStyle(im).objectFit;
+    if (im.closest && im.closest('#pv')) { // просмотр на весь экран: фото целиком, срезаем только полосу с логотипом
+      var k = Math.min(W / nw, H / nh), dh = nh * k, top = (H - dh) / 2 + dh * CUT;
+      im.style.clipPath = 'inset(' + top.toFixed(1) + 'px 0 0 0)'; return;
+    }
+    if (fit !== 'cover') return;
+    var s = Math.max(W / nw, H / nh), rh = nh * s, over = rh - H, need = rh * CUT;
+    im.style.objectPosition = '50% 100%';
+    if (over >= need) { im.style.transform = ''; im.style.clipPath = ''; return; }
+    var z = H / (H + over - need); // увеличиваем от нижнего края, лишнее обрезаем
+    var r = parseFloat(getComputedStyle(im).borderTopLeftRadius) || 0;
+    im.style.transformOrigin = '50% 100%'; im.style.transform = 'scale(' + z.toFixed(3) + ')';
+    im.style.clipPath = 'inset(' + (H - H / z).toFixed(1) + 'px ' + ((W - W / z) / 2).toFixed(1) + 'px 0 ' + ((W - W / z) / 2).toFixed(1) + 'px round ' + (r / z).toFixed(1) + 'px)';
+  }
+  document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') fix(e.target); }, true);
+  window.__wmFix = fix;
+  window.addEventListener('resize', function () { Array.prototype.forEach.call(document.querySelectorAll('img[data-wm]'), fix); });
+})();
 // Просмотр фото на весь экран. Свайп влево — следующее фото, вправо — предыдущее.
 // Два пальца — приблизить, двойное касание — приблизить/вернуть, при увеличении фото двигается пальцем.
 (function () {
@@ -1325,14 +1360,17 @@ load();
     tx = Math.max(-mx, Math.min(mx, tx)); ty = Math.max(-my, Math.min(my, ty));
   }
   function draw() { sc = 1; tx = ty = 0; apply(false); img.src = list[i]; num.textContent = (i + 1) + ' из ' + list.length; }
-  function go(d) { if (list.length < 2) { reset(); return; } i = (i + d + list.length) % list.length; draw(); }
+  function arrows() { pv.querySelector('.pv-prev').style.visibility = i > 0 ? '' : 'hidden'; pv.querySelector('.pv-next').style.visibility = i < list.length - 1 ? '' : 'hidden'; }
+  // по кругу не листается: на первом фото назад нельзя, на последнем вперёд нельзя
+  function go(d) { var j = i + d; if (j < 0 || j >= list.length) { reset(); return; } i = j; draw(); arrows(); }
   function close() { pv.classList.remove('on'); img.src = ''; }
   window.__pvClose = close; window.__pvIsOpen = function () { return pv.classList.contains('on'); };
   document.addEventListener('click', function (e) {
     var t = e.target;
-    if (t.tagName !== 'IMG' || !t.parentNode || !t.parentNode.classList || !t.parentNode.classList.contains('gal')) return;
-    list = Array.prototype.map.call(t.parentNode.querySelectorAll('img'), function (x) { return x.src; });
-    i = Math.max(0, list.indexOf(t.src)); draw(); pv.classList.add('on'); // открывается то фото, на которое нажали
+    var gal = t.tagName === 'IMG' && t.closest && t.closest('.gal');
+    if (!gal) return;
+    list = Array.prototype.map.call(gal.querySelectorAll('img'), function (x) { return x.src; });
+    i = 0; draw(); pv.classList.add('on'); arrows(); // всегда начинаем с главного фото
     pv.querySelector('.pv-prev').style.display = pv.querySelector('.pv-next').style.display = list.length > 1 ? '' : 'none';
     try { Telegram.WebApp.BackButton.show(); } catch (e2) {}
   });
