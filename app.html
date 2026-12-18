@@ -95,6 +95,8 @@
   .gal .gi:only-child { width: 100%; }
   .gal .gi img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; }
   /* на фото с mashina.kg вверху логотип: показываем фото без верхней полосы */
+  .oldp { font-size: 14px; font-weight: 500; opacity: .55; margin-right: 6px; }
+  .gal .gi img.pano, #pv img.pano { object-fit: contain; background: #111; }
   .gal .gi img.wm { height: 115%; object-position: 50% 100%; }
   .gone-box { margin: 8px 0 4px; }
   .adm-b { width: 100%; margin-top: 10px; }
@@ -1336,7 +1338,8 @@ function openCar(id, gc) {
   $('detail-body').innerHTML = '<div class="card">' +
     (c.photos && c.photos.length ? '<div class="gal">' + c.photos.map(function (u) { return '<div class="gi"><img loading="' + (u === c.photos[0] ? 'eager' : 'lazy') + '" src="' + esc(u) + '" onerror="this.parentNode.remove()" alt=""></div>'; }).join('') + '</div>' : '') +
     '<div class="row between" style="align-items:flex-start"><div class="title">' + esc(name(c)) + '</div>' +
-    '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div></div>' +
+    '<div class="price">' + (c.oldPrice && c.price && c.oldPrice > c.price ? '<s class="oldp">' + fmt(c.oldPrice) + ' $</s>' : '') + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') +
+      (c.oldPrice && c.price && c.oldPrice > c.price ? '<span class="drop">↓ −' + fmt(c.oldPrice - c.price) + ' $</span>' : '') + '</div></div>' +
     (c.preview ? '<div class="pv-box">🧪 <b>Тестовая карточка.</b> Так её увидят клиенты после публикации в ТОП. Опубликовать или отклонить можно кнопками в боте.</div>' : '') +
     (c.gone ? '<div class="gone-box"><span class="badge b-sold">ПРОДАНА ИЛИ СНЯТА С ПРОДАЖИ</span><div class="meta" style="margin-top:6px">Контакты продавца больше недоступны.</div></div>' : '') +
     redBadges(c) + (c.gone ? '' : badge(c)) +
@@ -1634,6 +1637,13 @@ load();
 (function () {
   var WM = /(^|\/\/)s3\.mashina\.kg\//i, CUT = 0.12;
   function fix(im) {
+    if (im && im.tagName === 'IMG' && im.naturalWidth && im.closest && im.closest('.gal, #pv')) {
+      var rt = im.naturalHeight / im.naturalWidth;
+      // склейка из нескольких фото (очень широкая) — показываем целиком
+      if (rt < 0.45) { im.classList.add('pano'); im.classList.remove('wm'); im.style.clipPath = im.style.transform = im.style.objectPosition = ''; return; }
+      // вертикальное фото (часто скриншот с телефона): берём середину кадра, где сама машина; логотип и размытые поля остаются за кадром
+      if (rt > 1.25) { im.classList.remove('wm'); im.style.clipPath = im.style.transform = ''; im.style.objectPosition = '50% 50%'; return; }
+    }
     if (!im || im.tagName !== 'IMG' || !WM.test(im.currentSrc || im.src || '')) { if (im && im.dataset && im.dataset.wm) { im.style.clipPath = im.style.transform = im.style.transformOrigin = im.style.objectPosition = ''; delete im.dataset.wm; im.classList.remove('wm'); } return; }
     var nw = im.naturalWidth, nh = im.naturalHeight; if (!nw || !nh) return;
     im.dataset.wm = '1';
