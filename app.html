@@ -96,7 +96,9 @@
   .gal .gi img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; }
   /* на фото с mashina.kg вверху логотип: показываем фото без верхней полосы */
   .oldp { font-size: 14px; font-weight: 500; opacity: .55; margin-right: 6px; }
-  .gal .gi img.pano, #pv img.pano { object-fit: contain; background: #111; }
+  .gal .gi img.pano, #pv img.pano { object-fit: contain; background: transparent; }
+  .gal .gi.blurbg::before { content: ''; position: absolute; inset: -20px; background: var(--ph) center / cover; filter: blur(18px) brightness(.65); }
+  .gal .gi.blurbg img { z-index: 1; }
   .gal .gi img.wm { height: 115%; object-position: 50% 100%; }
   .gone-box { margin: 8px 0 4px; }
   .adm-b { width: 100%; margin-top: 10px; }
@@ -1640,7 +1642,7 @@ load();
     if (im && im.tagName === 'IMG' && im.naturalWidth && im.closest && im.closest('.gal, #pv')) {
       var rt = im.naturalHeight / im.naturalWidth;
       // склейка из нескольких фото (очень широкая) — показываем целиком
-      if (rt < 0.45) { im.classList.add('pano'); im.classList.remove('wm'); im.style.clipPath = im.style.transform = im.style.objectPosition = ''; return; }
+      if (rt < 0.45) { im.classList.add('pano'); if (im.parentNode && im.parentNode.classList.contains('gi')) { im.parentNode.classList.add('blurbg'); im.parentNode.style.setProperty('--ph', 'url("' + (im.currentSrc || im.src).replace(/"/g, '%22') + '")'); } im.classList.remove('wm'); im.style.clipPath = im.style.transform = im.style.objectPosition = ''; return; }
       // вертикальное фото (часто скриншот с телефона): берём середину кадра, где сама машина; логотип и размытые поля остаются за кадром
       if (rt > 1.25) { im.classList.remove('wm'); im.style.clipPath = im.style.transform = ''; im.style.objectPosition = '50% 50%'; return; }
     }
