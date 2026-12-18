@@ -173,7 +173,11 @@
   .tz img { width: 100%; height: 100px; object-fit: cover; display: block; }
   .tz-b { padding: 7px 8px 9px; } .tz-t { font-weight: 700; font-size: 13px; } .tz-p { font-weight: 700; color: #1f9d55; font-size: 14px; } .tz-m { font-size: 12px; opacity: .7; } .tz-lock { font-size: 11px; opacity: .6; margin-top: 4px; }
   .rq-back { border: 0; background: none; color: var(--link); font: inherit; font-size: 15px; padding: 4px 0 10px; }
-  .rq-ct { margin: 12px 0; padding: 10px 12px; border-radius: 12px; background: var(--card, rgba(127,127,127,.12)); font-size: 14px; display: grid; gap: 6px; }
+  .rq-ct { margin: 14px 0; padding: 12px; border-radius: 14px; background: var(--card, rgba(127,127,127,.12)); font-size: 14px; display: grid; gap: 8px; }
+  .rq-ct-h { font-weight: 700; font-size: 14px; }
+  .rq-ct-r { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .rq-ct-r span { opacity: .7; } .rq-ct-r b { font-weight: 600; }
+  .rq-phb { width: 100%; border: 1.5px solid var(--btn); border-radius: 12px; padding: 11px 12px; background: transparent; color: var(--btn); font: inherit; font-weight: 600; font-size: 15px; }
+  .rq-ct-n { font-size: 12px; opacity: .6; text-align: center; }
   .rq-sec { border: 0; border-radius: 10px; padding: 10px 12px; background: var(--bg2); color: var(--link); font: inherit; font-weight: 600; }
   .rq-l { display: block; font-size: 13px; opacity: .75; margin: 10px 0 4px; } .rq-l b { color: #c0392b; }
   .req textarea, .req input#tp-p { width: 100%; box-sizing: border-box; border: 0; border-radius: 12px; padding: 10px; font: inherit; background: var(--card, rgba(127,127,127,.12)); color: inherit; }
@@ -188,6 +192,9 @@
   .tp-ph button { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 13px; line-height: 22px; padding: 0; }
   .tp-ph .main-ph::after { content: 'главное'; position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 10px; text-align: center; padding: 2px 0; }
   .tp-add { display: flex; align-items: center; justify-content: center; font-size: 28px; opacity: .7; cursor: pointer; }
+  .pay-st { margin-top: 10px; font-size: 13px; display: flex; gap: 10px; align-items: center; } .pay-st:empty { display: none; }
+  .pay-st img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; flex: none; }
+  .req-b.done { background: #1f9d55; }
   .pv-box { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: rgba(52,152,219,.15); font-size: 14px; }
   .rq-ok { font-size: 48px; text-align: center; margin: 30px 0 8px; }
   .req-id { opacity: .5; font-size: 12px; margin-top: 10px; text-align: center; }
@@ -808,9 +815,10 @@ function reqHome() {
 }
 function reqContactBlock() {
   var d = state.req, nick = d.user && d.user.username;
-  return '<div class="rq-ct">' +
-    (nick ? '<div>✅ Telegram: @' + esc(nick) + '</div>' : '') +
-    '<div id="req-ph">' + (d.hasPhone ? '✅ Номер телефона получен' : '<button id="req-phb" class="rq-sec">📱 Оставить номер телефона</button><div class="hint">Необязательно, но так администратор быстрее свяжется с вами.</div>') + '</div></div>';
+  return '<div class="rq-ct"><div class="rq-ct-h">Как с вами связаться</div>' +
+    (nick ? '<div class="rq-ct-r"><span>Telegram</span><b>@' + esc(nick) + ' ✅</b></div>' : '') +
+    '<div id="req-ph">' + (d.hasPhone ? '<div class="rq-ct-r"><span>Телефон</span><b>получен ✅</b></div>' :
+      '<button id="req-phb" class="rq-phb">📱 Поделиться номером телефона</button><div class="rq-ct-n">Необязательно. С номером администратор свяжется быстрее.</div>') + '</div></div>';
 }
 function bindPhone() {
   var pb = $('req-phb'); if (!pb) return;
@@ -819,8 +827,8 @@ function bindPhone() {
       tg.requestContact(function (ok, res) {
         if (!ok) return;
         pb.disabled = true; pb.textContent = 'Сохраняю номер…';
-        var done = function () { state.req.hasPhone = true; $('req-ph').innerHTML = '✅ Номер телефона получен'; };
-        if (res && res.response) api({ action: 'phone', contact: res.response }, function (r) { if (r && r.ok) done(); else { pb.disabled = false; pb.textContent = '📱 Оставить номер телефона'; } });
+        var done = function () { state.req.hasPhone = true; $('req-ph').innerHTML = '<div class="rq-ct-r"><span>Телефон</span><b>получен ✅</b></div>'; };
+        if (res && res.response) api({ action: 'phone', contact: res.response }, function (r) { if (r && r.ok) done(); else { pb.disabled = false; pb.textContent = '📱 Поделиться номером телефона'; } });
         else done(); // старый Telegram: номер пришёл боту сообщением
       });
     } catch (e) { if (tg && tg.showAlert) tg.showAlert('Обновите Telegram, чтобы поделиться номером.'); }
@@ -879,8 +887,9 @@ function payBlock(r) {
   return '<div class="pay"><div class="pay-h">Заявка <b>' + esc(r.num) + '</b>' + (p.sum ? ' · ' + esc(p.sum) : '') + '</div>' +
     '<div class="pay-tabs"><button class="on" data-pt="card">💳 Карта</button><button data-pt="crypto">🪙 Криптовалюта</button></div>' +
     row('card', 'Карта', p.card) + row('crypto', 'Криптовалюта', p.crypto) +
-    '<div class="hint">В комментарии к переводу укажите номер заявки <b>' + esc(r.num) + '</b>. После оплаты отправьте чек боту: фото или скриншот.</div>' +
-    (r.bot ? '<button class="req-b" id="pay-chk">🧾 Отправить чек</button>' : '') + '</div>';
+    '<div class="hint">В комментарии к переводу укажите номер заявки <b>' + esc(r.num) + '</b>. После оплаты нажмите «Прикрепить чек» и выберите фото или скриншот.</div>' +
+    '<button class="req-b" id="pay-chk">🧾 Прикрепить чек</button><input id="pay-file" type="file" accept="image/*" style="display:none">' +
+    '<div class="pay-st" id="pay-st"></div></div>';
 }
 function bindPay(r) {
   Array.prototype.forEach.call(document.querySelectorAll('.pay-tabs button'), function (b) {
@@ -893,9 +902,23 @@ function bindPay(r) {
   Array.prototype.forEach.call(document.querySelectorAll('.pay .cp'), function (b) {
     b.onclick = function () { copyText(b.getAttribute('data-copy'), function () { b.innerHTML = '✓'; b.classList.add('ok'); setTimeout(function () { b.innerHTML = CP_ICON; b.classList.remove('ok'); }, 1500); }); };
   });
-  if ($('pay-chk')) $('pay-chk').onclick = function () {
-    var u = 'https://t.me/' + r.bot + '?start=pay_' + String(r.num).replace(/\D/g, '').replace(/^0+/, '');
-    try { tg.openTelegramLink(u); } catch (e) { location.href = u; }
+  if ($('pay-chk')) $('pay-chk').onclick = function () { $('pay-file').click(); };
+  if ($('pay-file')) $('pay-file').onchange = function () {
+    var f = this.files && this.files[0], b = $('pay-chk'), st = $('pay-st'); this.value = '';
+    if (!f) return;
+    b.disabled = true; b.textContent = 'Отправляю чек…'; st.innerHTML = '';
+    tpShrink(f, function (data) {
+      if (!data) { b.disabled = false; b.textContent = '🧾 Прикрепить чек'; st.textContent = 'Не получилось открыть файл. Выберите фото или скриншот.'; return; }
+      apiPost({ action: 'pay_receipt', num: r.num, data: data }, function (x) {
+        if (x && x.ok) {
+          b.textContent = '✅ Чек отправлен'; b.classList.add('done');
+          st.innerHTML = '<img src="' + data + '" alt=""><div>Чек по заявке <b>' + esc(r.num) + '</b> у администратора. Как только он подтвердит оплату, бот пришлёт вам сообщение.</div>';
+        } else {
+          b.disabled = false; b.textContent = '🧾 Прикрепить чек';
+          st.textContent = x && x.error === 'rate' ? 'Слишком много попыток, попробуйте позже.' : 'Не получилось отправить чек. Попробуйте ещё раз или отправьте его боту.';
+        }
+      });
+    });
   };
 }
 function reqTop() {
@@ -903,10 +926,10 @@ function reqTop() {
   $('cards').innerHTML = '<div class="msg req">' + reqBack() +
     '<div class="req-t">⭐ Объявление в ТОП</div>' +
     '<div class="req-s">Ваша машина будет первой в каталоге 7 дней с золотой рамкой. Её видят все подписчики, а вы видите статистику просмотров в кабинете.</div>' +
-    '<div class="tp-seg"><button id="tp-m1" class="on">🔗 По ссылке или VIN</button><button id="tp-m2">✍️ Заполнить вручную</button></div>' +
+    '<div class="tp-seg"><button id="tp-m1" class="on">🔗 По ссылке</button><button id="tp-m2">✍️ Заполнить вручную</button></div>' +
     '<div id="tp-link">' +
-    '<label class="rq-l">Ссылка на объявление или VIN <b>*</b></label>' +
-    '<textarea id="tp-t" rows="3" placeholder="mashina.kg, lalafo, Instagram или VIN из 17 знаков"></textarea>' +
+    '<label class="rq-l">Ссылка на объявление <b>*</b></label>' +
+    '<input id="tp-t" type="url" inputmode="url" placeholder="Ссылка с mashina.kg, lalafo или Instagram">' +
     '<label class="rq-l">Цена, $</label><input id="tp-p" inputmode="numeric" placeholder="например, 28500">' +
     reqContactBlock() +
     '<button id="tp-go" class="req-b">Отправить заявку в ТОП</button>' +
@@ -923,7 +946,7 @@ function reqTop() {
   $('tp-m1').onclick = function () { mode(0); }; $('tp-m2').onclick = function () { mode(1); };
   $('tp-go').onclick = function () {
     var b = this, t = $('tp-t').value.trim();
-    if (!/https?:\/\/|\b[A-HJ-NPR-Z0-9]{17}\b|mashina\.kg|lalafo|instagram/i.test(t)) { if (tg && tg.showAlert) tg.showAlert('Укажите ссылку на объявление или VIN из 17 знаков.'); return; }
+    if (!/https?:\/\/\S+\.\S+|mashina\.kg|lalafo|instagram/i.test(t)) { if (tg && tg.showAlert) tg.showAlert('Вставьте ссылку на объявление.'); return; }
     if (!/https?:\/\//i.test(t) && /mashina\.kg|lalafo|instagram/i.test(t)) t = 'https://' + t.replace(/^\/+/, '');
     b.disabled = true; b.textContent = 'Отправляю…';
     api({ action: 'top_req', text: t, price: $('tp-p').value }, function (r) {
@@ -934,7 +957,7 @@ function reqTop() {
         $('rq-home').onclick = reqHome; bindPay(r);
       } else {
         b.disabled = false; b.textContent = 'Отправить заявку в ТОП';
-        var why = r && r.error === 'need_link' ? 'Укажите ссылку на объявление или VIN из 17 знаков.' : r && r.error === 'rate' ? 'Слишком много заявок, попробуйте через час.' : 'Не получилось отправить, попробуйте ещё раз.';
+        var why = r && r.error === 'need_link' ? 'Вставьте ссылку на объявление.' : r && r.error === 'rate' ? 'Слишком много заявок, попробуйте через час.' : 'Не получилось отправить, попробуйте ещё раз.';
         if (tg && tg.showAlert) tg.showAlert(why);
       }
     });
@@ -953,6 +976,7 @@ function topManualForm() {
     '<datalist id="tm-brands">' + Object.keys(brands).sort().map(function (b) { return '<option value="' + esc(b) + '">'; }).join('') + '</datalist>' +
     '<div class="tp-2"><div><label class="rq-l">Год <b>*</b></label><input id="tm-year" inputmode="numeric" maxlength="4" placeholder="2020"></div>' +
     '<div><label class="rq-l">Цена, $ <b>*</b></label><input id="tm-price" inputmode="numeric" placeholder="28500"></div></div>' +
+    '<label class="rq-l">Поколение</label><div id="tm-genw"><select id="tm-gen" disabled><option value="">Сначала укажите марку, модель и год</option></select></div>' +
     '<div class="tp-2"><div><label class="rq-l">Пробег, км</label><input id="tm-km" inputmode="numeric" placeholder="85000"></div>' +
     '<div><label class="rq-l">Город</label><input id="tm-city" placeholder="Бишкек"></div></div>' +
     '<div class="tp-2"><div><label class="rq-l">Объём, л</label><input id="tm-vol" inputmode="decimal" placeholder="2.2"></div>' +
@@ -968,8 +992,21 @@ function topManualForm() {
     '<button id="tm-go" class="req-b">Отправить на проверку</button>' +
     '<div class="hint" style="text-align:center;margin-top:8px">Администратор получит тестовую карточку, проверит её и опубликует в ТОП на 7 дней.</div>';
   $('tm-file').onchange = function () { tpAddFiles(this.files); this.value = ''; };
+  ['tm-brand', 'tm-model', 'tm-year'].forEach(function (id) { $(id).addEventListener('input', tpGens); $(id).addEventListener('change', tpGens); });
   tpRenderPhotos();
   $('tm-go').onclick = topManualSend;
+}
+/** Список поколений для марки и модели (с учётом года). Если модели нет в справочнике — поле для ввода. */
+function tpGens() {
+  var b = $('tm-brand').value.trim(), m = $('tm-model').value.trim(), y = +$('tm-year').value, w = $('tm-genw'), old = $('tm-gen') ? $('tm-gen').value : '';
+  var list = b && m ? gensFor(b, m) : null;
+  if (!b || !m) { w.innerHTML = '<select id="tm-gen" disabled><option value="">Сначала укажите марку, модель и год</option></select>'; return; }
+  if (!list) { if (!$('tm-gen') || $('tm-gen').tagName !== 'INPUT') w.innerHTML = '<input id="tm-gen" placeholder="Например: IV рестайлинг">'; return; }
+  var fit = y >= 1980 ? list.filter(function (g) { return y >= g[1] && y <= g[2]; }) : [];
+  var opts = (fit.length ? fit : list);
+  w.innerHTML = '<select id="tm-gen"><option value="">' + (fit.length > 1 ? 'Выберите поколение' : '—') + '</option>' +
+    opts.map(function (g) { return '<option value="' + esc(g[0]) + '">' + esc(genLabel(g)) + '</option>'; }).join('') + '</select>';
+  if (old && opts.some(function (g) { return g[0] === old; })) $('tm-gen').value = old; else if (fit.length === 1) $('tm-gen').value = fit[0][0];
 }
 function tpRenderPhotos() {
   var box = $('tm-ph'); if (!box) return;
@@ -1006,7 +1043,7 @@ function tpAddFiles(files) {
 function topManualSend() {
   var b = $('tm-go'), v = function (id) { return ($(id) && $(id).value || '').trim(); }, alert = function (t) { if (tg && tg.showAlert) tg.showAlert(t); else window.alert(t); };
   var f = { brand: v('tm-brand'), model: v('tm-model'), year: v('tm-year'), price: v('tm-price').replace(/\D/g, ''), km: v('tm-km').replace(/\D/g, ''), city: v('tm-city'),
-    vol: v('tm-vol'), fuel: v('tm-fuel'), gear: v('tm-gear'), drive: v('tm-drive'), vin: v('tm-vin'), phone: v('tm-phone'), comment: v('tm-com'), url: v('tm-url') };
+    gen: v('tm-gen'), vol: v('tm-vol'), fuel: v('tm-fuel'), gear: v('tm-gear'), drive: v('tm-drive'), vin: v('tm-vin'), phone: v('tm-phone'), comment: v('tm-com'), url: v('tm-url') };
   var y = +f.year;
   if (!f.brand || !f.model) return alert('Укажите марку и модель.');
   if (!(y >= 1980 && y <= new Date().getFullYear() + 1)) return alert('Укажите год выпуска, например 2020.');
