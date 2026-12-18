@@ -878,9 +878,10 @@ function reqSub() {
     api({ action: 'request', t: one ? 'one' : 'all', m: one ? $('req-m').value : '', g: gg ? gg[0] : '', y1: gg ? gg[1] : '', y2: gg ? gg[2] : '' }, function (r) {
       if (r && r.requested) {
         $('cards').innerHTML = '<div class="msg req">' + reqBack() + '<div class="req-t">💳 Оплата подписки</div>' +
-          '<div class="req-s">' + esc(r.tariff || '') + (r.tariff ? '. ' : '') + (r.again ? 'Эта заявка уже у администратора, мы ему напомнили. ' : 'Заявка отправлена администратору. ') +
+          '<div class="req-s">' + esc(r.tariff || '') + (r.tariff ? '. ' : '') + (r.again ? (r.wait > 0 ? 'Эта заявка уже у администратора. Напомнить ему ещё раз можно через <b id="req-wait">' + r.wait + ' мин</b>. ' : 'Эта заявка уже у администратора, мы ему напомнили. ') : 'Заявка отправлена администратору. ') +
           'После подтверждения оплаты бот пришлёт сообщение, и каталог откроется.</div>' + payBlock(r) + admBtn('Написать администратору') + '</div>';
         window.scrollTo(0, 0); if ($('rq-back')) $('rq-back').onclick = reqSub; bindPay(r);
+        if (r.wait > 0) { var left = r.wait, tw = setInterval(function () { left--; var e = $('req-wait'); if (!e) { clearInterval(tw); return; } if (left <= 0) { clearInterval(tw); e.parentNode.innerHTML = 'Теперь можно напомнить администратору: нажмите «Назад» и отправьте заявку ещё раз.'; } else e.textContent = left + ' мин'; }, 60000); }
       } else { b.disabled = false; b.textContent = 'Далее: способ оплаты'; if (tg && tg.showAlert) tg.showAlert(r && r.error === 'rate' ? 'Слишком много заявок за час. Попробуйте позже или напишите администратору.' : 'Не получилось отправить, попробуйте ещё раз.'); }
     });
   };
