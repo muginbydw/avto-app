@@ -117,6 +117,29 @@
   .req-o span { opacity: .7; font-size: 13px; }
   .req-o select { display: block; width: 100%; margin-top: 8px; padding: 8px; border-radius: 8px; }
   .req-b { width: 100%; padding: 13px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 600; background: var(--tg-theme-button-color, #2481cc); color: var(--tg-theme-button-text-color, #fff); }
+  .rq-hero { text-align: center; padding: 8px 4px 4px; }
+  .rq-h { font-size: 22px; font-weight: 800; }
+  .rq-sub { opacity: .7; font-size: 14px; margin: 4px 0 12px; }
+  .rq-st { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .rq-st div { background: var(--card, rgba(127,127,127,.12)); border-radius: 14px; padding: 10px 4px; }
+  .rq-st b { display: block; font-size: 22px; color: #1f9d55; } .rq-st i { font-style: normal; font-size: 12px; opacity: .7; }
+  .rq-q { font-size: 17px; font-weight: 700; margin: 18px 0 10px; }
+  .rq-q2 { font-size: 15px; font-weight: 700; margin: 18px 0 8px; }
+  .rq-c { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; border-radius: 16px; padding: 14px; margin-bottom: 10px; background: var(--card, rgba(127,127,127,.12)); color: inherit; font: inherit; box-shadow: 0 1px 0 rgba(0,0,0,.04); }
+  .rq-c b { display: block; font-size: 16px; margin-bottom: 3px; } .rq-c i { font-style: normal; font-size: 13px; opacity: .72; line-height: 1.35; display: block; }
+  .rq-i { font-size: 28px; flex: 0 0 auto; } .rq-ar { margin-left: auto; font-size: 26px; opacity: .4; }
+  #rq-top { background: linear-gradient(135deg, rgba(245,180,0,.18), rgba(245,180,0,.06)); }
+  .rq-bm { display: flex; flex-wrap: wrap; gap: 6px; } .rq-bm span { background: var(--card, rgba(127,127,127,.12)); border-radius: 10px; padding: 5px 9px; font-size: 13px; } .rq-bm b { color: #1f9d55; }
+  .tz-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tz { background: var(--card, rgba(127,127,127,.12)); border-radius: 14px; overflow: hidden; }
+  .tz img { width: 100%; height: 100px; object-fit: cover; display: block; }
+  .tz-b { padding: 7px 8px 9px; } .tz-t { font-weight: 700; font-size: 13px; } .tz-p { font-weight: 700; color: #1f9d55; font-size: 14px; } .tz-m { font-size: 12px; opacity: .7; } .tz-lock { font-size: 11px; opacity: .6; margin-top: 4px; }
+  .rq-back { border: 0; background: none; color: var(--link); font: inherit; font-size: 15px; padding: 4px 0 10px; }
+  .rq-ct { margin: 12px 0; padding: 10px 12px; border-radius: 12px; background: var(--card, rgba(127,127,127,.12)); font-size: 14px; display: grid; gap: 6px; }
+  .rq-sec { border: 0; border-radius: 10px; padding: 10px 12px; background: var(--bg2); color: var(--link); font: inherit; font-weight: 600; }
+  .rq-l { display: block; font-size: 13px; opacity: .75; margin: 10px 0 4px; } .rq-l b { color: #c0392b; }
+  .req textarea, .req input#tp-p { width: 100%; box-sizing: border-box; border: 0; border-radius: 12px; padding: 10px; font: inherit; background: var(--card, rgba(127,127,127,.12)); color: inherit; }
+  .rq-ok { font-size: 48px; text-align: center; margin: 30px 0 8px; }
   .req-id { opacity: .5; font-size: 12px; margin-top: 10px; text-align: center; }
   /* полный экран Telegram: отступ под системную шапку */
   /* полный экран: опускаем всё ниже кнопок Telegram «Закрыть» и «…» */
@@ -535,7 +558,7 @@ function passMethod(c) {
   return '';
 }
 function badge(c) {
-  if (c.kind === 'ok') { var pm = passMethod(c); return '<span class="badge b-ok">✅ Проходная' + (c.passSince ? ' с ' + esc(c.passSince) : '') + (pm ? ' · ' + pm : '') + '</span>'; }
+  if (c.kind === 'ok') { var pm = passMethod(c); return '<span class="badge b-ok">✅ Проходная' + (pm ? ' · ' + pm : '') + '</span>'; }
   if (c.kind === 'seller') return '<span class="badge b-seller">Проходная со слов продавца</span>';
   if (!c.passSince) return '';
   return '<span class="badge b-soon">Станет ' + esc(c.passSince) + (c.days != null ? ' (через ' + c.days + ' дн.)' : '') + '</span>';
@@ -620,6 +643,16 @@ function onData(d) {
   }
   applyData(d, true);
 }
+// Цифры на заставке (и для тех, у кого ещё нет подписки)
+function spStats(st) {
+  try {
+    var b = $('sp-brand'); b.classList.add('st');
+    b.innerHTML = '<div class="st-h">Проходные авто КГ → РБ</div><div class="st-g">' +
+      '<div class="st-c ok"><b>' + st.pass + '</b><i>проходных</i></div><div class="st-c"><b>' + st.total + '</b><i>всего объявлений</i></div>' +
+      (st.newToday != null ? '<div class="st-c ok"><b>+' + st.newToday + '</b><i>новых сегодня</i></div><div class="st-c sold"><b>' + (st.soldToday || 0) + '</b><i>продано сегодня</i></div>' : '') +
+      '</div>';
+  } catch (e) {}
+}
 // Данные с сервера: первый раз и при каждом тихом обновлении (п. 6, 45)
 function applyData(d, first) {
   var had = {}, wasNew = {};
@@ -629,14 +662,7 @@ function applyData(d, first) {
   state.bot = d.bot || state.bot || ''; state.me = { id: d.user && d.user.id, admin: !!d.admin, tariff: d.tariff, until: d.until, notif: d.notif || '' };
   state.cars.forEach(function (c) { c.gens = gensOf(c); c.mkt = vinMarket(c); if (wasNew[c.id] || (!first && !had[c.id])) c.isNew = true; });
   if (first) {
-    var st = d.stats || { pass: state.cars.filter(isPass).length, total: state.cars.length };
-    try {
-      var b = $('sp-brand'); b.classList.add('st');
-      b.innerHTML = '<div class="st-h">Проходные авто КГ → РБ</div><div class="st-g">' +
-        '<div class="st-c ok"><b>' + st.pass + '</b><i>проходных</i></div><div class="st-c"><b>' + st.total + '</b><i>всего объявлений</i></div>' +
-        (st.newToday != null ? '<div class="st-c ok"><b>+' + st.newToday + '</b><i>новых сегодня</i></div><div class="st-c sold"><b>' + (st.soldToday || 0) + '</b><i>продано сегодня</i></div>' : '') +
-        '</div>';
-    } catch (e) {}
+    spStats(d.stats || { pass: state.cars.filter(isPass).length, total: state.cars.length });
     state.loaded = true; favRefresh(); refresh();
     var cm = location.search.match(/[?&]car=([^&]+)/), sc = shareCarId();
     if (cm) openCar(decodeURIComponent(cm[1])); else if (sc) openCar(sc);
@@ -679,47 +705,80 @@ function showRequest(d) {
   var hd = document.querySelector('header'); if (hd) hd.style.display = 'none';
   var ts = $('topstrip'); if (ts) ts.style.display = 'none';
   document.body.classList.add('noacc');
-  // по ссылке «Поделиться» без доступа: краткая карточка без номера, VIN и контактов (п. 43)
-  var pv = d.preview, pre = '';
+  state.req = d;
+  if (d.stats) spStats(d.stats);
+  // по ссылке «Поделиться» сразу форма подписки, иначе — выбор
+  if (d.preview) reqSub(); else reqHome();
+}
+function reqCarCard(pv) {
+  return '<div class="tz">' + (pv.photo ? '<img src="' + esc(pv.photo) + '" loading="lazy" onerror="this.remove()" alt="">' : '') +
+    '<div class="tz-b"><div class="tz-t">' + esc(pv.brand + ' ' + pv.model) + (pv.year ? ' ' + esc(pv.year) : '') + '</div>' +
+    '<div class="tz-p">' + (pv.price ? fmt(pv.price) + ' $' : 'Цена договорная') + '</div>' +
+    '<div class="tz-m">' + esc([pv.km ? fmt(pv.km) + ' км' : '', pv.city].filter(Boolean).join(' · ')) + '</div>' +
+    '<div class="tz-lock">🔒 VIN, госномер и контакты — по подписке</div></div></div>';
+}
+function reqHome() {
+  var d = state.req, st = d.stats || {}, bm = d.byModel || [], tz = d.teaser || [];
+  var h = '<div class="msg req">' +
+    '<div class="rq-hero"><div class="rq-h">Проходные авто КГ → РБ</div><div class="rq-sub">Машины из Кыргызстана, которые уже можно растаможить в Беларуси</div>' +
+    (st.pass != null ? '<div class="rq-st"><div><b>' + st.pass + '</b><i>проходных</i></div><div><b>' + st.total + '</b><i>объявлений</i></div><div><b>+' + (st.newToday || 0) + '</b><i>новых сегодня</i></div></div>' : '') + '</div>' +
+    '<div class="rq-q">Что вас интересует?</div>' +
+    '<button class="rq-c" id="rq-sub"><span class="rq-i">🔓</span><span><b>Подписка на каталог</b><i>Все проходные машины с фото, VIN, госномером и контактами продавца. Уведомления о новых проходных по вашим моделям.</i></span><span class="rq-ar">›</span></button>' +
+    '<button class="rq-c" id="rq-top"><span class="rq-i">⭐</span><span><b>Разместить объявление в ТОП</b><i>Ваша машина первой в каталоге на 7 дней. Её видят все подписчики, статистика просмотров в кабинете.</i></span><span class="rq-ar">›</span></button>';
+  if (bm.length) h += '<div class="rq-q2">Сейчас в каталоге</div><div class="rq-bm">' + bm.map(function (x) { return '<span>' + esc(x[0]) + ' <b>' + x[1] + '</b></span>'; }).join('') + '</div>';
+  if (tz.length) h += '<div class="rq-q2">Свежие проходные</div><div class="tz-g">' + tz.map(reqCarCard).join('') + '</div>';
+  h += '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div></div>';
+  $('cards').innerHTML = h; window.scrollTo(0, 0);
+  $('rq-sub').onclick = reqSub; $('rq-top').onclick = reqTop;
+}
+function reqContactBlock() {
+  var d = state.req, nick = d.user && d.user.username;
+  return '<div class="rq-ct">' +
+    (nick ? '<div>✅ Telegram: @' + esc(nick) + '</div>' : '') +
+    '<div id="req-ph">' + (d.hasPhone ? '✅ Номер телефона получен' : '<button id="req-phb" class="rq-sec">📱 Оставить номер телефона</button><div class="hint">Необязательно, но так администратор быстрее свяжется с вами.</div>') + '</div></div>';
+}
+function bindPhone() {
+  var pb = $('req-phb'); if (!pb) return;
+  pb.onclick = function () {
+    try {
+      tg.requestContact(function (ok, res) {
+        if (!ok) return;
+        pb.disabled = true; pb.textContent = 'Сохраняю номер…';
+        var done = function () { state.req.hasPhone = true; $('req-ph').innerHTML = '✅ Номер телефона получен'; };
+        if (res && res.response) api({ action: 'phone', contact: res.response }, function (r) { if (r && r.ok) done(); else { pb.disabled = false; pb.textContent = '📱 Оставить номер телефона'; } });
+        else done(); // старый Telegram: номер пришёл боту сообщением
+      });
+    } catch (e) { if (tg && tg.showAlert) tg.showAlert('Обновите Telegram, чтобы поделиться номером.'); }
+  };
+}
+function reqBack() { return state.req.preview ? '' : '<button class="rq-back" id="rq-back">‹ Назад</button>'; }
+function reqSub() {
+  var d = state.req, models = d.models || [], pre = '', pv = d.preview;
   if (pv && pv.gone) pre = '<div class="card prev"><span class="badge b-sold">Эта машина уже продана или снята с продажи</span></div>';
   else if (pv) pre = '<div class="card prev">' + (pv.photo ? '<img src="' + esc(pv.photo) + '" onerror="this.remove()" alt="">' : '') +
     '<div class="row between" style="margin-top:8px"><div class="title">' + esc(pv.brand + ' ' + pv.model) + '</div><div class="price">' + (pv.price ? fmt(pv.price) + ' $' : 'Цена договорная') + '</div></div>' +
     '<div class="meta">' + esc([pv.year, pv.km ? fmt(pv.km) + ' км' : '', pv.engine, pv.city].filter(Boolean).join(' · ')) + '</div>' + badge(pv) +
-    '<div class="meta" style="margin-top:8px">С вами поделились этой машиной. Чтобы увидеть все фото, госномер, VIN и контакты продавца, запросите доступ.</div></div>';
-  $('cards').innerHTML = '<div class="msg req">' + pre +
-    '<div class="req-t">Доступ к каталогу проходных</div>' +
+    '<div class="meta" style="margin-top:8px">С вами поделились этой машиной. Чтобы увидеть все фото, госномер, VIN и контакты продавца, оформите подписку.</div></div>';
+  $('cards').innerHTML = '<div class="msg req">' + reqBack() + pre +
+    '<div class="req-t">🔓 Подписка на каталог</div>' +
     '<div class="req-s">Выберите тариф. Срок любого тарифа 30 дней.</div>' +
     '<label class="req-o"><input type="radio" name="rt" value="all" checked> <b>Всё включено</b><br><span>все объявления всех марок</span></label>' +
     '<label class="req-o"><input type="radio" name="rt" value="one"> <b>Одна модель</b><br><span>объявления только выбранной модели</span>' +
     '<select id="req-m" disabled>' + models.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + '</option>'; }).join('') + '</select>' +
     '<div class="hint" style="margin:8px 0 0">Тариф действует на все поколения и рестайлинги модели. Ограничить поколением (необязательно):</div>' +
     '<select id="req-g" disabled></select></label>' +
-    '<div class="req-s" style="margin-top:12px"><b>Обязательно для заявки:</b></div>' +
-    '<div class="req-o" id="req-nick">' + (d.user && d.user.username ? '✅ Ник в Telegram: @' + esc(d.user.username) : '⚠️ У вас нет ника в Telegram. Откройте Настройки → Имя пользователя, задайте ник и откройте приложение заново.') + '</div>' +
-    '<div class="req-o" id="req-ph">' + (d.hasPhone ? '✅ Номер телефона получен' : '<button id="req-phb" class="req-b" style="margin:0">📱 Поделиться номером телефона</button>') + '</div>' +
-    '<button id="req-go" class="req-b">Запросить доступ</button>' +
+    reqContactBlock() +
+    '<button id="req-go" class="req-b">Отправить заявку на подписку</button>' +
     '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div></div>';
+  window.scrollTo(0, 0);
+  if ($('rq-back')) $('rq-back').onclick = reqHome;
+  bindPhone();
   function fillGens() {
     var m = models[+$('req-m').value] || '', sp = m.indexOf(' '), list = gensFor(m.slice(0, sp), m.slice(sp + 1)) || [];
     $('req-g').innerHTML = '<option value="">Все поколения</option>' + list.map(function (g, i) { return '<option value="' + i + '">' + esc(genLabel(g)) + '</option>'; }).join('');
     $('req-g').list = list;
   }
   fillGens(); $('req-m').onchange = fillGens;
-  var hasNick = !!(d.user && d.user.username), hasPh = !!d.hasPhone;
-  function upd() { $('req-go').disabled = !(hasNick && hasPh); $('req-go').style.opacity = hasNick && hasPh ? '' : '.5'; }
-  upd();
-  if ($('req-phb')) $('req-phb').onclick = function () {
-    var pb = this;
-    try {
-      tg.requestContact(function (ok, res) {
-        if (!ok) { if (tg.showAlert) tg.showAlert('Без номера телефона заявку отправить нельзя.'); return; }
-        pb.disabled = true; pb.textContent = 'Сохраняю номер…';
-        var done = function () { hasPh = true; $('req-ph').innerHTML = '✅ Номер телефона получен'; upd(); };
-        if (res && res.response) api({ action: 'phone', contact: res.response }, function (r) { if (r && r.ok) done(); else { pb.disabled = false; pb.textContent = '📱 Поделиться номером телефона'; } });
-        else setTimeout(function () { api({}, function (r) { if (r && (r.hasPhone || r.ok)) done(); else { pb.textContent = 'Номер отправлен боту, подождите минуту и нажмите ещё раз'; pb.disabled = false; } }); }, 3000);
-      });
-    } catch (e) { if (tg && tg.showAlert) tg.showAlert('Обновите Telegram, чтобы поделиться номером.'); }
-  };
   var rs = document.getElementsByName('rt');
   for (var i = 0; i < rs.length; i++) rs[i].onchange = function () { var off = this.value !== 'one' || !this.checked; $('req-m').disabled = off; $('req-g').disabled = off; };
   $('req-go').onclick = function () {
@@ -728,11 +787,40 @@ function showRequest(d) {
     var gi = $('req-g').value, gg = one && gi !== '' ? $('req-g').list[+gi] : null;
     api({ action: 'request', t: one ? 'one' : 'all', m: one ? $('req-m').value : '', g: gg ? gg[0] : '', y1: gg ? gg[1] : '', y2: gg ? gg[2] : '' }, function (r) {
       if (r && r.requested) {
-        $('cards').innerHTML = '<div class="msg">✅ Запрос отправлен' + (r.again ? ' (вы уже отправляли его недавно)' : '') +
-          '.<br>Как только администратор подтвердит, бот пришлёт вам сообщение, и каталог откроется.</div>';
+        $('cards').innerHTML = '<div class="msg req"><div class="rq-ok">✅</div><div class="req-t" style="text-align:center">Заявка отправлена' + (r.again ? ' (вы уже отправляли её недавно)' : '') + '</div>' +
+          '<div class="req-s" style="text-align:center">Как только администратор подтвердит, бот пришлёт вам сообщение, и каталог откроется.</div></div>';
+      } else { b.disabled = false; b.textContent = 'Отправить заявку на подписку'; if (tg && tg.showAlert) tg.showAlert('Не получилось отправить, попробуйте ещё раз.'); }
+    });
+  };
+}
+function reqTop() {
+  var d = state.req;
+  $('cards').innerHTML = '<div class="msg req">' + reqBack() +
+    '<div class="req-t">⭐ Объявление в ТОП</div>' +
+    '<div class="req-s">Ваша машина будет первой в каталоге 7 дней с золотой рамкой. Её видят все подписчики, а вы видите статистику просмотров в кабинете.</div>' +
+    '<label class="rq-l">Ссылка на объявление или VIN <b>*</b></label>' +
+    '<textarea id="tp-t" rows="3" placeholder="mashina.kg, lalafo, Instagram или VIN из 17 знаков"></textarea>' +
+    '<label class="rq-l">Цена, $</label><input id="tp-p" inputmode="numeric" placeholder="например, 28500">' +
+    reqContactBlock() +
+    '<button id="tp-go" class="req-b">Отправить заявку в ТОП</button>' +
+    '<div class="hint" style="text-align:center;margin-top:8px">Администратор свяжется с вами, расскажет условия и поставит машину в ТОП.</div></div>';
+  window.scrollTo(0, 0);
+  if ($('rq-back')) $('rq-back').onclick = reqHome;
+  bindPhone();
+  $('tp-go').onclick = function () {
+    var b = this, t = $('tp-t').value.trim();
+    if (!/https?:\/\/|\b[A-HJ-NPR-Z0-9]{17}\b|mashina\.kg|lalafo|instagram/i.test(t)) { if (tg && tg.showAlert) tg.showAlert('Укажите ссылку на объявление или VIN из 17 знаков.'); return; }
+    if (!/https?:\/\//i.test(t) && /mashina\.kg|lalafo|instagram/i.test(t)) t = 'https://' + t.replace(/^\/+/, '');
+    b.disabled = true; b.textContent = 'Отправляю…';
+    api({ action: 'top_req', text: t, price: $('tp-p').value }, function (r) {
+      if (r && r.ok) {
+        $('cards').innerHTML = '<div class="msg req"><div class="rq-ok">⭐</div><div class="req-t" style="text-align:center">Заявка в ТОП отправлена</div>' +
+          '<div class="req-s" style="text-align:center">Администратор свяжется с вами в Telegram' + (d.hasPhone ? ' или по телефону' : '') + '.</div>' +
+          '<button class="rq-sec" id="rq-home" style="width:100%">На главную</button></div>';
+        $('rq-home').onclick = reqHome;
       } else {
-        b.disabled = false; b.textContent = 'Запросить доступ';
-        var why = r && r.error === 'need_phone' ? 'Сначала поделитесь номером телефона.' : r && r.error === 'need_username' ? 'Сначала задайте ник в Telegram: Настройки → Имя пользователя.' : 'Не получилось отправить, попробуйте ещё раз.';
+        b.disabled = false; b.textContent = 'Отправить заявку в ТОП';
+        var why = r && r.error === 'need_link' ? 'Укажите ссылку на объявление или VIN из 17 знаков.' : r && r.error === 'rate' ? 'Слишком много заявок, попробуйте через час.' : 'Не получилось отправить, попробуйте ещё раз.';
         if (tg && tg.showAlert) tg.showAlert(why);
       }
     });
@@ -1135,9 +1223,7 @@ function drawCabinet() {
       return '<label class="ck"><input type="checkbox" value="' + esc(m) + '"' + (sel.indexOf(m.toLowerCase()) >= 0 ? ' checked' : '') + '>' + esc(m) + '</label>';
     }).join('') + '</div>' +
     '<label class="ck"><input type="radio" name="nf" value="off"' + (off ? ' checked' : '') + '>Выключить уведомления</label>' +
-    '<button class="btn" id="nf-save" style="margin-top:6px">Сохранить</button><div class="hint" id="nf-msg" style="margin-top:4px"></div>' +
-    '<div class="hint" style="margin-top:6px">Звук «би-бип» для уведомлений: откройте аудио «Би-бип» в чате с ботом → ⋯ → «Сохранить для уведомлений».</div>';
-  h += '<h3>📱 Телефон</h3><button class="btn sec" id="ph-share">Поделиться номером с администратором</button><div class="hint" id="ph-msg" style="margin-top:4px"></div>';
+    '<button class="btn" id="nf-save" style="margin-top:6px">Сохранить</button><div class="hint" id="nf-msg" style="margin-top:4px"></div>';
   // ТОП-объявления и статистика
   if ((d.tops || []).length) {
     h += '<h3>⭐ ' + (d.admin ? 'ТОП-объявления (все)' : 'Мои ТОП-объявления') + '</h3>';
@@ -1171,12 +1257,6 @@ function drawCabinet() {
     if (v === 'sel') { val = [].map.call($('nf-models').querySelectorAll('input:checked'), function (x) { return x.value; }).join('; '); if (!val) { $('nf-msg').textContent = 'Отметьте хотя бы одну модель.'; return; } }
     $('nf-msg').textContent = 'Сохраняю…';
     api({ action: 'notif', v: val }, function (r) { $('nf-msg').textContent = r && r.ok ? '✅ Сохранено' : 'Не получилось сохранить.'; if (r && r.ok) d.notif = val; });
-  };
-  $('ph-share').onclick = function () {
-    try {
-      if (tg && tg.requestContact) tg.requestContact(function (ok) { $('ph-msg').textContent = ok ? '✅ Номер отправлен' : 'Вы отменили отправку номера.'; });
-      else $('ph-msg').textContent = 'Обновите Telegram, чтобы поделиться номером.';
-    } catch (e) { $('ph-msg').textContent = 'Не получилось. Отправьте номер боту кнопкой «Поделиться контактом».'; }
   };
   [].forEach.call($('detail-body').querySelectorAll('[data-op]'), function (b) {
     b.onclick = function () {
