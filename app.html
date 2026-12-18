@@ -125,6 +125,18 @@
   #splash #bgimg { object-fit: cover; }
   #splash .brand { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100px + var(--tg-safe-area-inset-bottom, 0px)); white-space: nowrap; text-align: center; color: #fff; font-size: 24px; font-weight: 800; padding: 10px 20px; border-radius: 16px; background: rgba(0,0,0,.5); text-shadow: 0 1px 4px rgba(0,0,0,.4); }
   #splash .brand span { font-size: 15px; font-weight: 600; opacity: .95; }
+  /* заставка: пока идёт ролик, цифры и кнопка скрыты; после ролика плавно появляются */
+  #splash .brand, #splash .go { transition: opacity .5s ease, transform .5s ease; }
+  #splash.sp-wait .brand, #splash.sp-wait .go { opacity: 0; pointer-events: none; }
+  #splash.sp-load .go { opacity: 0; pointer-events: none; }
+  #splash .brand.st { white-space: normal; width: calc(100% - 32px); max-width: 420px; padding: 14px 14px 12px; font-size: 16px; font-weight: 700; background: rgba(0,0,0,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .st-h { font-size: 17px; font-weight: 800; margin-bottom: 10px; letter-spacing: .2px; }
+  .st-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .st-c { background: rgba(255,255,255,.12); border-radius: 12px; padding: 8px 6px; }
+  .st-c b { display: block; font-size: 26px; font-weight: 800; line-height: 1.1; }
+  .st-c i { display: block; font-style: normal; font-size: 12px; font-weight: 600; opacity: .85; margin-top: 2px; }
+  .st-c.ok b { color: #7ee2a0; } .st-c.sold b { color: #ffd166; }
+  .st-t { font-size: 11px; font-weight: 500; opacity: .7; margin-top: 8px; }
   #splash .go { position: relative; margin: 0 16px calc(28px + var(--tg-safe-area-inset-bottom, 0px)); width: 100%; max-width: 420px; padding: 15px; font-size: 17px; }
   textarea { font: inherit; color: var(--text); background: var(--bg2); border: 0; border-radius: 10px; padding: 8px 10px; width: 100%; margin-top: 10px; resize: vertical; }
   .cm-list { margin-top: 8px; }
@@ -163,9 +175,9 @@
 </head>
 <body>
 <!-- 0. Стартовый экран: анимация (или видео bg.mp4, если оно лежит рядом) и кнопка «Открыть каталог» -->
-<div id="splash">
+<div id="splash" class="sp-wait">
   <canvas id="scene"></canvas>
-  <video id="bgimg" src="zastavka.mp4?v=5" poster="zastavka.jpg?v=5" muted autoplay loop playsinline webkit-playsinline preload="auto"></video>
+  <video id="bgimg" src="zastavka.mp4?v=5" poster="zastavka.jpg?v=5" muted autoplay playsinline webkit-playsinline preload="auto"></video>
   <div class="brand" id="sp-brand">Проходные авто<br><span>Загружаем объявления…</span></div>
   <button class="btn go" id="go">Открыть каталог</button>
 </div>
@@ -457,9 +469,21 @@ function startScene(cv) {
   sp.classList.remove('hidden');
   // живая картинка из настоящих кадров (zastavka.webp); нарисованная анимация — только если картинка не загрузилась
   var sc = { stop: function () {} }, bi = document.getElementById('bgimg');
-  // видео без звука; если телефон его не запустит, остаётся неподвижная картинка того же кадра
-  bi.addEventListener('error', function () { bi.style.display = 'none'; });
-  try { var pr = bi.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+  // Ролик играет один раз и замирает на последнем кадре. Каталог тем временем грузится.
+  // Цифры и кнопка появляются, когда ролик закончился И каталог загружен.
+  var videoDone = false, shown = false;
+  function maybeShow() {
+    if (shown || !videoDone) return;
+    if (!window.__catReady) { sp.classList.remove('sp-wait'); sp.classList.add('sp-load'); return; } // ждём каталог: видно «Загружаем…»
+    shown = true; sp.classList.remove('sp-wait'); sp.classList.remove('sp-load');
+    // каталог открывается только по кнопке
+  }
+  function endVideo() { if (videoDone) return; videoDone = true; try { bi.pause(); } catch (e) {} maybeShow(); }
+  bi.addEventListener('ended', endVideo);
+  bi.addEventListener('error', function () { bi.style.display = 'none'; endVideo(); });
+  try { var pr = bi.play(); if (pr && pr.catch) pr.catch(function () { setTimeout(endVideo, 1200); }); } catch (e) { endVideo(); }
+  setTimeout(endVideo, 9000); // ролик ~6 с; если телефон его не проиграл, не держим человека
+  window.__spShow = maybeShow;
   // «Открыть каталог»: сначала убираем заставку, потом просим полный экран (ошибка Telegram не должна мешать)
   function openCatalog(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -478,7 +502,7 @@ function startScene(cv) {
   window.catalogReady = function () {
     if (window.__catReady) return; window.__catReady = true;
     go.disabled = false; go.style.opacity = ''; go.textContent = 'Открыть каталог';
-    setTimeout(openCatalog, 15000);
+    maybeShow();
   };
   setTimeout(function () { window.catalogReady(); }, 30000); // на всякий случай, если сервер не ответил
 })();
@@ -593,8 +617,11 @@ function applyData(d, first) {
   if (first) {
     var st = d.stats || { pass: state.cars.filter(isPass).length, total: state.cars.length };
     try {
-      $('sp-brand').innerHTML = 'Проходных авто: ' + st.pass + '<br><span>Всего объявлений: ' + st.total + '</span>' +
-        (st.newToday != null ? '<br><span>Новых проходных сегодня: ' + st.newToday + ' · Продано сегодня: ' + (st.soldToday || 0) + '</span>' : '');
+      var b = $('sp-brand'); b.classList.add('st');
+      b.innerHTML = '<div class="st-h">Проходные авто КГ → РБ</div><div class="st-g">' +
+        '<div class="st-c ok"><b>' + st.pass + '</b><i>проходных</i></div><div class="st-c"><b>' + st.total + '</b><i>всего объявлений</i></div>' +
+        (st.newToday != null ? '<div class="st-c ok"><b>+' + st.newToday + '</b><i>новых сегодня</i></div><div class="st-c sold"><b>' + (st.soldToday || 0) + '</b><i>продано сегодня</i></div>' : '') +
+        '</div>' + (st.newToday != null ? '<div class="st-t">«Сегодня» — по времени Минска</div>' : '');
     } catch (e) {}
     state.loaded = true; favRefresh(); refresh();
     var cm = location.search.match(/[?&]car=([^&]+)/), sc = shareCarId();
