@@ -100,6 +100,13 @@
   .adm-b { width: 100%; margin-top: 10px; }
   .pay { margin-top: 14px; padding: 12px; border-radius: 14px; background: var(--bg2); text-align: left; }
   .pay-h { font-size: 16px; margin-bottom: 8px; }
+  .pay-q { font-weight: 600; margin: 4px 0 8px; }
+  .pay-opt { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px; margin-bottom: 8px; border-radius: 12px; border: 1px solid rgba(127,127,127,.25); background: var(--bg); color: var(--text); font: inherit; }
+  .pay-opt b { display: block; font-size: 15px; } .pay-opt small { display: block; font-size: 12px; opacity: .6; margin-top: 2px; }
+  .pay-i { font-size: 24px; } .pay-go { margin-left: auto; font-size: 22px; opacity: .4; }
+  .pay-sel { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--bg); margin-bottom: 10px; }
+  .pay-sel button { border: 0; background: none; color: var(--link); font: inherit; font-size: 14px; }
+  .pay-st1 { font-size: 13.5px; margin: 8px 0 6px; }
   .pay-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
   .pay-tabs button { flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid rgba(127,127,127,.3); background: transparent; color: var(--text); font-size: 14px; font-weight: 600; }
   .pay-tabs button.on { background: var(--btn, #2481cc); color: #fff; border-color: transparent; }
@@ -851,7 +858,7 @@ function reqSub() {
     '<div class="hint" style="margin:8px 0 0">Тариф действует на все поколения и рестайлинги модели. Ограничить поколением (необязательно):</div>' +
     '<select id="req-g" disabled></select></label>' +
     reqContactBlock() +
-    '<button id="req-go" class="req-b">Отправить заявку на подписку</button>' +
+    '<button id="req-go" class="req-b">Далее: способ оплаты</button>' +
     '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div></div>';
   window.scrollTo(0, 0);
   if ($('rq-back')) $('rq-back').onclick = reqHome;
@@ -870,35 +877,43 @@ function reqSub() {
     var gi = $('req-g').value, gg = one && gi !== '' ? $('req-g').list[+gi] : null;
     api({ action: 'request', t: one ? 'one' : 'all', m: one ? $('req-m').value : '', g: gg ? gg[0] : '', y1: gg ? gg[1] : '', y2: gg ? gg[2] : '' }, function (r) {
       if (r && r.requested) {
-        $('cards').innerHTML = '<div class="msg req"><div class="rq-ok">✅</div><div class="req-t" style="text-align:center">Заявка отправлена' + (r.again ? ' (вы уже отправляли её недавно)' : '') + '</div>' +
-          '<div class="req-s" style="text-align:center">Как только оплата будет подтверждена, бот пришлёт вам сообщение, и каталог откроется.</div>' + payBlock(r) + admBtn('Написать администратору') + '</div>';
-        bindPay(r);
-      } else { b.disabled = false; b.textContent = 'Отправить заявку на подписку'; if (tg && tg.showAlert) tg.showAlert('Не получилось отправить, попробуйте ещё раз.'); }
+        $('cards').innerHTML = '<div class="msg req">' + reqBack() + '<div class="req-t">💳 Оплата подписки</div>' +
+          '<div class="req-s">' + esc(r.tariff || '') + (r.tariff ? '. ' : '') + (r.again ? 'Эта заявка уже у администратора, мы ему напомнили. ' : 'Заявка отправлена администратору. ') +
+          'После подтверждения оплаты бот пришлёт сообщение, и каталог откроется.</div>' + payBlock(r) + admBtn('Написать администратору') + '</div>';
+        window.scrollTo(0, 0); if ($('rq-back')) $('rq-back').onclick = reqSub; bindPay(r);
+      } else { b.disabled = false; b.textContent = 'Далее: способ оплаты'; if (tg && tg.showAlert) tg.showAlert(r && r.error === 'rate' ? 'Слишком много заявок за час. Попробуйте позже или напишите администратору.' : 'Не получилось отправить, попробуйте ещё раз.'); }
     });
   };
 }
 // Оплата по номеру заявки: карта или криптовалюта, чек отправляется боту
 function payBlock(r) {
   if (!r || !r.num) return '';
-  var p = r.pay || {}, row = function (id, title, val) {
-    return '<div class="pay-m' + (id === 'card' ? ' on' : '') + '" data-pm="' + id + '"><div class="pay-v">' + (val ? esc(val) : 'Реквизиты появятся позже') + '</div>' +
+  var p = r.pay || {}, row = function (id, val) {
+    return '<div class="pay-m" data-pm="' + id + '"><div class="pay-v">' + (val ? esc(val) : 'Реквизиты появятся позже. Напишите администратору, он подскажет, куда перевести.') + '</div>' +
       (val ? '<button class="cp" data-copy="' + esc(val) + '" data-what="реквизиты" aria-label="Скопировать">' + CP_ICON + '</button>' : '') + '</div>';
   };
-  return '<div class="pay"><div class="pay-h">Заявка <b>' + esc(r.num) + '</b>' + (p.sum ? ' · ' + esc(p.sum) : '') + '</div>' +
-    '<div class="pay-tabs"><button class="on" data-pt="card">💳 Карта</button><button data-pt="crypto">🪙 Криптовалюта</button></div>' +
-    row('card', 'Карта', p.card) + row('crypto', 'Криптовалюта', p.crypto) +
-    '<div class="hint">В комментарии к переводу укажите номер заявки <b>' + esc(r.num) + '</b>. После оплаты нажмите «Прикрепить чек» и выберите фото или скриншот.</div>' +
+  return '<div class="pay"><div class="pay-h">Заявка <b>' + esc(r.num) + '</b>' + (p.sum ? ' · к оплате <b>' + esc(p.sum) + '</b>' : '') + '</div>' +
+    '<div id="pay-s1"><div class="pay-q">Выберите способ оплаты</div>' +
+    '<button class="pay-opt" data-pt="card"><span class="pay-i">💳</span><span><b>Банковская карта</b><small>перевод на карту</small></span><span class="pay-go">›</span></button>' +
+    '<button class="pay-opt" data-pt="crypto"><span class="pay-i">🪙</span><span><b>Криптовалюта</b><small>перевод на кошелёк</small></span><span class="pay-go">›</span></button></div>' +
+    '<div id="pay-s2" style="display:none"><div class="pay-sel"><span id="pay-sel-t"></span><button id="pay-chg">Изменить</button></div>' +
+    '<div class="pay-st1">1. Переведите ' + (p.sum ? '<b>' + esc(p.sum) + '</b>' : 'сумму по тарифу') + ' по реквизитам:</div>' +
+    row('card', p.card) + row('crypto', p.crypto) +
+    '<div class="pay-st1">2. В комментарии к переводу укажите номер заявки <b>' + esc(r.num) + '</b>.</div>' +
+    '<div class="pay-st1">3. Прикрепите фото или скриншот чека:</div>' +
     '<button class="req-b" id="pay-chk">🧾 Прикрепить чек</button><input id="pay-file" type="file" accept="image/*" style="display:none">' +
-    '<div class="pay-st" id="pay-st"></div></div>';
+    '<div class="pay-st" id="pay-st"></div></div></div>';
 }
 function bindPay(r) {
-  Array.prototype.forEach.call(document.querySelectorAll('.pay-tabs button'), function (b) {
-    b.onclick = function () {
-      var t = b.getAttribute('data-pt');
-      Array.prototype.forEach.call(document.querySelectorAll('.pay-tabs button'), function (x) { x.classList.toggle('on', x === b); });
-      Array.prototype.forEach.call(document.querySelectorAll('.pay-m'), function (x) { x.classList.toggle('on', x.getAttribute('data-pm') === t); });
-    };
-  });
+  var pick = function (t) {
+    r.method = t;
+    $('pay-s1').style.display = t ? 'none' : ''; $('pay-s2').style.display = t ? '' : 'none';
+    if (!t) return;
+    $('pay-sel-t').innerHTML = t === 'card' ? '💳 <b>Банковская карта</b>' : '🪙 <b>Криптовалюта</b>';
+    Array.prototype.forEach.call(document.querySelectorAll('.pay-m'), function (x) { x.classList.toggle('on', x.getAttribute('data-pm') === t); });
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.pay-opt'), function (b) { b.onclick = function () { pick(b.getAttribute('data-pt')); }; });
+  if ($('pay-chg')) $('pay-chg').onclick = function () { if (!$('pay-chk').classList.contains('done')) pick(''); };
   Array.prototype.forEach.call(document.querySelectorAll('.pay .cp'), function (b) {
     b.onclick = function () { copyText(b.getAttribute('data-copy'), function () { b.innerHTML = '✓'; b.classList.add('ok'); setTimeout(function () { b.innerHTML = CP_ICON; b.classList.remove('ok'); }, 1500); }); };
   });
@@ -909,7 +924,7 @@ function bindPay(r) {
     b.disabled = true; b.textContent = 'Отправляю чек…'; st.innerHTML = '';
     tpShrink(f, function (data) {
       if (!data) { b.disabled = false; b.textContent = '🧾 Прикрепить чек'; st.textContent = 'Не получилось открыть файл. Выберите фото или скриншот.'; return; }
-      apiPost({ action: 'pay_receipt', num: r.num, data: data }, function (x) {
+      apiPost({ action: 'pay_receipt', num: r.num, method: r.method || '', data: data }, function (x) {
         if (x && x.ok) {
           b.textContent = '✅ Чек отправлен'; b.classList.add('done');
           st.innerHTML = '<img src="' + data + '" alt=""><div>Чек по заявке <b>' + esc(r.num) + '</b> у администратора. Как только он подтвердит оплату, бот пришлёт вам сообщение.</div>';
