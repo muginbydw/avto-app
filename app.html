@@ -97,6 +97,16 @@
   /* на фото с mashina.kg вверху логотип: показываем фото без верхней полосы */
   .gal .gi img.wm { height: 115%; object-position: 50% 100%; }
   .gone-box { margin: 8px 0 4px; }
+  .pay { margin-top: 14px; padding: 12px; border-radius: 14px; background: var(--bg2); text-align: left; }
+  .pay-h { font-size: 16px; margin-bottom: 8px; }
+  .pay-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .pay-tabs button { flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid rgba(127,127,127,.3); background: transparent; color: var(--text); font-size: 14px; font-weight: 600; }
+  .pay-tabs button.on { background: var(--btn, #2481cc); color: #fff; border-color: transparent; }
+  .pay-m { display: none; align-items: center; gap: 8px; padding: 10px; border-radius: 10px; background: var(--bg); margin-bottom: 8px; }
+  .pay-m.on { display: flex; }
+  .pay-v { flex: 1; font-size: 15px; word-break: break-all; white-space: pre-wrap; }
+  .pay .hint { margin: 4px 0 10px; }
+
   .gal img { cursor: zoom-in; }
   .b-km { background: #d62828; color: #fff; font-weight: 700; }
   .note.km { border-left: 4px solid #d62828; color: #d62828; font-weight: 700; }
@@ -793,9 +803,39 @@ function reqSub() {
     api({ action: 'request', t: one ? 'one' : 'all', m: one ? $('req-m').value : '', g: gg ? gg[0] : '', y1: gg ? gg[1] : '', y2: gg ? gg[2] : '' }, function (r) {
       if (r && r.requested) {
         $('cards').innerHTML = '<div class="msg req"><div class="rq-ok">✅</div><div class="req-t" style="text-align:center">Заявка отправлена' + (r.again ? ' (вы уже отправляли её недавно)' : '') + '</div>' +
-          '<div class="req-s" style="text-align:center">Как только администратор подтвердит, бот пришлёт вам сообщение, и каталог откроется.</div></div>';
+          '<div class="req-s" style="text-align:center">Как только оплата будет подтверждена, бот пришлёт вам сообщение, и каталог откроется.</div>' + payBlock(r) + '</div>';
+        bindPay(r);
       } else { b.disabled = false; b.textContent = 'Отправить заявку на подписку'; if (tg && tg.showAlert) tg.showAlert('Не получилось отправить, попробуйте ещё раз.'); }
     });
+  };
+}
+// Оплата по номеру заявки: карта или криптовалюта, чек отправляется боту
+function payBlock(r) {
+  if (!r || !r.num) return '';
+  var p = r.pay || {}, row = function (id, title, val) {
+    return '<div class="pay-m' + (id === 'card' ? ' on' : '') + '" data-pm="' + id + '"><div class="pay-v">' + (val ? esc(val) : 'Реквизиты появятся позже') + '</div>' +
+      (val ? '<button class="cp" data-copy="' + esc(val) + '" data-what="реквизиты" aria-label="Скопировать">' + CP_ICON + '</button>' : '') + '</div>';
+  };
+  return '<div class="pay"><div class="pay-h">Заявка <b>' + esc(r.num) + '</b>' + (p.sum ? ' · ' + esc(p.sum) : '') + '</div>' +
+    '<div class="pay-tabs"><button class="on" data-pt="card">💳 Карта</button><button data-pt="crypto">🪙 Криптовалюта</button></div>' +
+    row('card', 'Карта', p.card) + row('crypto', 'Криптовалюта', p.crypto) +
+    '<div class="hint">В комментарии к переводу укажите номер заявки <b>' + esc(r.num) + '</b>. После оплаты отправьте чек боту: фото или скриншот.</div>' +
+    (r.bot ? '<button class="req-b" id="pay-chk">🧾 Отправить чек</button>' : '') + '</div>';
+}
+function bindPay(r) {
+  Array.prototype.forEach.call(document.querySelectorAll('.pay-tabs button'), function (b) {
+    b.onclick = function () {
+      var t = b.getAttribute('data-pt');
+      Array.prototype.forEach.call(document.querySelectorAll('.pay-tabs button'), function (x) { x.classList.toggle('on', x === b); });
+      Array.prototype.forEach.call(document.querySelectorAll('.pay-m'), function (x) { x.classList.toggle('on', x.getAttribute('data-pm') === t); });
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.pay .cp'), function (b) {
+    b.onclick = function () { copyText(b.getAttribute('data-copy'), function () { b.innerHTML = '✓'; b.classList.add('ok'); setTimeout(function () { b.innerHTML = CP_ICON; b.classList.remove('ok'); }, 1500); }); };
+  });
+  if ($('pay-chk')) $('pay-chk').onclick = function () {
+    var u = 'https://t.me/' + r.bot + '?start=pay_' + String(r.num).replace(/\D/g, '').replace(/^0+/, '');
+    try { tg.openTelegramLink(u); } catch (e) { location.href = u; }
   };
 }
 function reqTop() {
@@ -820,9 +860,9 @@ function reqTop() {
     api({ action: 'top_req', text: t, price: $('tp-p').value }, function (r) {
       if (r && r.ok) {
         $('cards').innerHTML = '<div class="msg req"><div class="rq-ok">⭐</div><div class="req-t" style="text-align:center">Заявка в ТОП отправлена</div>' +
-          '<div class="req-s" style="text-align:center">Администратор свяжется с вами в Telegram' + (d.hasPhone ? ' или по телефону' : '') + '.</div>' +
-          '<button class="rq-sec" id="rq-home" style="width:100%">На главную</button></div>';
-        $('rq-home').onclick = reqHome;
+          '<div class="req-s" style="text-align:center">Администратор свяжется с вами в Telegram' + (d.hasPhone ? ' или по телефону' : '') + '.</div>' + payBlock(r) +
+          '<button class="rq-sec" id="rq-home" style="width:100%;margin-top:10px">На главную</button></div>';
+        $('rq-home').onclick = reqHome; bindPay(r);
       } else {
         b.disabled = false; b.textContent = 'Отправить заявку в ТОП';
         var why = r && r.error === 'need_link' ? 'Укажите ссылку на объявление или VIN из 17 знаков.' : r && r.error === 'rate' ? 'Слишком много заявок, попробуйте через час.' : 'Не получилось отправить, попробуйте ещё раз.';
