@@ -683,6 +683,7 @@ function onData(d) {
   readyNow();
   if (!d || !d.ok) {
     if (d && d.error === 'no_access') { showRequest(d); return; }
+    if (d && d.error === 'banned') { showBanned(); return; }
     $('cards').innerHTML = '<div class="msg">Не удалось проверить вход. Закройте и откройте приложение заново.</div>'; return;
   }
   applyData(d, true);
@@ -744,6 +745,14 @@ function startParam() { try { return (tg && tg.initDataUnsafe && tg.initDataUnsa
 function shareCarId() { var m = String(startParam()).match(/^c(\d*)_([A-Za-z0-9_-]+)$/); if (!m) return ''; try { return unb64u(m[2]); } catch (e) { return ''; } }
 function shareLink(c) { return 'https://t.me/' + state.bot + '?startapp=c' + (state.me && state.me.id || '') + '_' + b64u(c.id); }
 function track(t, car, x) { if (!state.srv2) return; api({ action: 'ev', t: t, car: car || '', x: x || '' }, function () {}); }
+// Пользователь заблокирован администратором: видно сразу на заставке и на главном экране
+function showBanned() {
+  document.body.classList.add('noacc');
+  try { var b = $('sp-brand'); if (b) b.innerHTML = '⛔ Доступ заблокирован<br><span>Администратор закрыл вам доступ к каталогу</span>'; var g = $('go'); if (g) g.textContent = 'Подробнее'; } catch (e) {}
+  $('cards').innerHTML = '<div class="msg req"><div class="rq-ok">⛔</div><div class="req-t" style="text-align:center">Доступ заблокирован</div>' +
+    '<div class="req-s" style="text-align:center">Администратор закрыл вам доступ к каталогу. Если вы считаете, что это ошибка, напишите администратору в Telegram.</div></div>';
+  try { var hd = document.querySelector('#list header'); if (hd) hd.style.display = 'none'; } catch (e) {}
+}
 function showRequest(d) {
   var models = d.models || [];
   var hd = document.querySelector('header'); if (hd) hd.style.display = 'none';
