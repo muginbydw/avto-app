@@ -694,10 +694,23 @@ function flooded(c) { return /утоплен|затоплен|после\s+(на
 var FLOOD_BADGE = '<span class="badge b-flood">! УТОПЛЕНА !</span>';
 function redBadges(c) { return (flooded(c) ? FLOOD_BADGE + ' ' : '') + (kmRolled(c) ? KM_BADGE + ' ' : '') + (crashed(c) ? CRASH_BADGE + ' ' : ''); }
 // Примечание без ссылок и названий сайтов-источников
+// Служебное не показываем клиентам: кто проверял, переписка с продавцом, откуда взято объявление (mashina, lalafo, Instagram),
+// технические пометки сбора. Режем по фразам (через «;» и конец предложения), источники вырезаем и внутри оставшихся фраз.
+var SERVICE_RX = /алексе|mashina|машина\.kg|машина кг|lalafo|лалафо|instagram|инстаграм|\bинст[аы]\b|whats\s?app|ватсап|\bчат|\bпереписк|перепровер|провер(ит|ил[аи]?|ять|яли|ено\s+\d|ено\s+в\s)|описание\s+(проверено|прочитано)|без\s+описания|не\s+смотрел|не\s+проверял|пересчитан|по\s+курсу|не\s+указан|указан\s+только|похоже|прочитан\s+неверно|номер\s+не\s+найден|carstat|vinpublic|cloudflare|bidfax|poctra|carcheck|carsbidshistory|americamotors|\bplc\b|ненад[её]жн|не\s+считать|^\s*удалить|ссылк[аи]\s+замен|перевыложен|служебн|валюта\s+указана|сумма\s+похожа|в\s+посте|в\s+объявлении|на\s+видео|госномер\s+и\s+vin\s+не\s+дал|vin\s+и\s+госномер\s+не\s+дал|продавец\s+в\s+чате|ответ\s+в\s+чате|\bбот\b|парсер|таблиц/i;
+var SRC_RX = /\s*[(«"]?\s*(?:на|с|из|в|по)?\s*(?:https?:\/\/)?(?:www\.)?(?:mashina\.kg|машина\.кг|lalafo(?:\.kg)?|лалафо|instagram(?:\.com)?|инстаграм[а-я]*)\b[)»"]?/gi;
+function clientText(s) {
+  s = String(s || '').replace(/\r/g, '');
+  if (!s.trim()) return '';
+  // служебные пояснения в скобках убираем, саму фразу оставляем: «на учёте с 26.06.2024 (по выписке по госномеру)»
+  s = s.replace(/\s*\([^()]*\)/g, function (m) { return SERVICE_RX.test(m) || /выписк/i.test(m) ? '' : m; });
+  var parts = s.replace(/([а-яёa-z0-9»")][.?!])\s+(?=[А-ЯЁA-Z«])/g, '$1\n').split(/\s*;\s*|\n+/);
+  var out = parts.filter(function (x) { return x.trim() && !SERVICE_RX.test(x); }).map(function (x) { return x.replace(SRC_RX, '').trim(); }).filter(Boolean);
+  return out.reduce(function (a, x) { return a ? a + (/[.!?]$/.test(a) ? ' ' : '; ') + x : x; }, '').replace(/;\s*([.!])/g, '$1').replace(/\s{2,}/g, ' ').replace(/^[,;:\s]+|[,;:\s]+$/g, '');
+}
 function noteText(s) {
-  return String(s || '').replace(/!\s*;\s*/g, '! ').replace(/\(?\s*(источник|по данным|см\.?)\s*:?\s*(https?:\/\/\S+|[\w.-]+\.(ru|com|kr|net|org|auction|kg|by)\S*)\s*\)?/ig, '')
-    .replace(/https?:\/\/\S+/g, '').replace(/\b(www\.)?[\w-]+\.(ru|com|kr|net|org|auction|kg|by)(\/\S*)?/ig, function (m) { return /korea-cars|mashina\.kg|lalafo/i.test(m) ? m : ''; })
-    .replace(/\s(по|на|с|из|в)\s*(?=[.;,]|$)/gi, '').replace(/\(\s*\)/g, '').replace(/\s+([,.;:!])/g, '$1').replace(/[,;:]\s*$/, '').replace(/\s{2,}/g, ' ').trim();
+  return clientText(String(s || '').replace(/!\s*;\s*/g, '! ').replace(/\(?\s*(источник|по данным|см\.?)\s*:?\s*(https?:\/\/\S+|[\w.-]+\.(ru|com|kr|net|org|auction|kg|by)\S*)\s*\)?/ig, '')
+    .replace(/https?:\/\/\S+/g, '').replace(/\b(www\.)?[\w-]+\.(ru|com|kr|net|org|auction|kg|by)(\/\S*)?/ig, function (m) { return /korea-cars/i.test(m) ? m : ''; })
+    .replace(/\s(по|на|с|из|в)\s*(?=[.;,]|$)/gi, '').replace(/\(\s*\)/g, '').replace(/\s+([,.;:!])/g, '$1').replace(/[,;:]\s*$/, '').replace(/\s{2,}/g, ' ').trim());
 }
 function vinFlag(c) { var m = vinMarket(c); return m === 'kr' ? '🇰🇷' : m === 'us' ? '🇺🇸' : m === 'eu' ? '🇪🇺' : ''; }
 function koreaUrl(c) { var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); return v.length === 17 && isPass(c) ? v : ''; }
@@ -708,7 +721,7 @@ function copyText(t, done) {
 }
 function photoOf(c) { return c.photos && c.photos.length ? c.photos[0] : ''; }
 function waUrl(c, phone) {
-  var t = 'Здравствуйте! Пишу по объявлению: ' + name(c) + (c.year ? ', ' + c.year : '') + (c.price ? ', ' + fmt(c.price) + ' $' : '') + (c.url ? '\n' + c.url : '');
+  var t = 'Здравствуйте! Пишу по объявлению: ' + name(c) + (c.year ? ', ' + c.year : '') + (c.price ? ', ' + fmt(c.price) + ' $' : '') + (c.url && state.me && state.me.admin ? '\n' + c.url : '');
   return 'https://wa.me/' + phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(t);
 }
 function openUrl(u) { if (tg && tg.initData) tg.openLink(u); else window.open(u, '_blank'); }
@@ -1355,6 +1368,8 @@ function openCar(id, gc) {
   // Администратору ссылка нужна всегда — для перепроверки.
   var isAdm = !!(state.me && state.me.admin);
   var showAd = c.url && (isAdm || (!phone && !isPass(c)));
+  var passTextC = clientText(String(c.passText || '').replace(/^\s*проверить\s*:\s*/i, '')), commentC = clientText(c.comment);
+  var equipC = String(c.equip || '').split(/\s*;\s*/).filter(function (x) { return x && !SERVICE_RX.test(x); }).map(function (x) { return x.replace(SRC_RX, '').trim(); }).join('; ');
   $('detail-body').innerHTML = '<div class="card">' +
     (c.photos && c.photos.length ? '<div class="gal">' + c.photos.map(function (u) { return '<div class="gi"><img loading="' + (u === c.photos[0] ? 'eager' : 'lazy') + '" src="' + esc(u) + '" onerror="this.parentNode.remove()" alt=""></div>'; }).join('') + '</div>' : '') +
     '<div class="row between" style="align-items:flex-start"><div class="title">' + esc(name(c)) + '</div>' +
@@ -1365,9 +1380,9 @@ function openCar(id, gc) {
     redBadges(c) + (c.gone ? '' : badge(c)) +
     priceMeter(c) +
     '<div class="kv">' + kv.map(function (p) { return '<div>' + esc(p[0]) + '</div><div>' + (p[2] || esc(p[1])) + '</div>'; }).join('') + '</div>' +
-    (c.passText ? '<div class="note"><b>Проходная:</b> ' + esc(c.passText) + '</div>' : '') +
-    (c.comment ? '<div class="note"><b>Комментарий продавца:</b> ' + esc(c.comment) + '</div>' : '') +
-    (c.equip ? '<div class="note"><b>Комплектация:</b><ul class="eq">' + String(c.equip).split(/\s*;\s*/).filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+    (passTextC ? '<div class="note"><b>Проходная:</b> ' + esc(passTextC) + '</div>' : '') +
+    (commentC ? '<div class="note"><b>Комментарий продавца:</b> ' + esc(commentC) + '</div>' : '') +
+    (equipC ? '<div class="note"><b>Комплектация:</b><ul class="eq">' + String(equipC).split(/\s*;\s*/).filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
     (noteText(c.note) ? '<div class="note' + (kmRolled(c) || crashed(c) || flooded(c) ? ' km' : '') + '"><b>Примечание:</b> ' + esc(noteText(c.note)) + '</div>' : '') +
     (phone ? '<div class="contact"><a class="call" id="open-call" href="tel:' + esc(phone) + '" target="_blank">Позвонить</a>' +
       '<a class="wa" id="open-wa" href="' + esc(waUrl(c, phone)) + '" target="_blank">WhatsApp</a></div>' +
