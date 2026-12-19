@@ -1351,7 +1351,10 @@ function openCar(id, gc) {
   var phone = (c.phones || [])[0] || '';
   var my = myReact(c.id), rc = (state.reacts || {})[c.id] || [0, 0];
   // п. 22: если контакты продавца есть, ссылку на объявление показываем только администратору
-  var showAd = c.url && (!phone || (state.me && state.me.admin));
+  // Проходные (и проверенные, и «со слов продавца») клиент смотрит только у нас: все фото и контакты здесь, ссылку на чужое объявление не даём.
+  // Администратору ссылка нужна всегда — для перепроверки.
+  var isAdm = !!(state.me && state.me.admin);
+  var showAd = c.url && (isAdm || (!phone && !isPass(c)));
   $('detail-body').innerHTML = '<div class="card">' +
     (c.photos && c.photos.length ? '<div class="gal">' + c.photos.map(function (u) { return '<div class="gi"><img loading="' + (u === c.photos[0] ? 'eager' : 'lazy') + '" src="' + esc(u) + '" onerror="this.parentNode.remove()" alt=""></div>'; }).join('') + '</div>' : '') +
     '<div class="row between" style="align-items:flex-start"><div class="title">' + esc(name(c)) + '</div>' +
