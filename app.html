@@ -100,7 +100,6 @@
   .gal .gi.blurbg::before { content: ''; position: absolute; inset: -20px; background: var(--ph) center / cover; filter: blur(18px) brightness(.65); }
   .gal .gi.blurbg img { z-index: 1; }
   .gal .gi img.trim { object-fit: fill; max-width: none; bottom: auto; }
-  .gal .gi img.wm { height: 115%; object-position: 50% 100%; }
   .gone-box { margin: 8px 0 4px; }
   .adm-b { width: 100%; margin-top: 10px; }
   .pay { margin-top: 14px; padding: 12px; border-radius: 14px; background: var(--bg2); text-align: left; }
@@ -1668,37 +1667,48 @@ load();
 </script>
 <div id="pv"><button class="pv-x">✕ Закрыть фото</button><button class="pv-a pv-prev" aria-label="Предыдущее">‹</button><img alt=""><button class="pv-a pv-next" aria-label="Следующее">›</button><div class="pv-n"></div></div>
 <script>
-// Фото с mashina.kg (s3.mashina.kg) несут логотип в верхней полосе. Прячем верхние ~12% кадра.
+// Фото с mashina.kg (s3.mashina.kg, storage.mashina.kg и др.) несут надпись сайта: на старых — вверху слева, на новых — внизу справа.
+// По адресу не понять, где она, а пиксели сайт читать не даёт, поэтому у всех фото mashina срезаем и верхнюю, и нижнюю полосу.
 (function () {
-  var WM = /(^|\/\/)s3\.mashina\.kg\//i, CUT = 0.12;
+  var WM = /(^|\/\/)([\w-]+\.)*mashina\.kg\//i, TOP = 0.11, BOT = 0.10;
+  function clear(im) { im.style.clipPath = im.style.transform = im.style.transformOrigin = im.style.objectPosition = ''; }
   function fix(im) {
-    if (im && im.tagName === 'IMG' && im.naturalWidth && im.closest && im.closest('.gal, #pv')) {
-      var rt = im.naturalHeight / im.naturalWidth;
-      // склейка из нескольких фото (очень широкая) — показываем целиком
-      // и вертикальное фото (часто скриншот с телефона) — тоже целиком, по бокам размытый фон из этого же фото
-      if (rt < 0.45 || rt > 1.25) { im.classList.add('pano'); if (im.parentNode && im.parentNode.classList.contains('gi')) { im.parentNode.classList.add('blurbg'); im.parentNode.style.setProperty('--ph', 'url("' + (im.currentSrc || im.src).replace(/"/g, '%22') + '")'); } im.classList.remove('wm'); im.style.clipPath = im.style.transform = im.style.objectPosition = ''; if (im.parentNode && im.parentNode.classList.contains('gi') && !WM.test(im.currentSrc || im.src || '')) trim(im); return; }
+    if (!im || im.tagName !== 'IMG' || !im.naturalWidth) return;
+    var src = im.currentSrc || im.src || '', isWm = WM.test(src), inGi = im.parentNode && im.parentNode.classList && im.parentNode.classList.contains('gi');
+    var nw = im.naturalWidth, nh = im.naturalHeight, rt = nh / nw;
+    if (isWm) {
+      im.dataset.wm = '1'; im.classList.remove('wm');
+      if (inGi) { // галерея: показываем только область без надписей; узкие и вытянутые — целиком на размытом фоне
+        if (rt < 0.45) { im.classList.add('pano'); setBlur(im); clear(im); return; }
+        im.dataset.trimSrc = src; im.dataset.box = [0, TOP, 1, 1 - TOP - BOT].join(','); place(im); return;
+      }
+      var W = im.clientWidth, H = im.clientHeight; if (!W || !H) return;
+      var fit = getComputedStyle(im).objectFit;
+      if (fit === 'contain' || (im.closest && im.closest('#pv'))) { // на весь экран: фото целиком, срезаем обе полосы
+        var k = Math.min(W / nw, H / nh), dh = nh * k, y0 = (H - dh) / 2;
+        im.style.clipPath = 'inset(' + (y0 + dh * TOP).toFixed(1) + 'px 0 ' + (y0 + dh * BOT).toFixed(1) + 'px 0)'; return;
+      }
+      // миниатюра (object-fit: cover): увеличиваем, пока обе полосы не уйдут за край
+      var s0 = Math.max(W / nw, H / nh), rh = nh * s0, keep = 1 - TOP - BOT;
+      var z = Math.max(1, H / (rh * keep));
+      var cy = (TOP + (1 - BOT)) / 2; // центр области без надписей
+      im.style.objectPosition = '50% ' + (cy * 100).toFixed(1) + '%';
+      if (z <= 1.001) { var over = rh - H; if (over / rh >= TOP + BOT) { im.style.transform = ''; im.style.clipPath = ''; return; } }
+      var r = parseFloat(getComputedStyle(im).borderTopLeftRadius) || 0;
+      im.style.transformOrigin = '50% 50%'; im.style.transform = 'scale(' + z.toFixed(3) + ')';
+      var iy = (H - H / z) / 2, ix = (W - W / z) / 2;
+      im.style.clipPath = 'inset(' + iy.toFixed(1) + 'px ' + ix.toFixed(1) + 'px round ' + (r / z).toFixed(1) + 'px)';
+      return;
+    }
+    if (im.dataset && im.dataset.wm) { clear(im); delete im.dataset.wm; im.classList.remove('wm'); }
+    if (im.closest && im.closest('.gal, #pv')) {
+      // склейка из нескольких фото (очень широкая) и вертикальное фото — целиком, по бокам размытый фон из этого же фото
+      if (rt < 0.45 || rt > 1.25) { im.classList.add('pano'); if (inGi) setBlur(im); clear(im); if (inGi) trim(im); return; }
       // горизонтальное фото: убираем пустые однотонные поля (рамки скриншота), если хост фото это разрешает
-      if (im.parentNode && im.parentNode.classList.contains('gi') && !WM.test(im.currentSrc || im.src || '')) trim(im);
+      if (inGi) trim(im);
     }
-    if (!im || im.tagName !== 'IMG' || !WM.test(im.currentSrc || im.src || '')) { if (im && im.dataset && im.dataset.wm) { im.style.clipPath = im.style.transform = im.style.transformOrigin = im.style.objectPosition = ''; delete im.dataset.wm; im.classList.remove('wm'); } return; }
-    var nw = im.naturalWidth, nh = im.naturalHeight; if (!nw || !nh) return;
-    im.dataset.wm = '1';
-    if (im.parentNode && im.parentNode.classList && im.parentNode.classList.contains('gi')) { im.classList.add('wm'); return; } // галерея: CSS
-    var W = im.clientWidth, H = im.clientHeight; if (!W || !H) return;
-    var fit = getComputedStyle(im).objectFit;
-    if (im.closest && im.closest('#pv')) { // просмотр на весь экран: фото целиком, срезаем только полосу с логотипом
-      var k = Math.min(W / nw, H / nh), dh = nh * k, top = (H - dh) / 2 + dh * CUT;
-      im.style.clipPath = 'inset(' + top.toFixed(1) + 'px 0 0 0)'; return;
-    }
-    if (fit !== 'cover') return;
-    var s = Math.max(W / nw, H / nh), rh = nh * s, over = rh - H, need = rh * CUT;
-    im.style.objectPosition = '50% 100%';
-    if (over >= need) { im.style.transform = ''; im.style.clipPath = ''; return; }
-    var z = H / (H + over - need); // увеличиваем от нижнего края, лишнее обрезаем
-    var r = parseFloat(getComputedStyle(im).borderTopLeftRadius) || 0;
-    im.style.transformOrigin = '50% 100%'; im.style.transform = 'scale(' + z.toFixed(3) + ')';
-    im.style.clipPath = 'inset(' + (H - H / z).toFixed(1) + 'px ' + ((W - W / z) / 2).toFixed(1) + 'px 0 ' + ((W - W / z) / 2).toFixed(1) + 'px round ' + (r / z).toFixed(1) + 'px)';
   }
+  function setBlur(im) { var box = im.parentNode; box.classList.add('blurbg'); box.style.setProperty('--ph', 'url("' + (im.currentSrc || im.src).replace(/"/g, '%22') + '")'); }
   // Ищем однотонные поля по краям (на уменьшенной копии) и показываем только саму картинку
   function trim(im) {
     var src = im.currentSrc || im.src;
@@ -1742,7 +1752,7 @@ load();
     var b = im.dataset.box.split(',').map(Number), box = im.parentNode, W = box.clientWidth, H = box.clientHeight;
     var nw = im.naturalWidth, nh = im.naturalHeight; if (!W || !H || !nw) return;
     var cw = b[2] * nw, ch = b[3] * nh, s = Math.max(W / cw, H / ch);
-    if ((cw / ch) / (W / H) > 1.6 || (W / H) / (cw / ch) > 1.6) { s = Math.min(W / cw, H / ch); box.classList.add('blurbg'); box.style.setProperty('--ph', 'url("' + (im.currentSrc || im.src).replace(/"/g, '%22') + '")'); }
+    if ((cw / ch) / (W / H) > 1.6 || (W / H) / (cw / ch) > 1.6) { s = Math.min(W / cw, H / ch); setBlur(im); }
     im.classList.add('trim');
     im.style.width = (nw * s).toFixed(1) + 'px'; im.style.height = (nh * s).toFixed(1) + 'px';
     im.style.left = (W / 2 - (b[0] * nw + cw / 2) * s).toFixed(1) + 'px';
@@ -1751,7 +1761,7 @@ load();
   }
   document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') fix(e.target); }, true);
   window.__wmFix = fix;
-  window.addEventListener('resize', function () { Array.prototype.forEach.call(document.querySelectorAll('img[data-wm]'), fix); Array.prototype.forEach.call(document.querySelectorAll('img.trim[data-box]'), place); });
+  window.addEventListener('resize', function () { Array.prototype.forEach.call(document.querySelectorAll('img[data-wm]:not(.trim)'), fix); Array.prototype.forEach.call(document.querySelectorAll('img.trim[data-box]'), place); });
 })();
 // Просмотр фото на весь экран. Свайп влево — следующее фото, вправо — предыдущее.
 // Два пальца — приблизить, двойное касание — приблизить/вернуть, при увеличении фото двигается пальцем.
