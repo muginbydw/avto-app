@@ -50,6 +50,9 @@
   .tcard .tb { padding: 8px 10px 10px; } .tcard .title { color: #222; } .tcard .meta { color: #5a4a00; }
   .card.top { border: 2px solid #f5b400; box-shadow: 0 0 0 3px rgba(245,180,0,.18); background: linear-gradient(0deg, var(--bg), rgba(255,217,102,.18)); }
   .b-top { background: #f5b400; color: #222; font-weight: 700; }
+  .tcard.tbest { background: linear-gradient(135deg, #f1fbf3, #bfe8c8); border-color: #2e9d4a; box-shadow: 0 2px 10px rgba(46,157,74,.35); }
+  .b-best { background: #1d7a35; color: #fff; font-weight: 700; } .tcard .b-best { margin: 0 0 4px; }
+  .tcard .tbelow { font-size: 12.5px; color: #1d6b2a; font-weight: 600; margin-top: 2px; }
   .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; margin-top: 6px; color: #fff; }
   .b-ok { background: var(--ok); } .b-seller { background: var(--warn); } .b-soon { background: var(--soon); } .b-vin { background: var(--btn); color: var(--btn-text); }
   .empty, .msg { text-align: center; color: var(--muted); padding: 40px 16px; }
@@ -1353,10 +1356,14 @@ function render() {
   $('count').textContent = 'Найдено: ' + list.length + (state.updated ? ' · обновлено ' + state.updated : '');
   favBtn();
   var tops = state.onlyFav ? [] : state.cars.filter(function (c) { return c.top; });
-  var strip = tops.length ? '<div class="toph">⭐ ТОП-объявления</div><div class="topstrip">' + tops.map(function (c) {
-    var ph = photoOf(c);
-    return '<div class="card tcard" data-id="' + esc(c.id) + '">' + (ph ? '<img loading="lazy" src="' + esc(ph) + '" onerror="this.remove()" alt="">' : '') +
-      '<div class="tb"><div class="title">' + esc(name(c)) + '</div><div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div>' +
+  var bests = state.onlyFav ? [] : bestOffers();
+  var items = tops.map(function (c) { return { c: c }; }).concat(bests);
+  var bestIds = {}; bests.forEach(function (x) { bestIds[x.c.id] = 1; });
+  var strip = items.length ? '<div class="toph">⭐ ТОП-объявления</div><div class="topstrip">' + items.map(function (it) {
+    var c = it.c, ph = photoOf(c);
+    return '<div class="card tcard' + (it.avg ? ' tbest' : '') + '" data-id="' + esc(c.id) + '">' + (ph ? '<img loading="lazy" src="' + esc(ph) + '" onerror="this.remove()" alt="">' : '') +
+      '<div class="tb">' + (it.avg ? '<span class="badge b-best">🏆 Лучшее предложение</span>' : '') + '<div class="title">' + esc(name(c)) + '</div><div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div>' +
+      (it.avg ? '<div class="tbelow">' + (it.avg - c.price >= 50 ? 'на ' + fmt(it.avg - c.price) + ' $ ниже средней для ' + c.year + ' г.' : 'по средней цене для ' + c.year + ' г.') + '</div>' : '') +
       redBadges(c) + '<div class="tdesc">' + esc([c.year ? c.year + ' г.' : '', c.engine ? c.engine.replace(/^(\d\.\d)/, '$1 л') : '', c.gear, c.km ? fmt(c.km) + ' км' : '', c.city].filter(Boolean).join(' · ')) + '</div></div></div>';
   }).join('') + '</div>' : '';
   // п. 35: машины из избранного, которых больше нет в каталоге, — «продана», крестик убирает из избранного
@@ -1376,7 +1383,7 @@ function render() {
       '<div class="body"><div class="row between" style="align-items:flex-start">' +
       '<div class="title">' + (state.fav[c.id] ? '★ ' : '') + esc(name(c)) + '</div>' +
       '<div class="price">' + (c.price ? fmt(c.price) + ' $' : '<span class="dog">Договорная</span>') + (c.oldPrice && c.price && c.oldPrice > c.price ? '<span class="drop">↓ −' + fmt(c.oldPrice - c.price) + ' $</span>' : '') + '</div></div>' +
-      '<div class="meta">' + esc(meta) + '</div>' + (c.isNew ? '<span class="badge b-new">НОВАЯ</span> ' : '') + redBadges(c) + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + badge(c) + (c.vin ? ' <span class="badge b-vin">' + (vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
+      '<div class="meta">' + esc(meta) + '</div>' + (c.isNew ? '<span class="badge b-new">НОВАЯ</span> ' : '') + redBadges(c) + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + (bestIds[c.id] ? '<span class="badge b-best">🏆 Лучшее предложение</span> ' : '') + badge(c) + (c.vin ? ' <span class="badge b-vin">' + (vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
 '</div></div>';
   }).join('') + soldHtml;
 }
@@ -1545,16 +1552,34 @@ function carGone(id) {
 function myReact(id) { try { return (JSON.parse(localStorage.getItem('rx') || '{}'))[id] || 0; } catch (e) { return 0; } }
 function setReact(id, v) { try { var m = JSON.parse(localStorage.getItem('rx') || '{}'); if (v) m[id] = v; else delete m[id]; localStorage.setItem('rx', JSON.stringify(m)); } catch (e) {} }
 // п. 27: цена против средней по этой модели и году (если мало объявлений — ±1 год)
+function avgFor(c) {
+  if (!c.price || !c.year) return null;
+  var a = (state.avg || {})[c.brand + '|' + c.model + '|' + c.year];
+  if (a && a[1] >= 3) return { avg: a[0], n: a[1] };
+  var ps = []; Object.keys(state.avg || {}).forEach(function (k) { var p = k.split('|'); if (p[0] === c.brand && p[1] === c.model && Math.abs(+p[2] - c.year) <= 1) for (var i = 0; i < state.avg[k][1]; i++) ps.push(state.avg[k][0]); });
+  if (ps.length < 3) state.cars.forEach(function (x) { if (x.brand === c.brand && x.model === c.model && x.price && Math.abs((x.year || 0) - c.year) <= 1) ps.push(x.price); });
+  if (ps.length < 3) return null;
+  return { avg: Math.round(ps.reduce(function (s, x) { return s + x; }, 0) / ps.length), n: ps.length };
+}
+// «Лучшее предложение»: по каждой модели одна машина с самой низкой ценой относительно средней для её года.
+// Берём только проходные (подтверждённые или со слов продавца), без меток «бита», «утоплена», «пробег смотан»,
+// с ценой не выше средней. Платные ТОП не трогаем. Учитываются фильтры марки и модели.
+function bestOffers() {
+  var best = {};
+  state.cars.forEach(function (c) {
+    if (c.top || !isPass(c) || !c.price || crashed(c) || flooded(c) || kmRolled(c)) return;
+    if (F.brand && c.brand !== F.brand) return;
+    if (F.model && c.model !== F.model) return;
+    var a = avgFor(c); if (!a) return;
+    var r = c.price / a.avg; if (r > 1) return;
+    var k = c.brand + '|' + c.model, b = best[k];
+    if (!b || r < b.r || (r === b.r && (c.kind === 'ok') > (b.c.kind === 'ok'))) best[k] = { c: c, r: r, avg: a.avg };
+  });
+  return Object.keys(best).map(function (k) { return best[k]; }).sort(function (a, b) { return a.r - b.r; });
+}
 function priceMeter(c) {
-  if (!c.price || !c.year) return '';
-  var a = (state.avg || {})[c.brand + '|' + c.model + '|' + c.year], avg = 0, n = 0;
-  if (a && a[1] >= 3) { avg = a[0]; n = a[1]; }
-  else {
-    var ps = []; Object.keys(state.avg || {}).forEach(function (k) { var p = k.split('|'); if (p[0] === c.brand && p[1] === c.model && Math.abs(+p[2] - c.year) <= 1) for (var i = 0; i < state.avg[k][1]; i++) ps.push(state.avg[k][0]); });
-    if (ps.length < 3) state.cars.forEach(function (x) { if (x.brand === c.brand && x.model === c.model && x.price && Math.abs((x.year || 0) - c.year) <= 1) ps.push(x.price); });
-    if (ps.length < 3) return '';
-    avg = Math.round(ps.reduce(function (s, x) { return s + x; }, 0) / ps.length); n = ps.length;
-  }
+  var A = avgFor(c); if (!A) return '';
+  var avg = A.avg, n = A.n;
   var r = c.price / avg, lvl = r < 0.95 ? ['Ниже средней', 'var(--good-t)'] : r > 1.05 ? ['Выше средней', 'var(--bad-t)'] : ['Средняя цена', 'var(--mid-t)'];
   var pos = Math.max(3, Math.min(97, 50 + (r - 1) * 200)); // ±25% от средней на всю шкалу
   return '<div class="pm"><b style="color:' + lvl[1] + '">' + lvl[0] + '</b> · средняя для ' + esc(c.brand + ' ' + c.model + ' ' + c.year) + ': ' + fmt(avg) + ' $ (' + plural(n).replace(/машин\S*/, 'объявл.') + ')' +
