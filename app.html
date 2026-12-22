@@ -260,6 +260,9 @@
   .actd { margin: 6px 0; } .actd summary { cursor: pointer; color: var(--link); font-size: 14px; padding: 4px 0; }
   table.act { border-collapse: collapse; width: 100%; font-size: 13px; margin: 4px 0 6px; } table.act td, table.act th { padding: 3px 4px; border-bottom: 1px solid var(--bg2); text-align: right; } table.act td:first-child { text-align: left; } table.act th { font-weight: 600; color: var(--muted); }
   .evl { font-size: 12px; max-height: 180px; overflow: auto; } .evl span { color: var(--muted); }
+  .phist { margin-top: 4px; display: grid; gap: 2px; font-size: 14px; } .phist span { color: var(--muted); } .phist i { font-style: normal; font-size: 12px; color: var(--muted); } .phist i.dn { color: var(--good-t, #1a7f37); } .phist i.up { color: var(--danger, #c0392b); }
+  .badge.b-age { background: #ececf1; color: #444; } .meta.mn { color: #8a6d00; }
+  .mynote { margin-top: 10px; } .mynote textarea { width: 100%; box-sizing: border-box; margin-top: 4px; }
   @media (min-width: 1000px) { #list, #detail { max-width: 980px; margin-left: auto; margin-right: auto; } }
   #cabtop { display: none; position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); top: var(--tg-safe-area-inset-top, 0px); height: var(--tg-content-safe-area-inset-top, 46px); align-items: center; }
   #cabtop button { border: 0; border-radius: 16px; padding: 7px 14px; background: rgba(0,0,0,.35); color: #fff; font: inherit; font-size: 14px; font-weight: 600; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -390,6 +393,7 @@
       <div><label>Коробка</label><select id="f-gear"></select></div>
       <div><label>Пробег до</label><select id="f-km"></select></div>
       <div class="full"><label>Страна выпуска (по VIN)</label><select id="f-country"></select></div>
+      <div class="full"><label>Срок продажи</label><select id="f-age"><option value="">Любой</option><option value="30">Давно продаётся: больше 30 дней</option><option value="60">Больше 60 дней</option><option value="90">Больше 90 дней</option></select></div>
       <div><label>Цена от, $</label><input id="f-p1" type="number" inputmode="numeric" placeholder="любая"></div>
       <div><label>Цена до, $</label><input id="f-p2" type="number" inputmode="numeric" placeholder="любая"></div>
       <div class="full"><label>Проходная</label>
@@ -420,6 +424,7 @@
         <option value="km">Пробег меньше</option>
         <option value="yn">Год новее</option>
         <option value="yo">Год старше</option>
+        <option value="age">Дольше в продаже</option>
         <option value="soon">Скоро проходные (меньше дней)</option>
       </select>
       <button class="hbtn fav" id="favbtn">☆ Избранное</button>
@@ -929,6 +934,7 @@ function spStats(st) {
 function applyData(d, first) {
   var had = {}, wasNew = {};
   state.cars.forEach(function (c) { had[c.id] = 1; if (c.isNew) wasNew[c.id] = 1; });
+  state.ph = d.ph || {}; state.sold = d.sold || [];
   state.cars = d.cars || []; if (d.adminUrl) state.adminUrl = d.adminUrl; state.updated = d.updated; state.cc = d.ccount || {}; state.reacts = d.reacts || {}; state.avg = d.avg || {};
   state.srv2 = !!d.stats; // новый сервер (mini_app.gs от 18.12); со старым кабинет, реакции и статистика не вызываются
   state.bot = d.bot || state.bot || ''; state.me = { id: d.user && d.user.id, admin: !!d.admin, tariff: d.tariff, until: d.until, notif: d.notif || '', trial: !!d.trial, trialEnds: d.trialEnds || 0 };
@@ -1425,8 +1431,8 @@ var SEL = ['brand', 'model', 'gen', 'city', 'y1', 'y2', 'vol', 'fuel', 'gear', '
 var COUNTRY = { kr: '🇰🇷 Корея', us: '🇺🇸 Америка', eu: '🇪🇺 Европа', '-': 'Не определена (нет VIN)' };
 
 function readF() {
-  SEL.concat(['p1', 'p2', 'kind', 'days']).forEach(function (k) { F[k] = $('f-' + k).value; });
-  ['y1', 'y2', 'km', 'p1', 'p2', 'days'].forEach(function (k) { F[k] = +F[k] || 0; });
+  SEL.concat(['p1', 'p2', 'kind', 'days', 'age']).forEach(function (k) { F[k] = $('f-' + k).value; });
+  ['y1', 'y2', 'km', 'p1', 'p2', 'days', 'age'].forEach(function (k) { F[k] = +F[k] || 0; });
 }
 // skip — какой фильтр не учитывать (чтобы посчитать варианты в его списке)
 function match(c, skip) {
@@ -1441,6 +1447,7 @@ function match(c, skip) {
   if (skip !== 'city' && F.city && c.city !== F.city) return false;
   if (skip !== 'km' && F.km && c.km && c.km > F.km) return false;
   if (skip !== 'country' && F.country && (c.mkt || '-') !== F.country) return false;
+  if (F.age && !(ageDays(c) >= F.age)) return false;
   if (F.p1 && c.price && c.price < F.p1) return false;
   if (F.p2 && c.price && c.price > F.p2) return false;
   if (F.kind === 'now' && !isPass(c)) return false;
@@ -1515,6 +1522,7 @@ function summary() {
   if (F.country) p.push(COUNTRY[F.country]);
   if (F.km) p.push('до ' + fmt(F.km) + ' км');
   if (F.p1 || F.p2) p.push((F.p1 ? 'от ' + fmt(F.p1) + ' ' : '') + (F.p2 ? 'до ' + fmt(F.p2) : '') + ' $');
+  if (F.age) p.push('в продаже > ' + F.age + ' дн.');
   return p.join(' · ');
 }
 function filtered() {
@@ -1524,6 +1532,7 @@ function filtered() {
     pa: function (a, b) { return (a.price || big) - (b.price || big); },
     pd: function (a, b) { return b.price - a.price; },
     km: function (a, b) { return (a.km || big) - (b.km || big); },
+    age: function (a, b) { return (ageDays(b) || -1) - (ageDays(a) || -1); },
     yn: function (a, b) { return b.year - a.year || (a.price || big) - (b.price || big); },
     yo: function (a, b) { return (a.year || big) - (b.year || big) || (a.price || big) - (b.price || big); },
     // п. 2: от меньшего остатка дней до проходной, в конце уже проходные
@@ -1567,12 +1576,70 @@ function render() {
       '<div class="body"><div class="row between" style="align-items:flex-start">' +
       '<div class="title">' + esc(name(c)) + '</div>' +
       '<div class="price">' + (c.price ? fmt(c.price) + ' $' : '<span class="dog">Договорная</span>') + (c.oldPrice && c.price && c.oldPrice > c.price ? '<span class="drop">↓ −' + fmt(c.oldPrice - c.price) + ' $</span>' : '') + '</div></div>' +
-      '<div class="meta">' + esc(meta) + '</div>' + favStar(c.id, 'lfav') + (c.isNew ? '<span class="badge b-new">НОВАЯ</span> ' : '') + redBadges(c) + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + (bestIds[c.id] ? '<span class="badge b-best">🏆 Лучшее предложение</span> ' : '') + badge(c) + (c.vin ? ' <span class="badge b-vin">' + (vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
+      '<div class="meta">' + esc(meta) + '</div>' + (NOTES[c.id] && state.fav[c.id] ? '<div class="meta mn">📝 ' + esc(NOTES[c.id].slice(0, 60)) + (NOTES[c.id].length > 60 ? '…' : '') + '</div>' : '') + favStar(c.id, 'lfav') + (ageDays(c) >= 30 ? '<span class="badge b-age">⏳ ' + ageDays(c) + ' дн. в продаже</span> ' : '') + (c.isNew ? '<span class="badge b-new">НОВАЯ</span> ' : '') + redBadges(c) + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + (bestIds[c.id] ? '<span class="badge b-best">🏆 Лучшее предложение</span> ' : '') + badge(c) + (c.vin ? ' <span class="badge b-vin">' + (vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
 '</div></div>';
   }).join('') + soldHtml;
 }
 
 // ---------- карточка ----------
+// ---------- срок продажи, история цены, похожие снятые, личная заметка (22.12) ----------
+function dmy(s) { var m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
+function ageDays(c) { var d = dmy(c.first); return d ? Math.max(0, Math.floor((Date.now() - d) / 864e5)) : null; }
+function daysWord(n) { var a = n % 10, b = n % 100; return n + ' ' + (a === 1 && b !== 11 ? 'день' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'дня' : 'дней'); }
+function ageText(c) { var n = ageDays(c); return n == null ? '' : n === 0 ? 'с сегодня' : daysWord(n) + (n >= 30 ? ' — давно продаётся, можно торговаться' : ''); }
+function priceHistHtml(c) {
+  var h = (state.ph || {})[c.id]; if (!h || h.length < 2) return '';
+  return '<div class="note"><b>📈 Как менялась цена</b><div class="phist">' + h.map(function (x, i) {
+    var prev = i ? h[i - 1][1] : 0, d = x[1] - prev;
+    return '<div><span>' + esc(x[0] || (i ? 'позже' : 'раньше')) + '</span> <b>' + fmt(x[1]) + ' $</b>' + (i && d ? ' <i class="' + (d < 0 ? 'dn' : 'up') + '">' + (d < 0 ? '↓ −' : '↑ +') + fmt(Math.abs(d)) + ' $</i>' : '') + '</div>';
+  }).join('') + '</div></div>';
+}
+function soldSimilar(c) {
+  var sh = String(c.id).split('#')[0], g = String(c.gen || '').toLowerCase(), mdl = String(c.model || '').toLowerCase();
+  var base = (state.sold || []).filter(function (r) { return r[0] === sh && (!c.year || !r[2] || Math.abs(r[2] - c.year) <= 1); });
+  var byGen = g ? base.filter(function (r) { var rg = String(r[1] || '').toLowerCase().replace(mdl, '').trim(); return !rg || rg === g; }) : base;
+  return byGen.length >= 2 ? byGen : base;
+}
+function soldHtml2(c) {
+  var l = soldSimilar(c); if (!l.length) return '';
+  var ps = l.map(function (r) { return r[4]; }).sort(function (a, b) { return a - b; }), mi = ps.length >> 1, med = ps.length % 2 ? ps[mi] : Math.round((ps[mi - 1] + ps[mi]) / 2);
+  var ds = l.map(function (r) { return r[6]; }).filter(function (x) { return x != null; }), avgD = ds.length ? Math.round(ds.reduce(function (a, b) { return a + b; }, 0) / ds.length) : null;
+  var rows = l.slice().sort(function (a, b) { return dateKey(b[5]) - dateKey(a[5]); }).slice(0, 5);
+  return '<div class="note sold-sim"><b>📊 Похожие, которые уже сняты с продажи</b>' +
+    '<div class="meta">За полгода: ' + l.length + ' · цена в объявлении ' + (ps.length > 1 ? 'от ' + fmt(ps[0]) + ' до ' + fmt(ps[ps.length - 1]) + ' $, медиана ' + fmt(med) + ' $' : fmt(ps[0]) + ' $') +
+    (avgD != null ? ' · были в продаже в среднем ' + daysWord(avgD) : '') + '</div>' +
+    '<div class="phist">' + rows.map(function (r) { return '<div><span>' + esc([r[2], r[3] ? fmt(r[3]) + ' км' : ''].filter(Boolean).join(' · ')) + '</span> <b>' + fmt(r[4]) + ' $</b> <i>снято ' + esc(String(r[5]).slice(0, 5)) + (r[6] != null ? ', в продаже ' + daysWord(r[6]) : '') + '</i></div>'; }).join('') + '</div>' +
+    '<div class="hint" style="margin:4px 0 0">Это последняя цена в объявлении, а не цена сделки: машину могли продать дешевле или просто снять с продажи.</div></div>';
+}
+var NOTES = {}; try { NOTES = JSON.parse(localStorage.getItem('notes') || '{}'); } catch (e) {}
+function noteKey(id) { var h = 5381, s = String(id); for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return 'n' + h.toString(36); }
+function saveNote(id, t) {
+  t = String(t || '').trim().slice(0, 500);
+  if (t) NOTES[id] = t; else delete NOTES[id];
+  try { localStorage.setItem('notes', JSON.stringify(NOTES)); } catch (e) {}
+  try { render(); } catch (e) {} // заметка видна и в списке
+  try { if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) { if (t) tg.CloudStorage.setItem(noteKey(id), JSON.stringify([id, t])); else tg.CloudStorage.removeItem(noteKey(id)); } } catch (e) {}
+}
+function loadCloudNotes() {
+  try {
+    if (!(tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9'))) return;
+    tg.CloudStorage.getKeys(function (err, keys) {
+      if (err || !keys) return; keys = keys.filter(function (k) { return /^n[0-9a-z]+$/.test(k); }); if (!keys.length) return;
+      tg.CloudStorage.getItems(keys, function (e2, vals) {
+        if (e2 || !vals) return;
+        keys.forEach(function (k) { try { var x = JSON.parse(vals[k]); if (x && x[0] && x[1]) NOTES[x[0]] = x[1]; } catch (e) {} });
+        try { localStorage.setItem('notes', JSON.stringify(NOTES)); } catch (e) {}
+        if (state.cars.length && $('detail').classList.contains('hidden')) render();
+      });
+    });
+  } catch (e) {}
+}
+function noteHtml(c) {
+  if (c.preview) return '';
+  if (!state.fav[c.id]) return '<div class="hint" style="margin:8px 0 0">📝 Добавьте машину в избранное, чтобы оставить к ней личную заметку.</div>';
+  return '<div class="mynote"><label for="my-note"><b>📝 Моя заметка</b> <span class="meta">видите только вы</span></label>' +
+    '<textarea id="my-note" maxlength="500" rows="2" placeholder="Например: звонил 22.12, торг до 14 000 $, смотреть в субботу">' + esc(NOTES[c.id] || '') + '</textarea><div class="hint" id="my-note-m" style="margin:2px 0 0"></div></div>';
+}
 function openCar(id, gc) {
   state.listY = window.scrollY || document.documentElement.scrollTop || 0; // чтобы вернуться на то же место в списке
   state.openId = id;
@@ -1585,7 +1652,7 @@ function openCar(id, gc) {
     ['Поколение', genText(c)], ['Год', c.year], ['Пробег', c.km ? fmt(c.km) + ' км' : ''], ['Модификация', c.mod], ['Двигатель', c.engine ? c.engine.replace(/^(\d\.\d)/, '$1 л') : ''], ['Коробка', c.gear], ['Привод', c.drive],
     [c.oldPrice && c.price && c.oldPrice > c.price ? 'Цена снижена' : 'Прошлая цена', c.oldPrice && c.oldPrice !== c.price ? 'с ' + fmt(c.oldPrice) + ' $' + (c.price && c.oldPrice > c.price ? ' (−' + fmt(c.oldPrice - c.price) + ' $)' : '') : ''],
     ['Город', c.city], ['Госномер', c.plate, c.plate ? cp(c.plate, 'госномер') : ''], [(vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN', c.vin, c.vin ? cp(c.vin, 'VIN') : ''], [/таможенн\S*\s+баз/i.test(c.passText || '') ? 'Растаможен в КР (таможенная база)' : 'На учёте в КР с (tolom.kg)', c.reg],
-    ['Проходная с', c.passSince], ['Проверено', passMethod(c)], ['Впервые замечено', c.first]
+    ['Проходная с', c.passSince], ['Проверено', passMethod(c)], ['Впервые замечено', c.first], ['В продаже', c.gone ? '' : ageText(c)]
   ].filter(function (p) { return p[1]; });
   var ku = koreaUrl(c), mk = c.mkt;
   var phone = (c.phones || [])[0] || '';
@@ -1611,6 +1678,7 @@ function openCar(id, gc) {
     redBadges(c) + (c.gone ? '' : badge(c)) +
     priceMeter(c) +
     '<div class="kv">' + kv.map(function (p) { return '<div>' + esc(p[0]) + '</div><div>' + (p[2] || esc(p[1])) + '</div>'; }).join('') + '</div>' +
+    noteHtml(c) + priceHistHtml(c) + soldHtml2(c) +
     (passTextC ? '<div class="note"><b>Проходная:</b> ' + esc(passTextC) + '</div>' : '') +
     (commentC ? '<div class="note"><b>Комментарий продавца:</b> ' + esc(commentC) + '</div>' : '') +
     (equipC ? '<div class="note"><b>Комплектация:</b><ul class="eq">' + String(equipC).split(/\s*;\s*/).filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
@@ -1634,6 +1702,7 @@ function openCar(id, gc) {
     '<textarea id="cm-text" maxlength="500" rows="2" placeholder="Ваш комментарий об этой машине"></textarea>' +
     '<button class="btn" id="cm-send">Отправить</button><div class="hint" id="cm-err"></div></div>';
   show('detail');
+  if ($('my-note')) { var nt = $('my-note'), ntT; nt.oninput = function () { clearTimeout(ntT); $('my-note-m').textContent = ''; ntT = setTimeout(function () { saveNote(c.id, nt.value); $('my-note-m').textContent = '✅ Сохранено'; }, 700); }; nt.onblur = function () { clearTimeout(ntT); saveNote(c.id, nt.value); }; }
   if ($('open-wa')) $('open-wa').onclick = function (e) { track('wa', c.id); if (tg && tg.initData) { e.preventDefault(); tg.openLink(this.href); } };
   if ($('open-call')) $('open-call').addEventListener('click', function () { track('phone', c.id); });
   if ($('open-kc')) $('open-kc').onclick = function () {
@@ -1948,6 +2017,7 @@ $('cards').onclick = function (e) {
 };
 SEL.concat(['kind']).forEach(function (k) { $('f-' + k).onchange = function () { if (k === 'brand') { $('f-model').value = ''; $('f-gen').value = ''; } if (k === 'model') $('f-gen').value = ''; refresh(); }; });
 ['f-p1', 'f-p2', 'f-days'].forEach(function (id) { $(id).oninput = refresh; });
+$('f-age').onchange = refresh;
 $('sort').onchange = function () {
   state.sort = this.value;
   if (state.sort === 'soon' && F.kind === 'now') { $('f-kind').value = 'all'; refresh(); return; } // чтобы «скоро проходные» были в списке
@@ -1961,7 +2031,7 @@ $('fsbtn').onclick = function () {
   setTimeout(fsMark, 400);
 };
 $('favbtn').onclick = function () { state.onlyFav = !state.onlyFav; render(); window.scrollTo(0, 0); };
-loadCloudFav();
+loadCloudFav(); loadCloudNotes();
 $('fopen').onclick = function () { document.querySelector('header').classList.remove('collapsed'); window.scrollTo(0, 0); };
 $('fclose').onclick = function () { document.querySelector('header').classList.add('collapsed'); window.scrollTo(0, 0); };
 // Подписки на свой поиск (22.12): кнопка в фильтре сохраняет текущий поиск; в кабинете — список, «Изменить», «Удалить»
@@ -2005,7 +2075,7 @@ function fbarUpdate() {
 }
 $('fopen').addEventListener('click', function () { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); } catch (e) {} });
 try { if (tg && tg.setHeaderColor) tg.setHeaderColor('bg_color'); if (tg && tg.setBackgroundColor) tg.setBackgroundColor('secondary_bg_color'); } catch (e) {}
-$('reset').onclick = function () { SEL.concat(['p1', 'p2', 'days']).forEach(function (k) { $('f-' + k).value = ''; }); $('f-kind').value = 'now'; refresh(); };
+$('reset').onclick = function () { SEL.concat(['p1', 'p2', 'days', 'age']).forEach(function (k) { $('f-' + k).value = ''; }); $('f-kind').value = 'now'; refresh(); };
 
 load();
 </script>
