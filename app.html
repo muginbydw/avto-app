@@ -1863,7 +1863,7 @@ function byHtml(c) {
     '<div class="byg"><div><span>Здесь</span><b>' + fmt(c.price) + ' $</b></div><div><span>В Беларуси, средняя</span><b>~' + fmt(b.p) + ' $</b></div>' +
     (b.lo && b.hi ? '<div><span>Обычно в Беларуси</span><b>' + fmt(b.lo) + '–' + fmt(b.hi) + ' $</b></div>' : '') +
     '<div><span>Разница</span><b class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d)) + ' $</b></div></div>' +
-    '<div class="muted">Без учёта доставки, растаможки и оформления.' + (n ? ' Посчитано по ' + n + ' ' + w + '.' : '') + (b.d ? ' Данные на ' + esc(b.d) + '.' : '') + '</div></div>';
+    '<div class="muted">Без учёта доставки и оформления.' + (n ? ' Посчитано по ' + n + ' ' + w + '.' : '') + (b.d ? ' Данные на ' + esc(b.d) + '.' : '') + '</div></div>';
 }
 function pricePills(c) {
   var h = priceHistHtml(c), sd = soldSimilar(c).length;
