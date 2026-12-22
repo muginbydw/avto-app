@@ -1753,7 +1753,7 @@ function priceHistHtml(c) {
   var h = (state.ph || {})[c.id]; if (!h || h.length < 2) return '';
   return '<div class="note"><b>📈 Как менялась цена</b><div class="phist">' + h.map(function (x, i) {
     var prev = i ? h[i - 1][1] : 0, d = x[1] - prev;
-    return '<div><span>' + (x[0] ? esc(x[0]) : '<i>дата не записана</i>') + '</span> <b>' + fmt(x[1]) + ' $</b>' + (i && d ? ' <i class="' + (d < 0 ? 'dn' : 'up') + '">' + (d < 0 ? '↓ −' : '↑ +') + fmt(Math.abs(d)) + ' $</i>' : '') + '</div>';
+    return '<div><span>' + (x[0] ? esc(x[0]) : 'не позже 22.12.2026') + '</span> <b>' + fmt(x[1]) + ' $</b>' + (i && d ? ' <i class="' + (d < 0 ? 'dn' : 'up') + '">' + (d < 0 ? '↓ −' : '↑ +') + fmt(Math.abs(d)) + ' $</i>' : '') + '</div>';
   }).join('') + '</div></div>';
 }
 function soldSimilar(c) {
