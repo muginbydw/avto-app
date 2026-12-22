@@ -401,6 +401,7 @@
       </div>
       <div class="full hidden" id="soon-wrap"><label>Станет проходной в течение, дней</label><input id="f-days" type="number" inputmode="numeric" placeholder="например, 90"></div>
       <div class="full row"><button class="btn sec" id="reset">Сбросить</button><button class="btn" id="fclose">Показать</button></div>
+      <div class="full"><button class="btn sec" id="subbtn" style="width:100%">🔔 Подписаться на этот поиск</button><div class="hint" id="sub-msg" style="margin:4px 0 0"></div></div>
     </div>
     <div id="sumrow">
       <button class="fbar" id="fopen" aria-label="Открыть фильтр">
@@ -1824,6 +1825,14 @@ function drawCabinet() {
     }).join('') + '</div>' +
     '<label class="ck"><input type="radio" name="nf" value="off"' + (off ? ' checked' : '') + '>Выключить уведомления</label>' +
     '<button class="btn" id="nf-save" style="margin-top:6px">Сохранить</button><div class="hint" id="nf-msg" style="margin-top:4px"></div>';
+  var subs = d.subs || [];
+  if (subs.length) h += '<div class="meta">Сейчас уведомления о новых машинах приходят только по вашим подпискам на поиск (ниже).</div>';
+  h += '<h3>🔍 Мои подписки на поиск</h3>' + (subs.length ? subs.map(function (s) {
+    return '<div class="cl"><b>' + esc(subText(s)) + '</b><div class="btns"><button class="btn sec" data-subed="' + esc(s.id) + '">Изменить</button>' +
+      '<button class="btn sec" data-subdel="' + esc(s.id) + '" style="color:var(--danger)">Удалить</button></div></div>';
+  }).join('') : '<div class="meta">Подписок пока нет. Подпишитесь на марку, модель, год, цену и пробег, и бот будет присылать только подходящие новые машины.</div>') +
+    '<div class="btns"><button class="btn sec" id="sub-new">+ Новая подписка</button></div>' +
+    '<div class="meta">Цена на машину из избранного снизилась — бот пришлёт старую и новую цену.</div>';
   // ТОП-объявления и статистика
   if ((d.tops || []).length) {
     h += '<h3>⭐ ' + (d.admin ? 'ТОП-объявления (все)' : 'Мои ТОП-объявления') + '</h3>';
@@ -1881,6 +1890,17 @@ function drawCabinet() {
     $('nf-msg').textContent = 'Сохраняю…';
     api({ action: 'notif', v: val }, function (r) { $('nf-msg').textContent = r && r.ok ? '✅ Сохранено' : 'Не получилось сохранить.'; if (r && r.ok) d.notif = val; });
   };
+  $('sub-new').onclick = function () { subOpen(null); };
+  [].forEach.call($('detail-body').querySelectorAll('[data-subed]'), function (b) {
+    b.onclick = function () { var id = b.getAttribute('data-subed'); subOpen((d.subs || []).filter(function (s) { return s.id === id; })[0]); };
+  });
+  [].forEach.call($('detail-body').querySelectorAll('[data-subdel]'), function (b) {
+    b.onclick = function () {
+      var id = b.getAttribute('data-subdel');
+      function go() { b.disabled = true; api({ action: 'subdel', id: id }, function (r) { if (r && r.ok) { d.subs = r.subs; var y = window.scrollY; drawCabinet(); window.scrollTo(0, y); } else b.disabled = false; }); }
+      if (tg && tg.showConfirm) tg.showConfirm('Удалить эту подписку?', function (yes) { if (yes) go(); }); else if (window.confirm('Удалить эту подписку?')) go();
+    };
+  });
   [].forEach.call($('detail-body').querySelectorAll('[data-op]'), function (b) {
     b.onclick = function () {
       var op = b.getAttribute('data-op'), id = b.getAttribute('data-id'), p = { action: 'admin_set', id: id, op: op === 'all' ? 'tariff' : op };
@@ -1931,6 +1951,38 @@ $('favbtn').onclick = function () { state.onlyFav = !state.onlyFav; render(); wi
 loadCloudFav();
 $('fopen').onclick = function () { document.querySelector('header').classList.remove('collapsed'); window.scrollTo(0, 0); };
 $('fclose').onclick = function () { document.querySelector('header').classList.add('collapsed'); window.scrollTo(0, 0); };
+// Подписки на свой поиск (22.12): кнопка в фильтре сохраняет текущий поиск; в кабинете — список, «Изменить», «Удалить»
+state.subEdit = '';
+function subText(s) {
+  return [(s.brand || 'Любая марка') + (s.model ? ' ' + s.model : ''),
+    s.y1 || s.y2 ? (s.y1 && s.y2 ? s.y1 + '–' + s.y2 : s.y1 ? 'от ' + s.y1 : 'до ' + s.y2) + ' г.' : '',
+    s.p1 || s.p2 ? (s.p1 && s.p2 ? fmt(s.p1) + '–' + fmt(s.p2) : s.p1 ? 'от ' + fmt(s.p1) : 'до ' + fmt(s.p2)) + ' $' : '',
+    s.km ? 'пробег до ' + fmt(s.km) + ' км' : ''].filter(String).join(', ');
+}
+function subBtnUpdate() { $('subbtn').textContent = state.subEdit ? '💾 Сохранить изменения подписки' : '🔔 Подписаться на этот поиск'; }
+$('subbtn').onclick = function () {
+  readF();
+  var p = { action: 'subsave', sid: state.subEdit || '', brand: F.brand || '', model: F.model || '', y1: F.y1 || '', y2: F.y2 || '', p1: F.p1 || '', p2: F.p2 || '', km: F.km || '' };
+  if (!p.brand) { $('sub-msg').textContent = 'Выберите хотя бы марку, чтобы подписаться.'; return; }
+  $('sub-msg').textContent = 'Сохраняю…';
+  api(p, function (r) {
+    if (r && r.ok) {
+      var was = state.subEdit; state.subEdit = ''; subBtnUpdate(); if (state.cab) state.cab.subs = r.subs;
+      $('sub-msg').textContent = (was ? '✅ Подписка изменена: ' : '✅ Подписка сохранена: ') + subText(p) + '. Новые подходящие машины придут в бот.';
+    } else $('sub-msg').textContent = r && r.error === 'max' ? 'Можно не больше 10 подписок. Удалите лишние в личном кабинете.' : 'Не получилось сохранить. Попробуйте ещё раз.';
+  });
+};
+function subOpen(s) {
+  state.subEdit = s ? s.id : ''; closeCar();
+  ['brand', 'model', 'gen', 'y1', 'y2', 'km', 'p1', 'p2'].forEach(function (k) { $('f-' + k).value = ''; });
+  if (s) {
+    $('f-brand').value = s.brand; refresh(); $('f-model').value = s.model || ''; refresh();
+    $('f-y1').value = s.y1 || ''; $('f-y2').value = s.y2 || ''; $('f-km').value = s.km || ''; $('f-p1').value = s.p1 || ''; $('f-p2').value = s.p2 || '';
+  }
+  refresh(); subBtnUpdate();
+  $('sub-msg').textContent = s ? 'Измените условия и нажмите «Сохранить изменения подписки».' : 'Выберите марку, модель, год, цену и пробег, затем нажмите «Подписаться на этот поиск».';
+  $('fopen').onclick();
+}
 // Строка фильтра: что выбрано и сколько фильтров включено
 function fbarUpdate() {
   var n = ['brand', 'model', 'gen', 'city', 'y1', 'y2', 'vol', 'fuel', 'gear', 'km', 'country', 'p1', 'p2'].filter(function (k) { return F[k]; }).length;
