@@ -262,7 +262,7 @@
   .evl { font-size: 12px; max-height: 180px; overflow: auto; } .evl span { color: var(--muted); }
   .phist { margin-top: 4px; display: grid; gap: 2px; font-size: 14px; } .phist span { color: var(--muted); } .phist i { font-style: normal; font-size: 12px; color: var(--muted); } .phist i.dn { color: var(--good-t, #1a7f37); } .phist i.up { color: var(--danger, #c0392b); }
   .badge.b-age { background: #ececf1; color: #444; } .meta.mn { color: #8a6d00; }
-  .ppills { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+  .ppills { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 2px; } .ppills .ppill { flex: 0 1 auto; white-space: nowrap; }
   .ppill { min-height: 36px; padding: 6px 12px; border-radius: 18px; border: 1px solid var(--line, rgba(0,0,0,.12)); background: var(--sec-bg, var(--tg-theme-secondary-bg-color, #f2f2f5)); color: var(--text); font-size: 14px; cursor: pointer; }
   .pop-o { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; animation: popIn .15s ease-out; }
   .pop { position: relative; width: 100%; max-width: 440px; max-height: 80vh; overflow: auto; background: var(--tg-theme-bg-color, #fff); color: var(--text); border-radius: 16px; padding: 16px 16px 12px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
@@ -726,7 +726,7 @@ function startScene(cv) {
   var sp = document.getElementById('splash');
   if (/script\.google|googleusercontent/.test(location.host)) { sp.classList.add('hidden'); goFull(); return; } // внутри Apps Script — без заставки
   if (/[?&](car|pv)=/.test(location.search)) { sp.classList.add('hidden'); goFull(); return; } // из уведомления — сразу карточка, без заставки
-  if (RESUME) { sp.classList.add('hidden'); sp.style.display = 'none'; goFull(); return; } // п. 4 (22.12): вернулись в приложение — сразу туда, где были
+  // 22.12: заставка показывается при каждом запуске; место, где были, восстанавливается за ней (после «Открыть каталог»)
   sp.classList.remove('hidden');
   // живая картинка из настоящих кадров (zastavka.webp); нарисованная анимация — только если картинка не загрузилась
   var sc = { stop: function () {} }, bi = document.getElementById('bgimg');
@@ -869,13 +869,15 @@ function redBadges(c) { return (flooded(c) ? FLOOD_BADGE + ' ' : '') + (kmRolled
 // технические пометки сбора. Режем по фразам (через «;» и конец предложения), источники вырезаем и внутри оставшихся фраз.
 var SERVICE_RX = /алексе|mashina|машина\.kg|машина кг|lalafo|лалафо|instagram|инстаграм|\bинст[аы]\b|whats\s?app|ватсап|\bчат|\bпереписк|перепровер|провер(ит|ил[аи]?|ять|яли|ено\s+\d|ено\s+в\s)|описание\s+(проверено|прочитано)|без\s+описания|не\s+смотрел|не\s+проверял|пересчитан|по\s+курсу|не\s+указан|указан\s+только|похоже|прочитан\s+неверно|номер\s+не\s+найден|carstat|vinpublic|cloudflare|bidfax|poctra|carcheck|carsbidshistory|americamotors|\bplc\b|ненад[её]жн|не\s+считать|^\s*удалить|ссылк[аи]\s+замен|перевыложен|служебн|валюта\s+указана|сумма\s+похожа|в\s+посте|в\s+объявлении|на\s+видео|госномер\s+и\s+vin\s+не\s+дал|vin\s+и\s+госномер\s+не\s+дал|продавец\s+в\s+чате|ответ\s+в\s+чате|\bбот\b|парсер|таблиц/i;
 var SRC_RX = /\s*[(«"]?\s*(?:на|с|из|в|по)?\s*(?:https?:\/\/)?(?:www\.)?(?:mashina\.kg|машина\.кг|lalafo(?:\.kg)?|лалафо|instagram(?:\.com)?|инстаграм[а-я]*)\b[)»"]?/gi;
+// 22.12: клиенту не пишем, что номер или VIN ищем, не нашли, прочитали неверно и т. п.
+function SEARCH_RX(x) { return /(гос)?номер|\bvin\b|\bвин\b|выписк/i.test(x) && /ищ[еуё]|поиск|не\s+найд|не\s+нашл|прочитан|не\s+дал|не\s+указ|запрос|уточн|скрыт|замазан|не\s+видн|нет\s+(в\s+базе|данных)|неверн|не\s+подтвержд|ждём|ждем/i.test(x); }
 function clientText(s) {
   s = String(s || '').replace(/\r/g, '');
   if (!s.trim()) return '';
   // служебные пояснения в скобках убираем, саму фразу оставляем: «на учёте с 26.06.2024 (по выписке по госномеру)»
   s = s.replace(/\s*\([^()]*\)/g, function (m) { return SERVICE_RX.test(m) || /выписк/i.test(m) ? '' : m; });
   var parts = s.replace(/([а-яёa-z0-9»")][.?!])\s+(?=[А-ЯЁA-Z«])/g, '$1\n').split(/\s*;\s*|\n+/);
-  var out = parts.filter(function (x) { return x.trim() && !SERVICE_RX.test(x); }).map(function (x) { return x.replace(SRC_RX, '').trim(); }).filter(Boolean);
+  var out = parts.filter(function (x) { return x.trim() && !SERVICE_RX.test(x) && !SEARCH_RX(x); }).map(function (x) { return x.replace(SRC_RX, '').trim(); }).filter(Boolean);
   return out.reduce(function (a, x) { return a ? a + (/[.!?]$/.test(a) ? ' ' : '; ') + x : x; }, '').replace(/;\s*([.!])/g, '$1').replace(/\s{2,}/g, ' ').replace(/^[,;:\s]+|[,;:\s]+$/g, '');
 }
 function noteText(s) {
@@ -1612,7 +1614,7 @@ function soldHtml2(c) {
   var ps = l.map(function (r) { return r[4]; }).sort(function (a, b) { return a - b; }), mi = ps.length >> 1, med = ps.length % 2 ? ps[mi] : Math.round((ps[mi - 1] + ps[mi]) / 2);
   var ds = l.map(function (r) { return r[6]; }).filter(function (x) { return x != null; }), avgD = ds.length ? Math.round(ds.reduce(function (a, b) { return a + b; }, 0) / ds.length) : null;
   var rows = l.slice().sort(function (a, b) { return dateKey(b[5]) - dateKey(a[5]); }).slice(0, 5);
-  return '<div class="note sold-sim"><b>📊 Похожие, которые уже сняты с продажи</b>' +
+  return '<div class="note sold-sim"><b>📊 Почём уходят такие же</b><div class="meta">Похожие машины, которые уже сняты с продажи</div>' +
     '<div class="meta">За полгода: ' + l.length + ' · цена в объявлении ' + (ps.length > 1 ? 'от ' + fmt(ps[0]) + ' до ' + fmt(ps[ps.length - 1]) + ' $, медиана ' + fmt(med) + ' $' : fmt(ps[0]) + ' $') +
     (avgD != null ? ' · были в продаже в среднем ' + daysWord(avgD) : '') + '</div>' +
     '<div class="phist">' + rows.map(function (r) { return '<div><span>' + esc([r[2], r[3] ? fmt(r[3]) + ' км' : ''].filter(Boolean).join(' · ')) + '</span> <b>' + fmt(r[4]) + ' $</b> <i>снято ' + esc(String(r[5]).slice(0, 5)) + (r[6] != null ? ', в продаже ' + daysWord(r[6]) : '') + '</i></div>'; }).join('') + '</div>' +
@@ -1621,8 +1623,8 @@ function soldHtml2(c) {
 function pricePills(c) {
   var h = priceHistHtml(c), sd = soldSimilar(c).length;
   if (!h && !sd) return '';
-  return '<div class="ppills">' + (h ? '<button class="ppill" id="pp-hist">📈 История цены</button>' : '') +
-    (sd ? '<button class="ppill" id="pp-sold">📊 За сколько ушли такие же (' + sd + ')</button>' : '') + '</div>';
+  return '<div class="ppills">' + (sd ? '<button class="ppill" id="pp-sold">📊 Почём уходят</button>' : '<span></span>') +
+    (h ? '<button class="ppill" id="pp-hist">📈 История цены</button>' : '') + '</div>';
 }
 function popup(html) {
   var o = document.createElement('div'); o.className = 'pop-o';
