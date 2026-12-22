@@ -123,7 +123,7 @@
   .pay-v { flex: 1; font-size: 15px; word-break: break-all; white-space: pre-wrap; }
   .pay .hint { margin: 4px 0 10px; }
 
-  .gal img { cursor: zoom-in; }
+  .gal img { cursor: zoom-in; } .gal img.nophoto { cursor: default; }
   .b-km { background: #d62828; color: #fff; font-weight: 700; }
   .note.km { border-left: 4px solid #d62828; color: #d62828; font-weight: 700; }
   #pv { position: fixed; inset: 0; z-index: 9999; background: #000; display: none; touch-action: none; user-select: none; }
@@ -493,7 +493,7 @@ function toggleFavId(id) {
 }
 document.addEventListener('click', function (e) { var o = e.target.closest && e.target.closest('[data-open]'); if (o) { e.preventDefault(); var id = o.getAttribute('data-open'); if (state.cars.some(function (x) { return x.id === id; })) openCar(id); else carGone(id); } }, false);
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-fav]'); if (!b) return; e.stopPropagation(); e.preventDefault(); toggleFavId(b.getAttribute('data-fav')); }, true);
-function favSnap(c) { return { n: name(c) + (c.year ? ', ' + c.year : ''), p: c.price || 0, ph: photoOf(c), t: Date.now() }; }
+function favSnap(c) { return { n: name(c) + (c.year ? ', ' + c.year : ''), p: c.price || 0, ph: (c.photos || [])[0] || '', t: Date.now() }; }
 function favRefresh() {
   if (!state.loaded) return;
   var ch = false;
@@ -861,7 +861,9 @@ function copyText(t, done) {
   function fb() { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fb); else fb();
 }
-function photoOf(c) { return c.photos && c.photos.length ? c.photos[0] : ''; }
+// Заглушка «Нет фото» (22.12): карточки без фото выглядят так же, как остальные
+var NOPHOTO = "data:image/svg+xml;charset=utf-8,<svg%20xmlns='http://www.w3.org/2000/svg'%20width='800'%20height='600'%20viewBox='0%200%20800%20600'><rect%20width='800'%20height='600'%20fill='%23e9edf2'/><g%20fill='none'%20stroke='%239aa5b1'%20stroke-width='14'%20stroke-linecap='round'%20stroke-linejoin='round'><path%20d='M250%20350l40-80c8-16%2020-24%2038-24h144c18%200%2030%208%2038%2024l40%2080'/><rect%20x='220'%20y='340'%20width='360'%20height='90'%20rx='24'/><circle%20cx='290'%20cy='430'%20r='28'%20fill='%23e9edf2'/><circle%20cx='510'%20cy='430'%20r='28'%20fill='%23e9edf2'/></g><text%20x='400'%20y='520'%20font-family='Arial,sans-serif'%20font-size='44'%20fill='%237b8794'%20text-anchor='middle'>%D0%9D%D0%B5%D1%82%20%D1%84%D0%BE%D1%82%D0%BE</text></svg>";
+function photoOf(c) { return c.photos && c.photos.length ? c.photos[0] : NOPHOTO; }
 function waUrl(c, phone) {
   var t = 'Здравствуйте! Пишу по объявлению: ' + name(c) + (c.year ? ', ' + c.year : '') + (c.price ? ', ' + fmt(c.price) + ' $' : '') + (c.url && state.me && state.me.admin ? '\n' + c.url : '');
   return 'https://wa.me/' + phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(t);
@@ -988,7 +990,7 @@ function reqHome() {
     (st.pass != null ? '<div class="rq-st"><div><b>' + st.pass + '</b><i>проходных</i></div><div><b>' + st.total + '</b><i>объявлений</i></div><div><b>+' + (st.newToday || 0) + '</b><i>новых сегодня</i></div></div>' : '') + '</div>' +
     '<div class="rq-q">Что вас интересует?</div>' +
     '<button class="rq-c" id="rq-sub"><span class="rq-i">🔓</span><span><b>Подписка на каталог</b><i>Все проходные машины с фото, VIN, госномером и контактами продавца. Уведомления о новых проходных по вашим моделям.</i></span><span class="rq-ar">›</span></button>' +
-    '<button class="rq-c" id="rq-top"><span class="rq-i">⭐</span><span><b>Разместить объявление в ТОП</b><i>Ваша машина первой в каталоге на 7 дней. Её видят все подписчики, статистика просмотров в кабинете.</i></span><span class="rq-ar">›</span></button>';
+    '<button class="rq-c" id="rq-top"><span class="rq-i">⭐</span><span><b>Разместить объявление в ТОП</b><i>Ваша машина первой в каталоге на 10 дней. Её видят все подписчики, статистика просмотров в кабинете.</i></span><span class="rq-ar">›</span></button>';
   if (d.trial === 'active') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробный доступ ещё идёт. После оплаты подписки откроются контакты продавцов.</div>');
   else if (d.trial !== 'used') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><button class="rq-c rq-try" id="rq-try"><span class="rq-i">🧪</span><span><b>Попробовать бесплатно 10 минут</b><i>Весь каталог проходных с фото, VIN и проверками. Контакты продавцов — после подписки.</i></span></button>');
   else h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробные 10 минут уже использованы. Оформите подписку, чтобы видеть контакты продавцов.</div>');
@@ -1155,7 +1157,7 @@ function reqTop() {
   var d = state.req;
   $('cards').innerHTML = '<div class="msg req">' + reqBack() +
     '<div class="req-t">⭐ Объявление в ТОП</div>' +
-    '<div class="req-s">Ваша машина будет первой в каталоге 7 дней с золотой рамкой. Её видят все подписчики, а вы видите статистику просмотров в кабинете.</div>' +
+    '<div class="req-s">Ваша машина будет первой в каталоге 10 дней с золотой рамкой. Её видят все подписчики, а вы видите статистику просмотров в кабинете.</div>' +
     '<div class="tp-seg"><button id="tp-m1" class="on">🔗 По ссылке</button><button id="tp-m2">✍️ Заполнить вручную</button></div>' +
     '<div id="tp-link">' +
     '<label class="rq-l">Ссылка на объявление <b>*</b></label>' +
@@ -1220,7 +1222,7 @@ function topManualForm() {
     '<label class="rq-l">Комментарий</label><textarea id="tm-com" rows="4" placeholder="Состояние, комплектация, проходная или нет, растаможка, торг…"></textarea>' +
     '<label class="rq-l">Ссылка на объявление, если есть</label><input id="tm-url" placeholder="https://…">' +
     '<button id="tm-go" class="req-b">Отправить на проверку</button>' +
-    '<div class="hint" style="text-align:center;margin-top:8px">Администратор получит тестовую карточку, проверит её и опубликует в ТОП на 7 дней.</div>';
+    '<div class="hint" style="text-align:center;margin-top:8px">Администратор получит тестовую карточку, проверит её и опубликует в ТОП на 10 дней.</div>';
   $('tm-file').onchange = function () { tpAddFiles(this.files); this.value = ''; };
   ['tm-brand', 'tm-model', 'tm-year'].forEach(function (id) { $(id).addEventListener('input', tpGens); $(id).addEventListener('change', tpGens); });
   tpRenderPhotos();
@@ -1573,9 +1575,10 @@ function openCar(id, gc) {
   var equipC = String(c.equip || '').split(/\s*;\s*/).filter(function (x) { return x && !SERVICE_RX.test(x); }).map(function (x) { return x.replace(SRC_RX, '').trim(); }).join('; ');
   // скриншот из таможенной базы — последним в общей ленте фото (22.12)
   var gph = (c.photos || []).slice(); if (c.customs && gph.indexOf(c.customs) < 0) gph.push(c.customs);
+  if (!gph.length && !c.preview) gph = [NOPHOTO];
   $('detail-body').innerHTML = '<div class="card">' +
     (gph.length && !c.preview ? '<div class="galw">' + favStar(c.id, 'gfav') : '') +
-    (gph.length ? '<div class="gal">' + gph.map(function (u) { var cus = u === c.customs; return '<div class="gi' + (cus ? ' cus' : '') + '"><img loading="' + (u === gph[0] ? 'eager' : 'lazy') + '"' + (cus ? ' class="pano" alt="Проверка по таможенной базе"' : ' alt=""') + ' src="' + esc(u) + '" onerror="this.parentNode.remove()"></div>'; }).join('') + '</div>' + (c.preview ? '' : '</div>') : '') +
+    (gph.length ? '<div class="gal">' + gph.map(function (u) { var cus = u === c.customs, np = u === NOPHOTO; return '<div class="gi' + (cus ? ' cus' : '') + '"><img loading="' + (u === gph[0] ? 'eager' : 'lazy') + '"' + (cus ? ' class="pano" alt="Проверка по таможенной базе"' : np ? ' class="nophoto" alt="Нет фото"' : ' alt=""') + ' src="' + esc(u) + '" onerror="this.parentNode.remove()"></div>'; }).join('') + '</div>' + (c.preview ? '' : '</div>') : '') +
     '<div class="row between" style="align-items:flex-start"><div class="title">' + esc(name(c)) + '</div>' +
     '<div class="price">' + (c.oldPrice && c.price && c.oldPrice > c.price ? '<s class="oldp">' + fmt(c.oldPrice) + ' $</s>' : '') + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') +
       (c.oldPrice && c.price && c.oldPrice > c.price ? '<span class="drop">↓ −' + fmt(c.oldPrice - c.price) + ' $</span>' : '') + '</div></div>' +
@@ -1972,6 +1975,7 @@ load();
   // Ищем однотонные поля по краям (на уменьшенной копии) и показываем только саму картинку
   function trim(im) {
     var src = im.currentSrc || im.src;
+    if (/^data:image\/svg/.test(src)) return; // заглушка «Нет фото» — без обрезки
     if (im.dataset.trimSrc === src) { if (im.dataset.box) place(im); return; }
     im.dataset.trimSrc = src; delete im.dataset.box;
     var t = new Image(); t.crossOrigin = 'anonymous';
@@ -2058,7 +2062,7 @@ load();
   document.addEventListener('click', function (e) {
     var t = e.target;
     var gal = t.tagName === 'IMG' && t.closest && t.closest('.gal');
-    if (!gal) return;
+    if (!gal || t.classList.contains('nophoto')) return;
     var imgs = Array.prototype.slice.call(gal.querySelectorAll('img'));
     list = imgs.map(function (x) { return x.src; });
     i = Math.max(0, imgs.indexOf(t)); draw(); pv.classList.add('on'); arrows(); // открываем то фото, на которое нажали
