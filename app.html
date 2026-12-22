@@ -260,6 +260,7 @@
   .actd { margin: 6px 0; } .actd summary { cursor: pointer; color: var(--link); font-size: 14px; padding: 4px 0; }
   table.act { border-collapse: collapse; width: 100%; font-size: 13px; margin: 4px 0 6px; } table.act td, table.act th { padding: 3px 4px; border-bottom: 1px solid var(--bg2); text-align: right; } table.act td:first-child { text-align: left; } table.act th { font-weight: 600; color: var(--muted); }
   .evl { font-size: 12px; max-height: 180px; overflow: auto; } .evl span { color: var(--muted); }
+  @media (min-width: 1000px) { #list, #detail { max-width: 980px; margin-left: auto; margin-right: auto; } }
   #cabtop { display: none; position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); top: var(--tg-safe-area-inset-top, 0px); height: var(--tg-content-safe-area-inset-top, 46px); align-items: center; }
   #cabtop button { border: 0; border-radius: 16px; padding: 7px 14px; background: rgba(0,0,0,.35); color: #fff; font: inherit; font-size: 14px; font-weight: 600; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   body.fs.inlist #cabtop { display: flex; } body.noacc #cabtop { display: none !important; }
@@ -422,6 +423,7 @@
         <option value="soon">Скоро проходные (меньше дней)</option>
       </select>
       <button class="hbtn fav" id="favbtn">☆ Избранное</button>
+      <button class="hbtn hidden" id="fsbtn" title="Полный экран на компьютере">⛶ Во весь экран</button>
       <button class="hbtn" id="cabbtn" aria-label="Кабинет">👤</button>
     </div>
     <div class="count" id="count"></div>
@@ -514,15 +516,20 @@ function loadCloudFav() {
 
 if (tg) { tg.ready(); tg.expand(); try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {} } // свайп вниз больше не сворачивает приложение
 // Полный экран (Telegram 8.0+). Вызывать после нажатия пользователя надёжнее.
+function isDesk() { return !!tg && /^(tdesktop|macos|web|weba|webk|unigram)$/i.test(String(tg.platform || '')); }
 function goFull() {
   if (!tg) return;
-  // на компьютере (Telegram Desktop, macOS, веб-версия) полный экран не включаем, чтобы панель задач оставалась видна (22.12)
-  var desk = /^(tdesktop|macos|web|weba|webk|unigram)$/i.test(String(tg.platform || ''));
-  if (desk) { try { if (tg.isFullscreen && tg.exitFullscreen) tg.exitFullscreen(); } catch (e) {} }
+  // На компьютере полный экран закрывает панель задач, поэтому по умолчанию окно (22.12).
+  // Кнопка «Во весь экран» в списке включает его, выбор запоминается.
+  var desk = isDesk(), want = false; try { want = localStorage.getItem('deskfs') === '1'; } catch (e) {}
+  if (desk && !want) { try { if (tg.isFullscreen && tg.exitFullscreen) tg.exitFullscreen(); } catch (e) {} }
   else try { if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && !tg.isFullscreen) tg.requestFullscreen(); } catch (e) {}
   tg.expand();
 }
-function fsMark() { try { document.body.classList.toggle('fs', !!(tg && tg.isFullscreen)); } catch (e) {} }
+function fsMark() {
+  try { document.body.classList.toggle('fs', !!(tg && tg.isFullscreen)); } catch (e) {}
+  try { var b = document.getElementById('fsbtn'); if (b && isDesk()) { b.classList.remove('hidden'); b.textContent = tg.isFullscreen ? '🗗 В окне' : '⛶ Во весь экран'; } } catch (e) {}
+}
 if (tg && tg.onEvent) { tg.onEvent('fullscreenChanged', fsMark); tg.onEvent('viewportChanged', fsMark); tg.onEvent('safeAreaChanged', fsMark); tg.onEvent('contentSafeAreaChanged', fsMark); }
 try { goFull(); } catch (e) {} // полный экран сразу при запуске (если Telegram не даст, повторим при нажатии «Открыть каталог»)
 fsMark(); setTimeout(fsMark, 300); setTimeout(fsMark, 1500);
@@ -1947,6 +1954,12 @@ $('sort').onchange = function () {
   render();
 };
 $('cabbtn').onclick = openCabinet; $('cabtop-b').onclick = openCabinet; document.body.classList.toggle('inlist', !$('list').classList.contains('hidden'));
+$('fsbtn').onclick = function () {
+  var on = !(tg && tg.isFullscreen);
+  try { localStorage.setItem('deskfs', on ? '1' : '0'); } catch (e) {}
+  try { if (on && tg.requestFullscreen) tg.requestFullscreen(); else if (!on && tg.exitFullscreen) tg.exitFullscreen(); } catch (e) {}
+  setTimeout(fsMark, 400);
+};
 $('favbtn').onclick = function () { state.onlyFav = !state.onlyFav; render(); window.scrollTo(0, 0); };
 loadCloudFav();
 $('fopen').onclick = function () { document.querySelector('header').classList.remove('collapsed'); window.scrollTo(0, 0); };
