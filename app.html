@@ -441,6 +441,34 @@ var KOREA_CARS = 'https://korea-cars.com/#check';
 var tg = window.Telegram && Telegram.WebApp;
 var $ = function (id) { return document.getElementById(id); };
 var state = { cars: [], sort: 'new', fav: {}, onlyFav: false };
+// п. 4 (22.12): приложение открывается там, где его закрыли или свернули (если прошло не больше 30 минут)
+var RESUME = null;
+try { var rs0 = JSON.parse(localStorage.getItem('resume') || 'null'); if (rs0 && Date.now() - rs0.t < 30 * 60000 && !/[?&](car|pv)=/.test(location.search) && !/^c/.test((window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.start_param) || '')) RESUME = rs0; } catch (e) {}
+function saveResume() {
+  try {
+    if (!state.loaded) return;
+    var f = {}; SEL.concat(['kind']).forEach(function (k) { var el = $('f-' + k); if (el) f[k] = el.value; });
+    ['p1', 'p2', 'days'].forEach(function (k) { var el = $('f-' + k); if (el) f[k] = el.value; });
+    var inList = !$('list').classList.contains('hidden');
+    var open = !inList && state.openId && !/^pv\d+$/.test(state.openId) ? state.openId : '';
+    localStorage.setItem('resume', JSON.stringify({ t: Date.now(), f: f, sort: state.sort, fav: !!state.onlyFav, y: inList ? (window.scrollY || 0) : (state.listY || 0), open: open, dy: open ? (window.scrollY || 0) : 0 }));
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', function () { if (document.hidden) saveResume(); });
+window.addEventListener('pagehide', saveResume);
+setInterval(saveResume, 5000);
+function applyResume(r) {
+  try {
+    SEL.concat(['kind', 'p1', 'p2', 'days']).forEach(function (k) { var el = $('f-' + k); if (el && r.f && r.f[k] != null && r.f[k] !== '') { el.value = r.f[k]; refresh(); } });
+    if (r.sort && $('sort')) { $('sort').value = r.sort; state.sort = r.sort; }
+    if (r.fav) { state.onlyFav = true; }
+    refresh(); render();
+    if (r.open && state.cars.some(function (c) { return c.id === r.open; })) {
+      openCar(r.open); state.listY = r.y || 0;
+      setTimeout(function () { window.scrollTo(0, r.dy || 0); }, 60);
+    } else setTimeout(function () { window.scrollTo(0, r.y || 0); }, 60);
+  } catch (e) {}
+}
 // ---------- избранное: хранится в облаке Telegram (видно с любого устройства) и в браузере ----------
 try { state.fav = JSON.parse(localStorage.getItem('fav') || '{}') || {}; } catch (e) {}
 function saveFav() {
@@ -674,6 +702,7 @@ function startScene(cv) {
   var sp = document.getElementById('splash');
   if (/script\.google|googleusercontent/.test(location.host)) { sp.classList.add('hidden'); goFull(); return; } // внутри Apps Script — без заставки
   if (/[?&](car|pv)=/.test(location.search)) { sp.classList.add('hidden'); goFull(); return; } // из уведомления — сразу карточка, без заставки
+  if (RESUME) { sp.classList.add('hidden'); sp.style.display = 'none'; goFull(); return; } // п. 4 (22.12): вернулись в приложение — сразу туда, где были
   sp.classList.remove('hidden');
   // живая картинка из настоящих кадров (zastavka.webp); нарисованная анимация — только если картинка не загрузилась
   var sc = { stop: function () {} }, bi = document.getElementById('bgimg');
@@ -883,7 +912,7 @@ function applyData(d, first) {
     state.loaded = true; favRefresh(); refresh();
     var cm = location.search.match(/[?&]car=([^&]+)/), sc = shareCarId();
     var pv = location.search.match(/[?&]pv=(\d+)/);
-    if (pv && state.me.admin) openPreview(pv[1]); else if (cm) openCar(decodeURIComponent(cm[1])); else if (sc) openCar(sc);
+    if (pv && state.me.admin) openPreview(pv[1]); else if (cm) openCar(decodeURIComponent(cm[1])); else if (sc) openCar(sc); else if (RESUME) applyResume(RESUME);
     setInterval(poll, 120000);
     return;
   }
@@ -1731,6 +1760,17 @@ function openCabinet() {
   api({ action: 'cabinet' }, function (d) {
     if (!d || !d.ok) { $('detail-body').innerHTML = '<div class="card cab"><div class="meta">Кабинет пока недоступен. Попробуйте позже.</div><div class="btns"><button class="btn sec" id="back">Назад</button></div></div>'; $('back').onclick = closeCar; return; }
     state.cab = d; drawCabinet();
+    // п. 5 (22.12): данные администратора (клиенты, деньги, партнёры, переписка) грузятся отдельно, кабинет открывается сразу
+    if (d.admin && !d.clients) {
+      var ld = document.createElement('div'); ld.className = 'card cab'; ld.id = 'cab-ld'; ld.innerHTML = '<div class="meta">⏳ Загружаем клиентов, оплаты и партнёров…</div>';
+      $('detail-body').appendChild(ld);
+      api({ action: 'cabadmin' }, function (x) {
+        if (state.cab !== d || $('detail').classList.contains('hidden')) return;
+        if (!x || !x.ok) { var l = $('cab-ld'); if (l) l.innerHTML = '<div class="meta">Не удалось загрузить данные администратора. Откройте кабинет ещё раз.</div>'; return; }
+        ['clients', 'partners', 'money', 'partnersFull', 'outreach'].forEach(function (k) { if (x[k] != null) d[k] = x[k]; });
+        var y = window.scrollY; drawCabinet(); window.scrollTo(0, y);
+      });
+    }
   });
 }
 // Подробная активность клиента для админа: сегодня и за 7 дней
@@ -2018,8 +2058,9 @@ load();
     var t = e.target;
     var gal = t.tagName === 'IMG' && t.closest && t.closest('.gal');
     if (!gal) return;
-    list = Array.prototype.map.call(gal.querySelectorAll('img'), function (x) { return x.src; });
-    i = 0; draw(); pv.classList.add('on'); arrows(); // всегда начинаем с главного фото
+    var imgs = Array.prototype.slice.call(gal.querySelectorAll('img'));
+    list = imgs.map(function (x) { return x.src; });
+    i = Math.max(0, imgs.indexOf(t)); draw(); pv.classList.add('on'); arrows(); // открываем то фото, на которое нажали
     pv.querySelector('.pv-prev').style.display = pv.querySelector('.pv-next').style.display = list.length > 1 ? '' : 'none';
     try { Telegram.WebApp.BackButton.show(); } catch (e2) {}
   });
