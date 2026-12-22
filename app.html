@@ -287,6 +287,7 @@
   .days { display: flex; gap: 3px; align-items: flex-end; height: 60px; margin-top: 22px; }
   .days div { flex: 1; background: var(--btn); border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
   .days b { position: absolute; top: -16px; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: 600; color: var(--text); }
+  .pay-num { font-size: 18px; letter-spacing: .5px; font-variant-numeric: tabular-nums; }
   .ptag { font-weight: 700; color: var(--good-t, #15803d); white-space: nowrap; }
   .req-price { font-size: 22px; font-weight: 800; margin: 4px 0 6px; } .req-price span { font-size: 14px; font-weight: 500; color: var(--muted); }
   .days span { position: absolute; bottom: -16px; left: 0; right: 0; text-align: center; font-size: 10px; color: var(--muted); }
@@ -1316,8 +1317,16 @@ function reqSub() {
 function payBlock(r) {
   if (!r || !r.num) return '';
   var p = r.pay || {}, row = function (id, val) {
-    return '<div class="pay-m" data-pm="' + id + '"><div class="pay-v">' + (val ? esc(val) : 'Реквизиты появятся позже. Напишите администратору, он подскажет, куда перевести.') + '</div>' +
-      (val ? '<button class="cp" data-copy="' + esc(val) + '" data-what="реквизиты" aria-label="Скопировать">' + CP_ICON + '</button>' : '') + '</div>';
+    // 22.12: карта — номер группами по 4 и получатель отдельной строкой; копируется только номер
+    var shown = val ? esc(val) : '', copy = val;
+    var cm = id === 'card' && val ? String(val).match(/(\d[\d\s-]{11,22}\d)/) : null;
+    if (cm) {
+      var num = cm[1].replace(/\D/g, ''), rest = String(val).replace(cm[1], '').replace(/^[\s,;:—-]+|[\s,;:—-]+$/g, '');
+      shown = '<b class="pay-num">' + esc(num.replace(/(\d{4})(?=\d)/g, '$1 ')) + '</b>' + (rest ? '<div class="meta">Получатель: ' + esc(rest) + '</div>' : '');
+      copy = num;
+    }
+    return '<div class="pay-m" data-pm="' + id + '"><div class="pay-v">' + (val ? shown : 'Реквизиты появятся позже. Напишите администратору, он подскажет, куда перевести.') + '</div>' +
+      (val ? '<button class="cp" data-copy="' + esc(copy) + '" data-what="реквизиты" aria-label="Скопировать">' + CP_ICON + '</button>' : '') + '</div>';
   };
   return '<div class="pay"><div class="pay-h">Заявка <b>' + esc(r.num) + '</b>' + (p.sum ? ' · к оплате <b>' + esc(p.sum) + '</b>' : '') + '</div>' +
     '<div id="pay-s1"><div class="pay-q">Выберите способ оплаты</div>' +
