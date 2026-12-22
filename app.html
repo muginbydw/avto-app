@@ -2175,6 +2175,9 @@ function drawCabinet() {
     });
   }
   // администратор: деньги, переписка с продавцами, партнёры (п. 8, 9 от 22.12)
+  // 22.12: тестовая ссылка — новый человек сразу получает пробный доступ на 10 минут (один раз, без контактов продавца)
+  if (d.admin && state.bot) h += '<h3>🧪 Тестовая ссылка</h3><div class="meta">Пробный доступ на 10 минут без контактов продавца. Один раз на человека; если вы закрыли ему доступ, ссылка его не откроет.</div>' +
+    '<button class="btn sec" id="trial-link" data-copy="https://t.me/' + esc(state.bot) + '?startapp=trial" data-what="ссылка">📋 Скопировать тестовую ссылку</button>';
   if (d.admin && d.money) {
     var mo = d.money, mk = Object.keys(mo.months || {}).sort(function (a, b) { return b.slice(3) + b.slice(0, 2) < a.slice(3) + a.slice(0, 2) ? -1 : 1; }).slice(0, 4);
     h += '<h3>💰 Получено</h3><div class="kpi"><div><b>' + fmt(mo.total) + ' $</b><i>всего</i></div><div><b>' + fmt(mo.subs) + ' $</b><i>подписки</i></div><div><b>' + fmt(mo.tops) + ' $</b><i>ТОП</i></div></div>' +
@@ -2214,6 +2217,7 @@ function drawCabinet() {
   $('detail-body').innerHTML = h;
   $('back').onclick = closeCar;
   if ($('co-open')) $('co-open').onclick = openCompany;
+  if ($('trial-link')) $('trial-link').onclick = function () { var b = this; copyText(b.getAttribute('data-copy'), function () { b.textContent = '✓ Ссылка скопирована'; setTimeout(function () { b.textContent = '📋 Скопировать тестовую ссылку'; }, 2000); }); };
   [].forEach.call(document.getElementsByName('nf'), function (r) { r.onchange = function () { $('nf-models').style.display = r.value === 'sel' && r.checked ? '' : 'none'; }; });
   $('nf-save').onclick = function () {
     var v = document.querySelector('input[name=nf]:checked').value, val = v === 'off' ? 'выкл' : '';
