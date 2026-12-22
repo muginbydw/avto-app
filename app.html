@@ -1753,7 +1753,7 @@ function priceHistHtml(c) {
   var h = (state.ph || {})[c.id]; if (!h || h.length < 2) return '';
   return '<div class="note"><b>📈 Как менялась цена</b><div class="phist">' + h.map(function (x, i) {
     var prev = i ? h[i - 1][1] : 0, d = x[1] - prev;
-    return '<div><span>' + esc(x[0] || (i ? 'позже' : 'раньше')) + '</span> <b>' + fmt(x[1]) + ' $</b>' + (i && d ? ' <i class="' + (d < 0 ? 'dn' : 'up') + '">' + (d < 0 ? '↓ −' : '↑ +') + fmt(Math.abs(d)) + ' $</i>' : '') + '</div>';
+    return '<div><span>' + (x[0] ? esc(x[0]) : '<i>дата не записана</i>') + '</span> <b>' + fmt(x[1]) + ' $</b>' + (i && d ? ' <i class="' + (d < 0 ? 'dn' : 'up') + '">' + (d < 0 ? '↓ −' : '↑ +') + fmt(Math.abs(d)) + ' $</i>' : '') + '</div>';
   }).join('') + '</div></div>';
 }
 function soldSimilar(c) {
@@ -1767,7 +1767,7 @@ function soldHtml2(c) {
   var ps = l.map(function (r) { return r[4]; }).sort(function (a, b) { return a - b; }), mi = ps.length >> 1, med = ps.length % 2 ? ps[mi] : Math.round((ps[mi - 1] + ps[mi]) / 2);
   var ds = l.map(function (r) { return r[6]; }).filter(function (x) { return x != null; }), avgD = ds.length ? Math.round(ds.reduce(function (a, b) { return a + b; }, 0) / ds.length) : null;
   var rows = l.slice().sort(function (a, b) { return dateKey(b[5]) - dateKey(a[5]); }).slice(0, 5);
-  return '<div class="note sold-sim"><b>📊 Почём уходят такие же</b><div class="meta">Похожие машины, которые уже сняты с продажи</div>' +
+  return '<div class="note sold-sim"><b>📊 Цены на снятые</b><div class="meta">Похожие машины, которые уже сняты с продажи</div>' +
     '<div class="meta">За полгода: ' + l.length + ' · цена в объявлении ' + (ps.length > 1 ? 'от ' + fmt(ps[0]) + ' до ' + fmt(ps[ps.length - 1]) + ' $, медиана ' + fmt(med) + ' $' : fmt(ps[0]) + ' $') +
     (avgD != null ? ' · были в продаже в среднем ' + daysWord(avgD) : '') + '</div>' +
     '<div class="phist">' + rows.map(function (r) { return '<div><span>' + esc([r[2], r[3] ? fmt(r[3]) + ' км' : ''].filter(Boolean).join(' · ')) + '</span> <b>' + fmt(r[4]) + ' $</b> <i>снято ' + esc(String(r[5]).slice(0, 5)) + (r[6] != null ? ', в продаже ' + daysWord(r[6]) : '') + '</i></div>'; }).join('') + '</div>' +
@@ -1776,7 +1776,7 @@ function soldHtml2(c) {
 function pricePills(c) {
   var h = priceHistHtml(c), sd = soldSimilar(c).length;
   if (!h && !sd) return '';
-  return '<div class="ppills">' + (sd ? '<button class="ppill" id="pp-sold">📊 Почём уходят</button>' : '<span></span>') +
+  return '<div class="ppills">' + (sd ? '<button class="ppill" id="pp-sold">📊 Цены на снятые</button>' : '<span></span>') +
     (h ? '<button class="ppill" id="pp-hist">📈 История цены</button>' : '') + '</div>';
 }
 function popup(html) {
