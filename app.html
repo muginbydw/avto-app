@@ -955,10 +955,21 @@ function spStats(st) {
 // Если администратор закрыл доступ или заблокировал, экран каталога сразу закрывается.
 var lastPing = 0;
 function accessPing(force) {
+  if (CL.d && !CL.prev) { // клиент компании: доступ закрыли или заблокировали, экран сразу меняется
+    if (document.hidden || (!force && Date.now() - lastPing < 55000)) return;
+    lastPing = Date.now();
+    api({ action: 'ping' }, function (r) {
+      if (!r || !CL.d || r.ok || /^(client|net|rate|old|server|auth)$/.test(r.error || '')) return;
+      CL.d = null; CL.open = ''; if (window.__pvIsOpen && window.__pvIsOpen()) window.__pvClose();
+      if (r.error === 'client_closed') { showClientMsg(r); if (tg && tg.BackButton) tg.BackButton.hide(); } else location.reload();
+    });
+    return;
+  }
   if (!state.me || document.hidden || (!force && Date.now() - lastPing < 55000)) return;
   lastPing = Date.now();
   api({ action: 'ping' }, function (r) {
     if (!r || r.ok || r.error === 'net' || r.error === 'rate' || r.error === 'old') return;
+    if (/^(banned|no_access_ping|no_access)$/.test(r.error)) coLeave();
     if (r.error === 'banned') { state.me = null; if (r.adminUrl) state.adminUrl = r.adminUrl; showBanned(); return; }
     if (r.error === 'no_access_ping' || r.error === 'no_access') { state.me = null; if (state.openId) try { closeCar(); } catch (e) {} state.cars = []; api({}, onData); }
   });
@@ -1056,7 +1067,7 @@ function showClient(d, prev) {
   if (!prev) try { $('sp-brand').innerHTML = esc((d.firms[0] || {}).name) + '<br><span>Подбор авто из Кыргызстана</span>'; $('go').textContent = 'Смотреть машины'; } catch (e) {}
   clList();
   if (!prev && !CL.timer) CL.timer = setInterval(function () {
-    if (document.hidden || CL.open) return;
+    if (document.hidden || CL.open || !CL.d) return;
     api({}, function (r) { if (r && r.client) { var y = window.scrollY; CL.d = r; if (!CL.open) { clList(); window.scrollTo(0, y); } } else if (r && r.error && r.error !== 'net' && r.error !== 'rate' && r.error !== 'server') location.reload(); });
   }, 600000);
 }
@@ -1075,6 +1086,12 @@ function clList() {
   [].forEach.call(b.querySelectorAll('[data-cli]'), function (x) { x.onclick = function () { CL.y = window.scrollY; clCar(d.items[+x.getAttribute('data-cli')]); }; });
   if ($('cl-exit')) $('cl-exit').onclick = clExit;
   if (tg && tg.BackButton) { tg.BackButton.offClick(clBack); if (CL.prev) { tg.BackButton.onClick(clBack); tg.BackButton.show(); } else tg.BackButton.hide(); }
+}
+/** Компании закрыли доступ, пока открыт раздел клиентов или просмотр «Глазами клиента»: убираем эти экраны. */
+function coLeave() {
+  document.body.classList.remove('clmode'); var b = $('clbox'); if (b) b.remove(); CL.d = null; CL.open = '';
+  if (tg && tg.BackButton) { tg.BackButton.offClick(clBack); tg.BackButton.offClick(closeCar); tg.BackButton.hide(); }
+  if (state.co) { state.co = null; $('detail-body').innerHTML = ''; show('list'); }
 }
 function clExit() { document.body.classList.remove('clmode'); var b = $('clbox'); if (b) b.remove(); CL.d = null; if (tg && tg.BackButton) tg.BackButton.offClick(clBack); openCompany(); }
 function clBack() {
@@ -1128,7 +1145,7 @@ function openCompany() {
   api({ action: 'co_home' }, function (r) { if (r && r.ok) { state.co = r; drawCompany(); } else { $('detail-body').innerHTML = '<div class="card cab"><div class="meta">Раздел пока недоступен. Попробуйте позже.</div><div class="btns"><button class="btn sec" id="back">Назад</button></div></div>'; $('back').onclick = closeCar; } });
 }
 function drawCompany(edit) {
-  var d = state.co, p = d.profile || {}, need = !p.name, h = '<div class="card cab"><div class="title">👥 ' + (d.admin ? 'Клиенты компаний' : 'Мои клиенты') + '</div>';
+  var d = state.co, p = d.profile || {}, need = !p.name, h = '<div class="card cab"><div class="title">👥 ' + (d.admin ? 'Мои собственные ссылки' : 'Мои клиенты') + '</div>';
   if (need || edit) h += '<div class="meta">Название и контакт увидит ваш клиент.</div><label class="rq-l">Название компании</label><input class="co-in" id="co-n" maxlength="50" value="' + esc(p.name) + '">' +
     '<label class="rq-l">Телефон для WhatsApp' + (d.nick ? ' (необязательно, есть @' + esc(d.nick) + ')' : '') + '</label><input class="co-in" id="co-p" inputmode="tel" value="' + esc(p.phone) + '"><div class="btns"><button class="btn" id="co-ps">Сохранить</button></div>';
   else h += '<div class="meta">' + esc(p.name) + ' · <button class="link" id="co-edit">изменить</button></div>' + (d.admin ? '' : '<div class="meta">Занято мест: <b>' + d.used + ' из ' + d.slots + '</b></div>') +
@@ -1138,19 +1155,38 @@ function drawCompany(edit) {
     '<label class="rq-l">Срок</label><select class="co-in" id="co-d"><option value="7">7 дней</option><option value="14" selected>14 дней</option><option value="30">30 дней</option></select>' +
     '<div class="btns"><button class="btn" id="co-go">Создать ссылку</button></div>';
   var ls = d.links || [], live = ls.filter(function (l) { return l.st === 'open' || l.st === 'wait'; }), old = ls.filter(function (l) { return live.indexOf(l) < 0; });
+  var firm = {}; (d.companies || []).forEach(function (f) { firm[f.id] = f; });
   var row = function (l) {
-    return '<div class="cl"' + (l.token === d.created ? ' id="co-new"' : '') + '><b>' + esc(l.label) + '</b> <span class="meta">' + esc(l.model) + (l.years ? ', ' + esc(l.years.replace('-', '–')) : '') + (l.firm ? ' · ' + esc(l.firm) : '') + '</span>' +
-      '<div class="meta">' + CO_ST[l.st] + ' · до ' + esc(l.until) + (l.who ? ' · ' + esc(l.who) : '') + (l.last ? ' · был ' + esc(l.last) : '') + (l.views ? ' · смотрел машин: ' + l.views : '') + '</div>' +
+    var fr = d.admin && l.fid !== d.me ? firm[l.fid] : null, dead = d.admin && l.fid !== d.me && (!fr || fr.st !== 'open'), opened = l.st === 'open' || l.st === 'wait';
+    return '<div class="cl"' + (l.token === d.created ? ' id="co-new"' : '') + '><b>' + esc(l.label) + '</b> <span class="meta">' + esc(l.model) + (l.years ? ', ' + esc(l.years.replace('-', '–')) : '') + '</span>' +
+      '<div class="meta">' + (opened && dead ? '⛔ закрыт вместе с компанией' : CO_ST[l.st]) + ' · до ' + esc(l.until) + (l.who ? ' · ' + esc(l.who) : '') + (l.last ? ' · был ' + esc(l.last) : '') + (l.views ? ' · смотрел машин: ' + l.views : '') + '</div>' +
       (l.wants.length ? '<div class="meta">🙋 Хочет: ' + l.wants.map(function (w) { return '<button class="link" data-open="' + esc(w[0]) + '">' + esc(w[1]) + '</button>'; }).join(', ') + '</div>' : '') +
-      (l.st === 'open' || l.st === 'wait' ? '<div class="btns">' + (l.st === 'wait' ? '<button class="btn" data-cosend="' + esc(l.token) + '">Отправить ссылку</button><button class="btn sec" data-cocopy="' + esc(l.token) + '">Скопировать</button>' : '') +
-        '<button class="btn sec" data-coview="' + esc(l.token) + '">Глазами клиента</button><button class="btn sec" data-coclose="' + esc(l.token) + '" style="color:var(--danger)">Закрыть</button></div>' : '') + '</div>';
+      (d.admin && !opened ? '<div class="btns"><button class="btn sec" data-coext="' + esc(l.token) + '">Открыть снова</button></div>' : '') +
+      (opened ? '<div class="btns">' + (l.st === 'wait' ? '<button class="btn" data-cosend="' + esc(l.token) + '">Отправить ссылку</button><button class="btn sec" data-cocopy="' + esc(l.token) + '">Скопировать</button>' : '') +
+        '<button class="btn sec" data-coview="' + esc(l.token) + '">Глазами клиента</button>' + (d.admin ? '<button class="btn sec" data-coext="' + esc(l.token) + '">Продлить</button>' : '') + '<button class="btn sec" data-coclose="' + esc(l.token) + '" style="color:var(--danger)">Закрыть</button></div>' : '') + '</div>';
   };
+  if (d.admin) {
+    var FS = { open: '✅ подписка работает', closed: '⛔ подписка закрыта', other: '⚠️ тариф сменён, доступ клиентов закрыт', banned: '🚫 компания заблокирована' }, cs = d.companies || [];
+    var act = cs.filter(function (f) { return f.st === 'open'; }).length, cl = ls.filter(function (l) { return l.fid !== d.me && firm[l.fid] && firm[l.fid].st === 'open' && l.st === 'open'; }).length;
+    var top = '<div class="card cab"><div class="title">🏢 Компании и их клиенты</div><div class="kpi"><div><b>' + act + '</b><i>компаний работает</i></div><div><b>' + (cs.length - act) + '</b><i>закрыто</i></div><div><b>' + cl + '</b><i>клиентов с доступом</i></div></div>';
+    top += cs.length ? cs.map(function (f) {
+      var mine = ls.filter(function (l) { return l.fid === f.id; }).sort(function (a, b) { var o = { open: 0, wait: 1, expired: 2, closed: 3 }; return o[a.st] - o[b.st]; });
+      return '<div class="cl"><b>' + esc(f.name || f.person || f.user || f.id) + '</b> <span class="meta">' + esc([f.name ? f.person : '', f.user, 'ID ' + f.id, f.phone].filter(Boolean).join(' · ')) + '</span>' +
+        '<div class="meta">' + FS[f.st] + (f.until ? ' · до ' + esc(f.until) : f.st === 'open' ? ' · бессрочно' : '') + (f.seen ? ' · был ' + esc(f.seen) : '') + '</div>' +
+        '<div class="meta">Занято мест: ' + f.used + (f.slots ? ' из ' + f.slots : '') + '</div>' +
+        '<div class="btns"><button class="btn sec" data-fext="' + esc(f.id) + '">' + (f.st === 'open' ? 'Продлить на 30 дней' : 'Открыть на 30 дней') + '</button>' + (f.st === 'open' ? '<button class="btn sec" data-foff="' + esc(f.id) + '" style="color:var(--danger)">Закрыть</button>' : '') + '</div>' +
+        '<details class="actd" data-fd="' + esc(f.id) + '"' + (state.coOpen && state.coOpen[f.id] ? ' open' : '') + '><summary>Клиенты (' + mine.length + ')</summary>' + (mine.length ? mine.map(row).join('') : '<div class="meta">Ссылок ещё не выдавала.</div>') + '</details></div>';
+    }).join('') : '<div class="meta">Компаний пока нет. Чтобы выдать тариф, нажмите «Компания» у клиента в личном кабинете.</div>';
+    h = top + '</div>' + h; ls = ls.filter(function (l) { return l.fid === d.me; });
+    live = ls.filter(function (l) { return l.st === 'open' || l.st === 'wait'; }); old = ls.filter(function (l) { return live.indexOf(l) < 0; });
+  }
   h += '<h3>Открытые доступы (' + live.length + ')</h3>' + (live.length ? live.map(row).join('') : '<div class="meta">Пока никому не выдано.</div>') +
     (old.length ? '<details class="actd"><summary>Закрытые (' + old.length + ')</summary>' + old.map(row).join('') + '</details>' : '') +
     '<div class="meta" style="margin-top:10px">Клиент не видит цену, контакты, VIN, госномер и город. Ссылка закрепляется за первым, кто её откроет. Объявления в интернете открыты для всех, поэтому полностью исключить, что клиент найдёт машину сам, нельзя.</div>' +
     '<div class="btns"><button class="btn sec" id="back">Назад к списку</button></div></div>';
   $('detail-body').innerHTML = h; $('back').onclick = closeCar;
   var upd = function (r) { if (r && r.ok) { state.co = r; drawCompany(); var n = $('co-new'); if (n) n.scrollIntoView({ block: 'center' }); } else coErr(r); };
+  var keep = function (r) { var y = window.scrollY; if (r && r.ok) { state.co = r; state.cab = null; drawCompany(); window.scrollTo(0, y); } else coErr(r); };
   if ($('co-edit')) $('co-edit').onclick = function () { drawCompany(true); };
   if ($('co-ps')) $('co-ps').onclick = function () { api({ action: 'co_profile', name: $('co-n').value, phone: $('co-p').value }, upd); };
   if ($('co-go')) {
@@ -1169,9 +1205,19 @@ function drawCompany(edit) {
     var send = function (w) { if (w === 'wa') openUrl('https://wa.me/?text=' + encodeURIComponent(text + '\n' + coLink(t))); else { var u = 'https://t.me/share/url?url=' + encodeURIComponent(coLink(t)) + '&text=' + encodeURIComponent(text); try { tg.openTelegramLink(u); } catch (e) { openUrl(u); } } };
     try { tg.showPopup({ title: 'Отправить ссылку', message: l.label + ', ' + l.model, buttons: [{ id: 'tg', type: 'default', text: 'Telegram' }, { id: 'wa', type: 'default', text: 'WhatsApp' }] }, function (id) { if (id) send(id); }); } catch (e) { send('tg'); }
   });
+  each('data-coext', function (t) {
+    var go = function (n) { api({ action: 'co_extend', token: t, days: n }, keep); };
+    try { tg.showPopup({ title: 'Продлить доступ', message: 'На сколько дней?', buttons: [7, 14, 30].map(function (n) { return { id: String(n), type: 'default', text: n + ' дней' }; }) }, function (id) { if (id) go(id); }); } catch (e) { go(14); }
+  });
+  each('data-fext', function (id) { api({ action: 'co_firm', op: 'extend', id: id }, keep); });
+  each('data-foff', function (id) {
+    var f = firm[id] || {}, go = function () { api({ action: 'co_firm', op: 'off', id: id }, keep); }, q = 'Закрыть подписку компании «' + (f.name || f.person || id) + '»? Доступ закроется и у всех её клиентов.';
+    if (tg && tg.showConfirm && tg.initData) tg.showConfirm(q, function (y) { if (y) go(); }); else if (window.confirm(q)) go();
+  });
+  [].forEach.call($('detail-body').querySelectorAll('[data-fd]'), function (x) { x.ontoggle = function () { (state.coOpen = state.coOpen || {})[x.getAttribute('data-fd')] = x.open; }; });
   each('data-coview', function (t) { api({ action: 'co_view', token: t }, function (r) { if (r && r.client) showClient(r, true); else coErr(r); }); });
   each('data-coclose', function (t) {
-    var go = function () { api({ action: 'co_close', token: t }, upd); }, q = 'Закрыть доступ этому клиенту? Чтобы открыть снова, понадобится новая ссылка.';
+    var go = function () { api({ action: 'co_close', token: t }, keep); }, q = d.admin ? 'Закрыть доступ этому клиенту?' : 'Закрыть доступ этому клиенту? Чтобы открыть снова, понадобится новая ссылка.';
     if (tg && tg.showConfirm && tg.initData) tg.showConfirm(q, function (y) { if (y) go(); }); else if (window.confirm(q)) go();
   });
 }
@@ -2098,7 +2144,7 @@ function drawCabinet() {
   h += '<div class="kv"><div>Тариф</div><div>' + esc(d.tariff || '—') + '</div>' +
     '<div>Подписка до</div><div>' + esc(d.until || (d.admin ? 'бессрочно' : '—')) + '</div>' +
     (d.daysLeft != null ? '<div>Осталось</div><div><b>' + d.daysLeft + ' дн.</b></div>' : '') + '</div>';
-  if (d.admin || (state.me && state.me.company)) h += '<div class="btns"><button class="btn" id="co-open">👥 ' + (d.admin ? 'Клиенты компаний' : 'Мои клиенты: дать доступ') + '</button></div>';
+  if (d.admin || (state.me && state.me.company)) h += '<div class="btns"><button class="btn" id="co-open">' + (d.admin ? '🏢 Компании и их клиенты' : '👥 Мои клиенты: дать доступ') + '</button></div>';
   // уведомления
   var nf = String(d.notif || '').trim(), off = /^(выкл|off|нет)$/i.test(nf), sel = !off && nf ? nf.toLowerCase().split(';').map(function (x) { return x.trim(); }) : [];
   h += '<h3>🔔 Уведомления о новых проходных</h3>' +
