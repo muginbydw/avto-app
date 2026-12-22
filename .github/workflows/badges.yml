@@ -1,4 +1,4 @@
-name: Проверка меток карточки
+name: Проверка меток и рынка карточки
 on: [push, pull_request]
 jobs:
   badges:
@@ -9,3 +9,4 @@ jobs:
         with:
           node-version: 20
       - run: node tests/badges.test.js
+      - run: node tests/market.test.js

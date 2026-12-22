@@ -808,19 +808,21 @@ function vinCheckOk(v) {
   return v[8] === (r === 10 ? 'X' : String(r));
 }
 function vinMarket(c) {
+  // Рынок машины (22.12). Сначала колонка «Рынок», потом наши проверки (примечание, korea-cars, проходная), потом VIN.
+  // Отрицания («в корейской базе нет», «корейская база: нет данных») рынок не задают. Слова продавца в комментарии не учитываем.
   var m = String(c.market || '').toLowerCase();
   if (/коре|korea|kr\b/.test(m)) return 'kr';
-  if (/сша|usa|америк|us\b/.test(m)) return 'us';
-  var txt = [c.note, c.kc, c.comment].join(' ').toLowerCase();
+  if (/сша|usa|америк|us\b|канад|canada/.test(m)) return 'us';
+  var txt = [c.note, c.kc, c.passText].join(' ');
   var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(), ok17 = v.length === 17 && !/[IOQ]/.test(v), ok = ok17 && vinCheckOk(v);
-  // прямые признаки из проверок: «из США», аукцион в США; вывоз из Кореи / корейская база (korea-cars)
-  if (/из\s+сша|аукцион[^.;]{0,40}сша|salvage|copart|iaai/.test(txt)) return 'us';
-  if (/вывоз\s+из\s+кореи|корейск\S*\s+баз|корейского\s+рынка/.test(txt)) return 'kr';
+  if (hasYes(/из\s+(сша|канады)|продан[аоы]?\s+в\s+(сша|канаде)|аукцион[^.;]{0,40}(сша|канад)|американск\S*\s+(рын|vin|вин)|(vin|вин)\s+(сша|канады)|источник\s+проходной\s*:\s*google|salvage|copart|iaai|manheim|mannheim/, txt)) return 'us';
+  if (hasYes(/вывоз\s+из\s+кореи|корейского\s+рынка|источник\s+проходной\s*:\s*korea|аукцион[^.;]{0,30}коре|продаж[еи]\s+в\s+корее|encar/, txt)) return 'kr';
+  if (hasYes(/европейск\S*\s+(vin|вин|рын)/, txt)) return 'eu';
   if (!ok17) return '';
-  if ('145'.indexOf(v[0]) >= 0 && ok) return 'us';   // собрана в Северной Америке и контрольная цифра верна
+  if ('12345'.indexOf(v[0]) >= 0 && ok) return 'us';  // собрана в США, Канаде или Мексике, контрольная цифра верна
   if (v[0] === 'K' && !ok) return 'kr';               // собрана в Корее, контрольная цифра не по стандарту США
-  if ('WVZSYT'.indexOf(v[0]) >= 0) return 'eu';      // европейская сборка (рынок не подтверждён)
-  return '';                                           // признаки спорят или их нет — флаг не ставим
+  if ('WVZSY'.indexOf(v[0]) >= 0 && !ok) return 'eu'; // европейская сборка без контрольной цифры США; с верной цифрой может быть машина для США
+  return '';                                           // признаки спорят или их нет — флаг не ставим, показываем обе проверки
 }
 // Метка «пробег смотан» из примечания или проверки korea-cars
 // Есть ли в тексте утверждение без отрицания перед ним: «не утопленник», «не бита», «без ДТП» метку не дают (22.12)
@@ -1611,7 +1613,7 @@ function openCar(id, gc) {
       '<div class="phone">' + esc((c.phones || []).join(', ')) + '</div>' : '') +
     (!state.srv2 ? '' : '<div class="rx-q">Хорошее предложение?</div><div class="rx"><button id="rx-up" class="' + (my > 0 ? 'on' : '') + '">👍 <span>' + (rc[0] || '') + '</span></button><button id="rx-down" class="' + (my < 0 ? 'on' : '') + '">👎 <span>' + (rc[1] || '') + '</span></button></div>') +
     '<div class="btns">' +
-    (ku && (mk === 'us' || mk === 'eu') ? '<button class="btn" id="open-gv">' + (mk === 'us' ? '🇺🇸 ' : '🇪🇺 ') + 'Проверить VIN в Google</button>' : '') +
+    (ku && mk !== 'kr' ? '<button class="btn" id="open-gv">' + (mk === 'us' ? '🇺🇸 ' : mk === 'eu' ? '🇪🇺 ' : '') + 'Проверить VIN в Google</button>' : '') +
     (ku && mk !== 'us' ? '<button class="btn" id="open-kc">' + (mk === 'kr' ? '🇰🇷 ' : '') + 'Бесплатно проверить VIN на korea-cars.com</button><div class="hint" id="kc-hint">VIN скопируется, вставьте его в поле на сайте и нажмите «Начать проверку».</div>' : '') +
     (showAd ? '<button class="btn' + (ku ? ' sec' : '') + '" id="open-ad">Открыть объявление</button>' : '') +
     (state.bot ? '<button class="btn sec half" id="share">' + ICO.share + ' Поделиться</button>' : '') +
