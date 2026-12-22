@@ -823,12 +823,23 @@ function vinMarket(c) {
   return '';                                           // признаки спорят или их нет — флаг не ставим
 }
 // Метка «пробег смотан» из примечания или проверки korea-cars
-function kmRolled(c) { return /пробег\s+(смотан|скручен|отмотан)/i.test([c.note, c.comment, c.passText].join(' ')); }
+// Есть ли в тексте утверждение без отрицания перед ним: «не утопленник», «не бита», «без ДТП» метку не дают (22.12)
+function hasYes(rx, s) {
+  s = String(s || ''); var g = new RegExp(rx.source, 'gi'), m;
+  while ((m = g.exec(s))) {
+    var pre = s.slice(Math.max(0, m.index - 24), m.index);
+    if (!/(^|[^а-яё])(не|нет|без|ни)\s+(был[аоиы]?\s+|являл[аи]?с[ья]\s+|точно\s+)?$/i.test(pre)) return true;
+    if (g.lastIndex === m.index) g.lastIndex++;
+  }
+  return false;
+}
+function kmRolled(c) { return hasYes(/пробег\s+(смотан|скручен|отмотан)/, [c.note, c.passText].join(' ')); }
 var KM_BADGE = '<span class="badge b-km">⚠️ ПРОБЕГ СМОТАН</span>';
-function crashed(c) { return /была\s+бита|(^|[!;])[\s!;]*бит(ая|ый)(?![а-яё])|(^|[^а-яё])бит(ая|ый)\s*!/i.test([c.note, c.comment].join(' ')); }
+function crashed(c) { return hasYes(/была\s+бита|(?:^|[!;])[\s!;]*бит(?:ая|ый)(?![а-яё])|(?:^|[^а-яё])бит(?:ая|ый)\s*!/, [c.note, c.passText].join(' ')); }
 var CRASH_BADGE = '<span class="badge b-km">! БЫЛА БИТА !</span>';
-// п. 12: утоплена (korea-cars, vinpublic и др.)
-function flooded(c) { return /утоплен|затоплен|после\s+(наводнения|потопа)|\bflood/i.test([c.note, c.comment, c.kc, c.passText].join(' ')); }
+// Красные метки («утоплена», «была бита», «пробег смотан») — только по нашим проверкам: примечание, korea-cars, проходная.
+// Свободный текст продавца (комментарий) метку не даёт. Тест: tests/badges.test.js
+function flooded(c) { return hasYes(/утоплен|затоплен|после\s+(?:наводнения|потопа)|\bflood/, [c.note, c.kc, c.passText].join(' ')); }
 var FLOOD_BADGE = '<span class="badge b-flood">! УТОПЛЕНА !</span>';
 function redBadges(c) { return (flooded(c) ? FLOOD_BADGE + ' ' : '') + (kmRolled(c) ? KM_BADGE + ' ' : '') + (crashed(c) ? CRASH_BADGE + ' ' : ''); }
 // Примечание без ссылок и названий сайтов-источников
