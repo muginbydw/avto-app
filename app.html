@@ -1862,7 +1862,7 @@ function byHtml(c) {
   return '<div class="note"><b>🇧🇾 Цена в Беларуси</b><div class="muted">По похожим объявлениям в Беларуси</div>' +
     '<div class="byg"><div><span>Здесь</span><b>' + fmt(c.price) + ' $</b></div><div><span>Средняя в Беларуси</span><b>~' + fmt(b.p) + ' $</b></div>' +
     (b.lo && b.hi ? '<div><span>Разброс цен</span><b>' + fmt(b.lo) + '–' + fmt(b.hi) + ' $</b></div>' : '') +
-    '<div><span>Разница</span><b class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d)) + ' $</b></div></div>' +
+    '<div><span>Разница от средней</span><b class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d)) + ' $</b></div></div>' +
     '<div class="muted">Без учёта доставки и оформления.' + (n ? ' Посчитано по ' + n + ' ' + w + '.' : '') + (b.d ? ' Данные на ' + esc(b.d) + '.' : '') + '</div></div>';
 }
 function pricePills(c) {
