@@ -1197,8 +1197,8 @@ function reqHome() {
     '<div class="rq-hero"><div class="rq-h">Проходные авто КГ → РБ</div>' +
     (st.pass != null ? '<div class="rq-st"><div><b>' + st.pass + '</b><i>проходных</i></div><div><b>' + st.total + '</b><i>объявлений</i></div><div><b>+' + (st.newToday || 0) + '</b><i>новых сегодня</i></div></div>' : '') + '</div>' +
     '<div class="rq-q">Что вас интересует?</div>' +
-    '<button class="rq-c" id="rq-sub"><span class="rq-i">🔓</span><span><b>Подписка на каталог</b><i>Все проходные машины с фото, VIN, госномером и контактами продавца. Уведомления о новых проходных по вашим моделям.</i></span><span class="rq-ar">›</span></button>' +
-    '<button class="rq-c" id="rq-top"><span class="rq-i">⭐</span><span><b>Разместить объявление в ТОП</b><i>Ваша машина первой в каталоге на 10 дней. Её видят все подписчики, статистика просмотров в кабинете.</i></span><span class="rq-ar">›</span></button>';
+    '<button class="rq-c" id="rq-sub"><span class="rq-i">🔓</span><span><b>Подписка на каталог</b>' + (d.co && d.co.one ? ' <span class="ptag">от ' + esc(d.co.one) + ' / 30 дней</span>' : '') + '<i>Все проходные машины с фото, VIN, госномером и контактами продавца. Уведомления о новых проходных по вашим моделям.</i></span><span class="rq-ar">›</span></button>' +
+    '<button class="rq-c" id="rq-top"><span class="rq-i">⭐</span><span><b>Разместить объявление в ТОП</b>' + (d.co && d.co.top ? ' <span class="ptag">' + esc(d.co.top) + ' / 10 дней</span>' : '') + '<i>Ваша машина первой в каталоге на 10 дней. Её видят все подписчики, статистика просмотров в кабинете.</i></span><span class="rq-ar">›</span></button>';
   if (d.trial === 'active') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробный доступ ещё идёт. После оплаты подписки откроются контакты продавцов.</div>');
   else if (d.trial !== 'used') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><button class="rq-c rq-try" id="rq-try"><span class="rq-i">🧪</span><span><b>Попробовать бесплатно 10 минут</b><i>Весь каталог проходных с фото, VIN и проверками. Контакты продавцов — после подписки.</i></span></button>');
   else h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробные 10 минут уже использованы. Оформите подписку, чтобы видеть контакты продавцов.</div>');
@@ -1282,7 +1282,7 @@ function reqSub() {
     '<select id="req-m" disabled>' + models.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + '</option>'; }).join('') + '</select>' +
     '<div class="hint" style="margin:8px 0 0">Тариф действует на все поколения и рестайлинги модели. Ограничить поколением (необязательно):</div>' +
     '<select id="req-g" disabled></select></label>' +
-    (d.co ? '<label class="req-o"><input type="radio" name="rt" value="co"> <b>Компания</b><br><span>для тех, кто пригоняет авто: весь каталог и личные ссылки на модель для ' + esc(d.co.slots) + ' клиентов. Клиенты не видят цены и контакты продавцов</span></label>' : '') +
+    (d.co ? '<label class="req-o"><input type="radio" name="rt" value="co"> <b>Компания</b>' + priceTag(d.co.price) + '<br><span>для тех, кто пригоняет авто: весь каталог и личные ссылки на модель для ' + esc(d.co.slots) + ' клиентов. Клиенты не видят цены и контакты продавцов</span></label>' : '') +
     reqContactBlock() +
     '<button id="req-go" class="req-b">Далее: способ оплаты</button>' +
     '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div></div>';
