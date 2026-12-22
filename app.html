@@ -262,6 +262,10 @@
   .evl { font-size: 12px; max-height: 180px; overflow: auto; } .evl span { color: var(--muted); }
   .phist { margin-top: 4px; display: grid; gap: 2px; font-size: 14px; } .phist span { color: var(--muted); } .phist i { font-style: normal; font-size: 12px; color: var(--muted); } .phist i.dn { color: var(--good-t, #1a7f37); } .phist i.up { color: var(--danger, #c0392b); }
   .badge.b-age { background: #ececf1; color: #444; } .meta.mn { color: #8a6d00; }
+  .byrow { display: block; width: 100%; text-align: left; margin: 6px 0 0; padding: 8px 12px; min-height: 40px; border-radius: 12px; border: 1px solid var(--line, rgba(0,0,0,.12)); background: var(--sec-bg, var(--tg-theme-secondary-bg-color, #f2f2f5)); color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+  .byrow b.up, .byg b.up { color: #1a9e55; } .byrow b.dn, .byg b.dn { color: #d9822b; }
+  .note .muted { opacity: .7; font-size: 13px; margin-top: 4px; }
+  .byg { display: grid; gap: 8px; margin: 10px 0; } .byg div { display: flex; justify-content: space-between; gap: 12px; } .byg span { opacity: .7; }
   .ppills { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 2px; } .ppills .ppill { flex: 0 1 auto; white-space: nowrap; }
   .ppill { min-height: 36px; padding: 6px 12px; border-radius: 18px; border: 1px solid var(--line, rgba(0,0,0,.12)); background: var(--sec-bg, var(--tg-theme-secondary-bg-color, #f2f2f5)); color: var(--text); font-size: 14px; cursor: pointer; }
   .pop-o { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; animation: popIn .15s ease-out; }
@@ -1847,6 +1851,20 @@ function soldHtml2(c) {
     '<div class="phist">' + rows.map(function (r) { return '<div><span>' + esc([r[2], r[3] ? fmt(r[3]) + ' км' : ''].filter(Boolean).join(' · ')) + '</span> <b>' + fmt(r[4]) + ' $</b> <i>снято ' + esc(String(r[5]).slice(0, 5)) + (r[6] != null ? ', в продаже ' + daysWord(r[6]) : '') + '</i></div>'; }).join('') + '</div>' +
     '<div class="hint" style="margin:4px 0 0">Это последняя цена в объявлении, а не цена сделки: машину могли продать дешевле или просто снять с продажи.</div></div>';
 }
+function byDiff(c) { return c.by && c.by.p && c.price ? c.by.p - c.price : null; }
+function byLine(c) {
+  var d = byDiff(c); if (d == null) return '';
+  var t = d > 0 ? 'на ' + fmt(d) + ' $ дороже' : d < 0 ? 'на ' + fmt(-d) + ' $ дешевле' : 'столько же';
+  return '<button class="byrow" id="pp-by">🇧🇾 В Беларуси ~' + fmt(c.by.p) + ' $ · <b class="' + (d > 0 ? 'up' : 'dn') + '">' + t + '</b> ›</button>';
+}
+function byHtml(c) {
+  var b = c.by, d = byDiff(c), n = b.n, w = n % 10 === 1 && n % 100 !== 11 ? 'объявлению' : 'объявлениям';
+  return '<div class="note"><b>🇧🇾 Цена в Беларуси</b><div class="muted">Средняя цена похожих объявлений на av.by</div>' +
+    '<div class="byg"><div><span>Здесь</span><b>' + fmt(c.price) + ' $</b></div><div><span>В Беларуси, средняя</span><b>~' + fmt(b.p) + ' $</b></div>' +
+    (b.lo && b.hi ? '<div><span>Обычно в Беларуси</span><b>' + fmt(b.lo) + '–' + fmt(b.hi) + ' $</b></div>' : '') +
+    '<div><span>Разница</span><b class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d)) + ' $</b></div></div>' +
+    '<div class="muted">Без учёта доставки, растаможки и оформления.' + (n ? ' Посчитано по ' + n + ' ' + w + '.' : '') + (b.d ? ' Данные на ' + esc(b.d) + '.' : '') + '</div></div>';
+}
 function pricePills(c) {
   var h = priceHistHtml(c), sd = soldSimilar(c).length;
   if (!h && !sd) return '';
@@ -1923,7 +1941,7 @@ function openCar(id, gc) {
     '<div class="row between" style="align-items:flex-start"><div class="title">' + esc(name(c)) + '</div>' +
     '<div class="price">' + (c.oldPrice && c.price && c.oldPrice > c.price ? '<s class="oldp">' + fmt(c.oldPrice) + ' $</s>' : '') + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') +
       (c.oldPrice && c.price && c.oldPrice > c.price ? '<span class="drop">↓ −' + fmt(c.oldPrice - c.price) + ' $</span>' : '') + '</div></div>' +
-    pricePills(c) +
+    byLine(c) + pricePills(c) +
     (c.preview ? '<div class="pv-box">🧪 <b>Тестовая карточка.</b> Так её увидят клиенты после публикации в ТОП. Опубликовать или отклонить можно кнопками в боте.</div>' : '') +
     (c.gone ? '<div class="gone-box"><span class="badge b-sold">ПРОДАНА ИЛИ СНЯТА С ПРОДАЖИ</span><div class="meta" style="margin-top:6px">Контакты продавца больше недоступны.</div></div>' : '') +
     redBadges(c) + (c.gone ? '' : badge(c)) +
@@ -1953,6 +1971,7 @@ function openCar(id, gc) {
     '<textarea id="cm-text" maxlength="500" rows="2" placeholder="Ваш комментарий об этой машине"></textarea>' +
     '<button class="btn" id="cm-send">Отправить</button><div class="hint" id="cm-err"></div></div>';
   show('detail');
+  if ($('pp-by')) $('pp-by').onclick = function () { popup(byHtml(c)); };
   if ($('pp-hist')) $('pp-hist').onclick = function () { popup(priceHistHtml(c)); };
   if ($('pp-sold')) $('pp-sold').onclick = function () { popup(soldHtml2(c)); };
   if ($('my-note')) { var nt = $('my-note'), ntT; nt.oninput = function () { clearTimeout(ntT); $('my-note-m').textContent = ''; ntT = setTimeout(function () { saveNote(c.id, nt.value); $('my-note-m').textContent = '✅ Сохранено'; }, 700); }; nt.onblur = function () { clearTimeout(ntT); saveNote(c.id, nt.value); }; }
