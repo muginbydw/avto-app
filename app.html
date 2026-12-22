@@ -372,6 +372,11 @@
   body.has-trial main, body.has-trial #detail { padding-bottom: 80px; }
   .rq-try { border: 2px solid #f5b400 !important; }
   .locked { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--bg2); text-align: center; font-weight: 600; } .locked .btn { margin-top: 8px; display: block; width: 100%; }
+  #clbox { max-width: 980px; margin: 0 auto; padding: calc(12px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 12px 24px; }
+  body.clmode #cabtop, body.clmode #topstrip, body.clmode #trialbar { display: none !important; }
+  .cl-c { cursor: pointer; } .cl-ph { width: 100%; height: 210px; object-fit: cover; border-radius: 12px; background: var(--bg2); display: block; margin-bottom: 8px; }
+  .cl-prev { display: flex; justify-content: space-between; align-items: center; background: #f5b400; color: #222; border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; font-weight: 600; } .cl-prev button { border: 0; border-radius: 8px; padding: 8px 10px; background: rgba(0,0,0,.12); color: #222; font: inherit; }
+  .co-in { width: 100%; box-sizing: border-box; }
   .customs { margin-top: 10px; } .customs img { width: 100%; border-radius: 10px; display: block; margin-top: 6px; background: var(--bg2); }
 </style>
 </head>
@@ -922,7 +927,9 @@ function getInitData(cb) {
 function readyNow() { try { window.catalogReady && window.catalogReady(); } catch (e) {} }
 function onData(d) {
   readyNow();
+  if (d && d.client) { showClient(d); return; }
   if (!d || !d.ok) {
+    if (d && /^(client_closed|link_\w+|client)$/.test(d.error || '')) { showClientMsg(d); return; }
     if (d && d.error === 'no_access') { showRequest(d); return; }
     if (d && d.error === 'banned') { if (d.adminUrl) state.adminUrl = d.adminUrl; showBanned(); return; }
     $('cards').innerHTML = '<div class="msg">Не удалось проверить вход. Закройте и откройте приложение заново.</div>'; return;
@@ -946,7 +953,7 @@ function applyData(d, first) {
   state.ph = d.ph || {}; state.sold = d.sold || [];
   state.cars = d.cars || []; if (d.adminUrl) state.adminUrl = d.adminUrl; state.updated = d.updated; state.cc = d.ccount || {}; state.reacts = d.reacts || {}; state.avg = d.avg || {};
   state.srv2 = !!d.stats; // новый сервер (mini_app.gs от 18.12); со старым кабинет, реакции и статистика не вызываются
-  state.bot = d.bot || state.bot || ''; state.me = { id: d.user && d.user.id, admin: !!d.admin, tariff: d.tariff, until: d.until, notif: d.notif || '', trial: !!d.trial, trialEnds: d.trialEnds || 0 };
+  state.bot = d.bot || state.bot || ''; state.me = { id: d.user && d.user.id, admin: !!d.admin, company: !!d.company, tariff: d.tariff, until: d.until, notif: d.notif || '', trial: !!d.trial, trialEnds: d.trialEnds || 0 };
   trialBar();
   state.cars.forEach(function (c) { c.gens = gensOf(c); c.mkt = vinMarket(c); if (wasNew[c.id] || (!first && !had[c.id])) c.isNew = true; });
   if (first) {
@@ -1004,6 +1011,151 @@ function showBanned() {
   $('cards').innerHTML = '<div class="msg req"><div class="rq-ok">⛔</div><div class="req-t" style="text-align:center">Доступ заблокирован</div>' +
     '<div class="req-s" style="text-align:center">Администратор закрыл вам доступ к каталогу. Если вы считаете, что это ошибка, напишите администратору в Telegram.</div>' + admBtn('Написать администратору', 'req-b') + '</div>';
   try { var hd = document.querySelector('#list header'); if (hd) hd.style.display = 'none'; } catch (e) {}
+}
+// ======================= Подписка «Компания» (22.12) =======================
+// Клиент компании: отдельный экран. Сервер присылает ему только разрешённые поля, цен и контактов в ответе нет.
+var CL = { d: null, prev: false, open: '' };
+function clName(c) { var g = String(c.gen || ''); return c.brand + ' ' + (g && g.toLowerCase().indexOf(String(c.model).toLowerCase()) === 0 ? g : c.model + (g ? ' ' + g : '')); }
+function clBadges(c) {
+  return (c.flood ? FLOOD_BADGE + ' ' : '') + (c.rolled ? KM_BADGE + ' ' : '') + (c.crash ? CRASH_BADGE + ' ' : '') +
+    (c.kind === 'ok' ? '<span class="badge b-ok">✅ Проходная</span>' : c.kind === 'seller' ? '<span class="badge b-seller">Проходная со слов продавца</span>' :
+      '<span class="badge b-soon">Станет проходной' + (c.since ? ' ' + esc(c.since) : '') + (c.days != null ? ' (через ' + c.days + ' дн.)' : '') + '</span>');
+}
+function clMeta(c) { return [c.year, c.km ? 'около ' + fmt(c.km) + ' км' : '', c.engine, c.gear, c.drive].filter(Boolean).join(' · '); }
+function clBox() {
+  var b = $('clbox'); if (!b) { b = document.createElement('div'); b.id = 'clbox'; document.body.appendChild(b); }
+  $('list').classList.add('hidden'); $('detail').classList.add('hidden'); document.body.classList.remove('inlist'); document.body.classList.add('clmode'); return b;
+}
+function clFirmBtn(f) { return f && f.url ? '<button class="btn sec" data-clfirm="' + esc(f.url) + '">✉️ Написать: ' + esc(f.name) + '</button>' : ''; }
+function clBindFirm(b) {
+  [].forEach.call(b.querySelectorAll('[data-clfirm]'), function (x) { x.onclick = function () {
+    var u = x.getAttribute('data-clfirm');
+    try { if (/^https:\/\/t\.me\//.test(u) && tg && tg.openTelegramLink) { tg.openTelegramLink(u); return; } } catch (e) {} openUrl(u);
+  }; });
+}
+function showClient(d, prev) {
+  CL.d = d; CL.prev = !!prev; CL.open = '';
+  if (!prev) try { $('sp-brand').innerHTML = esc((d.firms[0] || {}).name) + '<br><span>Подбор авто из Кыргызстана</span>'; $('go').textContent = 'Смотреть машины'; } catch (e) {}
+  clList();
+  if (!prev && !CL.timer) CL.timer = setInterval(function () {
+    if (document.hidden || CL.open) return;
+    api({}, function (r) { if (r && r.client) { var y = window.scrollY; CL.d = r; if (!CL.open) { clList(); window.scrollTo(0, y); } } else if (r && r.error && r.error !== 'net' && r.error !== 'rate' && r.error !== 'server') location.reload(); });
+  }, 600000);
+}
+function clList() {
+  var d = CL.d, b = clBox(); CL.open = '';
+  b.innerHTML = (CL.prev ? '<div class="cl-prev">Так видит ваш клиент <button id="cl-exit">✕ Закрыть</button></div>' : '') +
+    '<div class="card cl-head"><div class="title">' + esc((d.firms[0] || {}).name) + '</div>' +
+    d.links.map(function (l) { return '<div class="meta">' + esc(l.model) + (l.years ? ', ' + esc(l.years.replace('-', '–')) + ' г.' : '') + ' · доступ до ' + esc(l.until) + '</div>'; }).join('') +
+    '<div class="meta">Понравилась машина? Откройте её и нажмите «Хочу эту машину».</div></div>' +
+    (d.items.length ? d.items.map(function (c, i) {
+      return '<div class="card cl-c" data-cli="' + i + '">' + '<img class="cl-ph" loading="lazy" src="' + esc((c.photos || [])[0] || NOPHOTO) + '" alt="">' +
+        '<div class="title">' + esc(clName(c)) + '</div><div class="meta">' + esc(clMeta(c)) + '</div>' + clBadges(c) + (c.wanted ? ' <span class="badge b-ok">🙋 Заявка отправлена</span>' : '') + '</div>';
+    }).join('') : '<div class="card"><div class="meta">Сейчас подходящих машин нет. Когда появится новая, бот пришлёт сообщение.</div></div>') +
+    '<div class="card"><div class="btns">' + d.firms.filter(function (f, i) { return d.firms.map(function (x) { return x.url; }).indexOf(f.url) === i; }).map(clFirmBtn).join('') + '</div></div>';
+  clBindFirm(b);
+  [].forEach.call(b.querySelectorAll('[data-cli]'), function (x) { x.onclick = function () { CL.y = window.scrollY; clCar(d.items[+x.getAttribute('data-cli')]); }; });
+  if ($('cl-exit')) $('cl-exit').onclick = clExit;
+  if (tg && tg.BackButton) { tg.BackButton.offClick(clBack); if (CL.prev) { tg.BackButton.onClick(clBack); tg.BackButton.show(); } else tg.BackButton.hide(); }
+}
+function clExit() { document.body.classList.remove('clmode'); var b = $('clbox'); if (b) b.remove(); CL.d = null; if (tg && tg.BackButton) tg.BackButton.offClick(clBack); openCompany(); }
+function clBack() {
+  if (window.__pvIsOpen && window.__pvIsOpen()) { window.__pvClose(); return; }
+  if (CL.open) { clList(); window.scrollTo(0, CL.y || 0); } else if (CL.prev) clExit();
+}
+function clCar(c) {
+  var b = clBox(), f = CL.d.firms[c.firm] || CL.d.firms[0] || {}; CL.open = c.id;
+  var kv = [['Год', c.year], ['Пробег', c.km ? 'около ' + fmt(c.km) + ' км' : ''], ['Двигатель', c.engine], ['Коробка', c.gear], ['Привод', c.drive], ['Проходная с', c.kind === 'soon' ? '' : c.since], ['Находится', 'Кыргызстан']].filter(function (p) { return p[1]; });
+  var ph = (c.photos || []).length ? c.photos : [NOPHOTO];
+  b.innerHTML = (CL.prev ? '<div class="cl-prev">Так видит ваш клиент <button id="cl-exit">✕ Закрыть</button></div>' : '') + '<div class="card"><div class="gal">' +
+    ph.map(function (u) { return '<div class="gi"><img' + (u === NOPHOTO ? ' class="nophoto"' : '') + ' src="' + esc(u) + '" onerror="this.parentNode.remove()" alt=""></div>'; }).join('') + '</div>' +
+    '<div class="title">' + esc(clName(c)) + '</div>' + clBadges(c) +
+    '<div class="kv">' + kv.map(function (p) { return '<div>' + esc(p[0]) + '</div><div>' + esc(p[1]) + '</div>'; }).join('') + '</div>' +
+    (c.equip ? '<div class="note"><b>Комплектация:</b> ' + esc(c.equip) + '</div>' : '') +
+    '<div class="btns"><button class="btn" id="cl-want">' + (c.wanted ? '✅ Заявка отправлена' : '🙋 Хочу эту машину') + '</button>' + clFirmBtn(f) + '<button class="btn sec" id="cl-back">Назад к списку</button></div><div class="hint" id="cl-msg" style="margin-top:10px">Цену и условия сообщит ' + esc(f.name) + '.</div></div>';
+  window.scrollTo(0, 0); clBindFirm(b);
+  if ($('cl-exit')) $('cl-exit').onclick = clExit;
+  $('cl-back').onclick = clBack;
+  if (tg && tg.BackButton) { tg.BackButton.offClick(clBack); tg.BackButton.onClick(clBack); tg.BackButton.show(); }
+  var w = $('cl-want'); w.disabled = !!c.wanted;
+  w.onclick = function () {
+    if (CL.prev) { $('cl-msg').textContent = 'Это просмотр. Когда нажмёт клиент, вам придёт сообщение в бот.'; return; }
+    w.disabled = true;
+    api({ action: 'cl_want', car: c.id }, function (r) {
+      if (r && r.ok) { c.wanted = true; w.disabled = true; w.textContent = '✅ Заявка отправлена'; $('cl-msg').textContent = 'Компания «' + (f.name || '') + '» получила вашу заявку и свяжется с вами.'; }
+      else { w.disabled = false; $('cl-msg').textContent = 'Не получилось отправить. Попробуйте ещё раз или напишите компании.'; }
+    });
+  };
+  if (!CL.prev) api({ action: 'cl_view', car: c.id }, function () {});
+}
+/** Экран вместо каталога: доступ закрыт или ссылка не подошла. Без цен и без предложения купить подписку. */
+function showClientMsg(d) {
+  var T = { client_closed: ['Доступ закрыт', 'Срок доступа закончился или компания его закрыла. Чтобы открыть снова, напишите компании.'], link_used: ['Ссылка уже использована', 'Эту ссылку открыл другой человек. Попросите у компании новую.'],
+    link_old: ['Ссылка больше не действует', 'Попросите у компании новую ссылку.'], link_bad: ['Ссылка не найдена', 'Проверьте, что ссылка скопирована целиком, или попросите новую.'],
+    link_own: ['Это ссылка для клиента', 'Отправьте её клиенту. Она закрепится за первым, кто её откроет.'], link_busy: ['Попробуйте ещё раз', 'Закройте приложение и откройте ссылку снова.'], client: ['Попробуйте ещё раз', 'Закройте приложение и откройте его снова.'] }, t = T[d.error];
+  try { $('sp-brand').innerHTML = esc(t[0]); $('go').textContent = 'Подробнее'; } catch (e) {}
+  var b = clBox(); b.innerHTML = '<div class="card" style="text-align:center;padding:28px 16px"><div class="rq-ok">🔒</div><div class="title">' + esc(t[0]) + '</div><div class="meta" style="margin:8px 0 14px">' + esc(t[1]) + '</div>' + (d.firm ? '<div class="btns">' + clFirmBtn(d.firm) + '</div>' : '') + '</div>';
+  clBindFirm(b);
+}
+// ---------- кабинет компании: «Мои клиенты» ----------
+var CO_ST = { wait: '⏳ ждёт: клиент ещё не открыл', open: '✅ открыт', closed: '⛔ закрыт', expired: '⌛ срок вышел' };
+function coErr(r) {
+  var m = { name: 'Напишите название компании.', profile: 'Сначала заполните название компании.', contact: 'Укажите телефон: без него клиент не сможет вам написать.', limit: 'Все места заняты. Закройте доступ одному из клиентов или напишите администратору, чтобы добавить места.', bad: 'Заполните имя клиента и модель.', rate: 'Слишком много ссылок за час, попробуйте позже.' };
+  var t = m[r && r.error] || 'Не получилось. Попробуйте ещё раз.'; if (tg && tg.showAlert) tg.showAlert(t); else alert(t);
+}
+function coLink(t) { return 'https://t.me/' + (state.co.bot || state.bot) + '?startapp=k' + t; }
+function openCompany() {
+  state.openId = ''; $('detail-body').innerHTML = '<div class="card cab"><div class="title">👥 Мои клиенты</div><div class="meta">Загрузка…</div></div>'; show('detail');
+  if (tg && tg.BackButton) { tg.BackButton.offClick(closeCar); tg.BackButton.onClick(closeCar); tg.BackButton.show(); }
+  api({ action: 'co_home' }, function (r) { if (r && r.ok) { state.co = r; drawCompany(); } else { $('detail-body').innerHTML = '<div class="card cab"><div class="meta">Раздел пока недоступен. Попробуйте позже.</div><div class="btns"><button class="btn sec" id="back">Назад</button></div></div>'; $('back').onclick = closeCar; } });
+}
+function drawCompany(edit) {
+  var d = state.co, p = d.profile || {}, need = !p.name, h = '<div class="card cab"><div class="title">👥 ' + (d.admin ? 'Клиенты компаний' : 'Мои клиенты') + '</div>';
+  if (need || edit) h += '<div class="meta">Название и контакт увидит ваш клиент.</div><label class="rq-l">Название компании</label><input class="co-in" id="co-n" maxlength="50" value="' + esc(p.name) + '">' +
+    '<label class="rq-l">Телефон для WhatsApp' + (d.nick ? ' (необязательно, есть @' + esc(d.nick) + ')' : '') + '</label><input class="co-in" id="co-p" inputmode="tel" value="' + esc(p.phone) + '"><div class="btns"><button class="btn" id="co-ps">Сохранить</button></div>';
+  else h += '<div class="meta">' + esc(p.name) + ' · <button class="link" id="co-edit">изменить</button></div>' + (d.admin ? '' : '<div class="meta">Занято мест: <b>' + d.used + ' из ' + d.slots + '</b></div>') +
+    '<h3>Дать доступ клиенту</h3><label class="rq-l">Кому (видите только вы)</label><input class="co-in" id="co-l" maxlength="60" placeholder="Например: Иван, Минск">' +
+    '<label class="rq-l">Модель</label><select class="co-in" id="co-m">' + d.models.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + '</option>'; }).join('') + '</select>' +
+    '<label class="rq-l">Поколение</label><select class="co-in" id="co-g"></select>' +
+    '<label class="rq-l">Срок</label><select class="co-in" id="co-d"><option value="7">7 дней</option><option value="14" selected>14 дней</option><option value="30">30 дней</option></select>' +
+    '<div class="btns"><button class="btn" id="co-go">Создать ссылку</button></div>';
+  var ls = d.links || [], live = ls.filter(function (l) { return l.st === 'open' || l.st === 'wait'; }), old = ls.filter(function (l) { return live.indexOf(l) < 0; });
+  var row = function (l) {
+    return '<div class="cl"' + (l.token === d.created ? ' id="co-new"' : '') + '><b>' + esc(l.label) + '</b> <span class="meta">' + esc(l.model) + (l.years ? ', ' + esc(l.years.replace('-', '–')) : '') + (l.firm ? ' · ' + esc(l.firm) : '') + '</span>' +
+      '<div class="meta">' + CO_ST[l.st] + ' · до ' + esc(l.until) + (l.who ? ' · ' + esc(l.who) : '') + (l.last ? ' · был ' + esc(l.last) : '') + (l.views ? ' · смотрел машин: ' + l.views : '') + '</div>' +
+      (l.wants.length ? '<div class="meta">🙋 Хочет: ' + l.wants.map(function (w) { return '<button class="link" data-open="' + esc(w[0]) + '">' + esc(w[1]) + '</button>'; }).join(', ') + '</div>' : '') +
+      (l.st === 'open' || l.st === 'wait' ? '<div class="btns">' + (l.st === 'wait' ? '<button class="btn" data-cosend="' + esc(l.token) + '">Отправить ссылку</button><button class="btn sec" data-cocopy="' + esc(l.token) + '">Скопировать</button>' : '') +
+        '<button class="btn sec" data-coview="' + esc(l.token) + '">Глазами клиента</button><button class="btn sec" data-coclose="' + esc(l.token) + '" style="color:var(--danger)">Закрыть</button></div>' : '') + '</div>';
+  };
+  h += '<h3>Открытые доступы (' + live.length + ')</h3>' + (live.length ? live.map(row).join('') : '<div class="meta">Пока никому не выдано.</div>') +
+    (old.length ? '<details class="actd"><summary>Закрытые (' + old.length + ')</summary>' + old.map(row).join('') + '</details>' : '') +
+    '<div class="meta" style="margin-top:10px">Клиент не видит цену, контакты, VIN, госномер и город. Ссылка закрепляется за первым, кто её откроет. Объявления в интернете открыты для всех, поэтому полностью исключить, что клиент найдёт машину сам, нельзя.</div>' +
+    '<div class="btns"><button class="btn sec" id="back">Назад к списку</button></div></div>';
+  $('detail-body').innerHTML = h; $('back').onclick = closeCar;
+  var upd = function (r) { if (r && r.ok) { state.co = r; drawCompany(); var n = $('co-new'); if (n) n.scrollIntoView({ block: 'center' }); } else coErr(r); };
+  if ($('co-edit')) $('co-edit').onclick = function () { drawCompany(true); };
+  if ($('co-ps')) $('co-ps').onclick = function () { api({ action: 'co_profile', name: $('co-n').value, phone: $('co-p').value }, upd); };
+  if ($('co-go')) {
+    var gens = function () { var m = d.models[+$('co-m').value] || '', sp = m.indexOf(' '), g = gensFor(m.slice(0, sp), m.slice(sp + 1)) || []; $('co-g').innerHTML = '<option value="">Все поколения</option>' + g.map(function (x, i) { return '<option value="' + i + '">' + esc(genLabel(x)) + '</option>'; }).join(''); $('co-g').list = g; };
+    gens(); $('co-m').onchange = gens;
+    $('co-go').onclick = function () {
+      if (!$('co-l').value.trim()) { coErr({ error: 'bad' }); return; }
+      var gi = $('co-g').value, g = gi === '' ? null : $('co-g').list[+gi];
+      api({ action: 'co_new', label: $('co-l').value, m: $('co-m').value, y1: g ? g[1] : '', y2: g ? g[2] : '', days: $('co-d').value }, upd);
+    };
+  }
+  var each = function (a, fn) { [].forEach.call($('detail-body').querySelectorAll('[' + a + ']'), function (b) { b.onclick = function () { fn(b.getAttribute(a), b); }; }); };
+  each('data-cocopy', function (t, b) { copyText(coLink(t), function () { b.textContent = '✓ Скопировано'; }); });
+  each('data-cosend', function (t) {
+    var l = ls.filter(function (x) { return x.token === t; })[0], text = 'Подбор авто: ' + l.model + '. Откройте ссылку в Telegram, доступ до ' + l.until + '.';
+    var send = function (w) { if (w === 'wa') openUrl('https://wa.me/?text=' + encodeURIComponent(text + '\n' + coLink(t))); else { var u = 'https://t.me/share/url?url=' + encodeURIComponent(coLink(t)) + '&text=' + encodeURIComponent(text); try { tg.openTelegramLink(u); } catch (e) { openUrl(u); } } };
+    try { tg.showPopup({ title: 'Отправить ссылку', message: l.label + ', ' + l.model, buttons: [{ id: 'tg', type: 'default', text: 'Telegram' }, { id: 'wa', type: 'default', text: 'WhatsApp' }] }, function (id) { if (id) send(id); }); } catch (e) { send('tg'); }
+  });
+  each('data-coview', function (t) { api({ action: 'co_view', token: t }, function (r) { if (r && r.client) showClient(r, true); else coErr(r); }); });
+  each('data-coclose', function (t) {
+    var go = function () { api({ action: 'co_close', token: t }, upd); }, q = 'Закрыть доступ этому клиенту? Чтобы открыть снова, понадобится новая ссылка.';
+    if (tg && tg.showConfirm && tg.initData) tg.showConfirm(q, function (y) { if (y) go(); }); else if (window.confirm(q)) go();
+  });
 }
 function showRequest(d) {
   var models = d.models || [];
@@ -1112,6 +1264,7 @@ function reqSub() {
     '<select id="req-m" disabled>' + models.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + '</option>'; }).join('') + '</select>' +
     '<div class="hint" style="margin:8px 0 0">Тариф действует на все поколения и рестайлинги модели. Ограничить поколением (необязательно):</div>' +
     '<select id="req-g" disabled></select></label>' +
+    (d.co ? '<label class="req-o"><input type="radio" name="rt" value="co"> <b>Компания</b><br><span>для тех, кто пригоняет авто: весь каталог и личные ссылки на модель для ' + esc(d.co.slots) + ' клиентов. Клиенты не видят цены и контакты продавцов</span></label>' : '') +
     reqContactBlock() +
     '<button id="req-go" class="req-b">Далее: способ оплаты</button>' +
     '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div></div>';
@@ -1127,10 +1280,10 @@ function reqSub() {
   var rs = document.getElementsByName('rt');
   for (var i = 0; i < rs.length; i++) rs[i].onchange = function () { var off = this.value !== 'one' || !this.checked; $('req-m').disabled = off; $('req-g').disabled = off; };
   $('req-go').onclick = function () {
-    var b = this, one = document.querySelector('input[name=rt]:checked').value === 'one';
+    var b = this, rt = document.querySelector('input[name=rt]:checked').value, one = rt === 'one';
     b.disabled = true; b.textContent = 'Отправляю…';
     var gi = $('req-g').value, gg = one && gi !== '' ? $('req-g').list[+gi] : null;
-    api({ action: 'request', t: one ? 'one' : 'all', m: one ? $('req-m').value : '', g: gg ? gg[0] : '', y1: gg ? gg[1] : '', y2: gg ? gg[2] : '' }, function (r) {
+    api({ action: 'request', t: rt, m: one ? $('req-m').value : '', g: gg ? gg[0] : '', y1: gg ? gg[1] : '', y2: gg ? gg[2] : '' }, function (r) {
       if (r && r.requested) {
         $('cards').innerHTML = '<div class="msg req">' + reqBack() + '<div class="req-t">💳 Оплата подписки</div>' +
           '<div class="req-s">' + esc(r.tariff || '') + (r.tariff ? '. ' : '') + (r.again ? (r.wait > 0 ? 'Эта заявка уже у администратора. Напомнить ему ещё раз можно через <b id="req-wait">' + r.wait + ' мин</b>. ' : 'Эта заявка уже у администратора, мы ему напомнили. ') : 'Заявка отправлена администратору. ') +
@@ -1917,6 +2070,7 @@ function drawCabinet() {
   h += '<div class="kv"><div>Тариф</div><div>' + esc(d.tariff || '—') + '</div>' +
     '<div>Подписка до</div><div>' + esc(d.until || (d.admin ? 'бессрочно' : '—')) + '</div>' +
     (d.daysLeft != null ? '<div>Осталось</div><div><b>' + d.daysLeft + ' дн.</b></div>' : '') + '</div>';
+  if (d.admin || (state.me && state.me.company)) h += '<div class="btns"><button class="btn" id="co-open">👥 ' + (d.admin ? 'Клиенты компаний' : 'Мои клиенты: дать доступ') + '</button></div>';
   // уведомления
   var nf = String(d.notif || '').trim(), off = /^(выкл|off|нет)$/i.test(nf), sel = !off && nf ? nf.toLowerCase().split(';').map(function (x) { return x.trim(); }) : [];
   h += '<h3>🔔 Уведомления о новых проходных</h3>' +
@@ -1975,7 +2129,7 @@ function drawCabinet() {
       h += '<div class="cl"><b>' + esc(c.name || c.user || c.id) + '</b> ' + esc(c.user || '') + ' <span class="meta">ID ' + esc(c.id) + (c.phone ? ' · ' + esc(c.phone) : '') + '</span>' +
         (c.banned ? '<div class="meta" style="color:var(--danger);font-weight:600">🚫 Заблокирован</div>' : '') + '<div class="meta">' + (c.active ? '✅ ' : '⛔ ') + esc(c.tariff || 'нет тарифа') + (c.rules && c.rules !== '*' ? ': ' + esc(c.rules) : '') + (c.until ? ' · до ' + esc(c.until) : '') + (c.seen ? ' · был ' + esc(c.seen) : '') + '</div>' +
         actHtml(a) + favShareHtml(c) +
-        '<div class="btns"><button class="btn sec" data-op="extend" data-id="' + esc(c.id) + '">+30 дней</button><button class="btn sec" data-op="all" data-id="' + esc(c.id) + '">Всё включено</button>' +
+        '<div class="btns"><button class="btn sec" data-op="extend" data-id="' + esc(c.id) + '">+30 дней</button><button class="btn sec" data-op="all" data-id="' + esc(c.id) + '">Всё включено</button><button class="btn sec" data-op="co" data-id="' + esc(c.id) + '">Компания</button>' +
         '<button class="btn sec" data-op="off" data-id="' + esc(c.id) + '">Отключить</button><button class="btn sec" data-op="ban" data-id="' + esc(c.id) + '" style="color:var(--danger)">Блок</button>' +
         '<button class="btn sec" data-op="unban" data-id="' + esc(c.id) + '" style="color:var(--good-t)">Снять блок</button></div></div>';
     });
@@ -1985,6 +2139,7 @@ function drawCabinet() {
   h += '<div class="btns"><button class="btn sec" id="back">Назад к списку</button></div></div>';
   $('detail-body').innerHTML = h;
   $('back').onclick = closeCar;
+  if ($('co-open')) $('co-open').onclick = openCompany;
   [].forEach.call(document.getElementsByName('nf'), function (r) { r.onchange = function () { $('nf-models').style.display = r.value === 'sel' && r.checked ? '' : 'none'; }; });
   $('nf-save').onclick = function () {
     var v = document.querySelector('input[name=nf]:checked').value, val = v === 'off' ? 'выкл' : '';
@@ -2005,8 +2160,8 @@ function drawCabinet() {
   });
   [].forEach.call($('detail-body').querySelectorAll('[data-op]'), function (b) {
     b.onclick = function () {
-      var op = b.getAttribute('data-op'), id = b.getAttribute('data-id'), p = { action: 'admin_set', id: id, op: op === 'all' ? 'tariff' : op };
-      if (op === 'extend') p.days = 30; if (op === 'all') p.rules = '*';
+      var op = b.getAttribute('data-op'), id = b.getAttribute('data-id'), p = { action: 'admin_set', id: id, op: op === 'all' || op === 'co' ? 'tariff' : op };
+      if (op === 'extend') p.days = 30; if (op === 'all') p.rules = '*'; if (op === 'co') p.rules = 'co';
       function go() { b.disabled = true; api(p, function (r) { if (r && r.ok) { state.cab.clients = r.clients; drawCabinet(); } else { b.disabled = false; } }); }
       if (op === 'ban' || op === 'off') {
         var q = op === 'ban' ? 'Заблокировать этого пользователя?' : 'Отключить доступ?';
