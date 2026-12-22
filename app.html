@@ -291,7 +291,7 @@
   .b-seller { background: #b45309; } .b-new { background: #c81e2c; } .b-top { background: #f5b400; color: #1a1a1a; }
   .call { background: #15803d; } .wa { background: #0f7a3f; }
   /* Касание: зона нажатия не меньше 44 px, заметный отклик без сдвига вёрстки */
-  #cabtop button { background: rgba(0,0,0,.6); min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; }
+  #cabtop button { background: #fff; color: #111; min-height: 40px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 0 0 2px #f5b400, 0 4px 14px rgba(0,0,0,.45); }
   .cp { width: 36px; height: 32px; position: relative; } .cp::after { content: ''; position: absolute; inset: -6px -4px; }
   .rx button { min-height: 44px; }
   .btn, .rx button, .cp, .hbtn, #cabtop button, .pay-opt, .contact a { -webkit-tap-highlight-color: transparent; transition: opacity .12s ease, filter .12s ease; }
@@ -733,6 +733,7 @@ function passMethod(c) {
   // Источник проходной указываем точно: tolom.kg (учёт в КР), Google (продажа на аукционе США) или korea-cars (вывоз из Кореи).
   // Фразы вида «нет на korea-cars» — это отрицательный результат, а не источник.
   var pt = String(c.passText || ''), kc = String(c.kc || '');
+  if (c.customs) return 'таможенная база'; // скриншот из таможенной базы, присланный администратором
   // главное: явная пометка проверяющего «источник проходной: …» в столбце korea-cars
   var src = /источник\s+проходной\s*:\s*([^;.\n]+)/i.exec(kc + ' ' + pt);
   if (src) { var v = src[1];
@@ -960,8 +961,8 @@ function reqHome() {
     '<button class="rq-c" id="rq-sub"><span class="rq-i">🔓</span><span><b>Подписка на каталог</b><i>Все проходные машины с фото, VIN, госномером и контактами продавца. Уведомления о новых проходных по вашим моделям.</i></span><span class="rq-ar">›</span></button>' +
     '<button class="rq-c" id="rq-top"><span class="rq-i">⭐</span><span><b>Разместить объявление в ТОП</b><i>Ваша машина первой в каталоге на 7 дней. Её видят все подписчики, статистика просмотров в кабинете.</i></span><span class="rq-ar">›</span></button>';
   if (d.trial === 'active') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробный доступ ещё идёт. После оплаты подписки откроются контакты продавцов.</div>');
-  else if (d.trial !== 'used') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><button class="rq-c rq-try" id="rq-try"><span class="rq-i">🧪</span><span><b>Попробовать бесплатно 30 минут</b><i>Весь каталог проходных с фото, VIN и проверками. Контакты продавцов — после подписки.</i></span></button>');
-  else h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробные 30 минут уже использованы. Оформите подписку, чтобы видеть контакты продавцов.</div>');
+  else if (d.trial !== 'used') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><button class="rq-c rq-try" id="rq-try"><span class="rq-i">🧪</span><span><b>Попробовать бесплатно 10 минут</b><i>Весь каталог проходных с фото, VIN и проверками. Контакты продавцов — после подписки.</i></span></button>');
+  else h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробные 10 минут уже использованы. Оформите подписку, чтобы видеть контакты продавцов.</div>');
   if (bm.length) h += '<div class="rq-q2">Сейчас в каталоге</div><div class="rq-bm">' + bm.map(function (x) { return '<span>' + esc(x[0]) + ' <b>' + x[1] + '</b></span>'; }).join('') + '</div>';
   if (tz.length) h += '<div class="rq-q2">Свежие проходные</div><div class="tz-g">' + tz.map(reqCarCard).join('') + '</div>';
   h += '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div>' + admBtn('Есть вопрос? Написать администратору') + '</div>';
@@ -1000,7 +1001,7 @@ function trialBar() {
     var left = Math.max(0, state.me.trialEnds - Date.now()), m = Math.ceil(left / 60000);
     b.innerHTML = '<span>🧪 Пробный доступ · осталось ' + m + ' мин</span><button id="trial-sub">Оформить подписку</button>';
     $('trial-sub').onclick = subFromTrial;
-    if (left <= 0) { clearInterval(trialTimer); b.innerHTML = 'Пробные 30 минут закончились <button id="trial-sub">Оформить подписку</button>'; $('trial-sub').onclick = subFromTrial; }
+    if (left <= 0) { clearInterval(trialTimer); b.innerHTML = 'Пробные 10 минут закончились <button id="trial-sub">Оформить подписку</button>'; $('trial-sub').onclick = subFromTrial; }
   }
   clearInterval(trialTimer); tick(); trialTimer = setInterval(tick, 20000);
 }
@@ -1554,7 +1555,7 @@ function openCar(id, gc) {
     '<div class="kv">' + kv.map(function (p) { return '<div>' + esc(p[0]) + '</div><div>' + (p[2] || esc(p[1])) + '</div>'; }).join('') + '</div>' +
     (passTextC ? '<div class="note"><b>Проходная:</b> ' + esc(passTextC) + '</div>' : '') +
     (c.customs ? '<div class="note customs"><b>🛃 Проверка по таможенной базе' + (c.customsDate ? ' (' + esc(c.customsDate) + ')' : '') + '</b><div class="gal cus-gal" style="margin:6px 0 0"><div class="gi" style="width:100%;height:auto;min-height:120px"><img src="' + esc(c.customs) + '" loading="lazy" alt="Скриншот из таможенной базы" style="position:static;height:auto;object-fit:contain"></div></div></div>' :
-      (state.me && state.me.admin && c.vin && !c.preview ? '<button class="btn sec" id="cus-ask" style="margin-top:8px">🛃 Запросить проверку по таможенной базе</button>' : '')) +
+      '') +
     (commentC ? '<div class="note"><b>Комментарий продавца:</b> ' + esc(commentC) + '</div>' : '') +
     (equipC ? '<div class="note"><b>Комплектация:</b><ul class="eq">' + String(equipC).split(/\s*;\s*/).filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
     (noteText(c.note) ? '<div class="note' + (kmRolled(c) || crashed(c) || flooded(c) ? ' km' : '') + '"><b>Примечание:</b> ' + esc(noteText(c.note)) + '</div>' : '') +
@@ -1590,7 +1591,6 @@ function openCar(id, gc) {
     b.onclick = function () { var v = b.getAttribute('data-copy'); copyText(v, function () { b.innerHTML = '✓'; b.classList.add('ok'); setTimeout(function () { b.innerHTML = CP_ICON; b.classList.remove('ok'); }, 1500); }); track('copy', c.id, b.getAttribute('data-what')); };
   });
   if ($('lock-sub')) $('lock-sub').onclick = subFromTrial;
-  if ($('cus-ask')) $('cus-ask').onclick = function () { var b = this; api({ action: 'customs_ask', car: c.id }, function (r) { b.outerHTML = '<div class="hint">' + (r && r.ok ? '✅ VIN отправлен вам в бот. Ответьте на сообщение скриншотом — он появится здесь.' : 'Не получилось отправить' + (r && r.error === 'no_vin' ? ': нет VIN' : '') + '.') + '</div>'; }); };
   if ($('share')) $('share').onclick = function () {
     var link = shareLink(c), text = name(c) + (c.year ? ' ' + c.year : '') + (c.price ? ', ' + fmt(c.price) + ' $' : '') + ' — проходная в РБ';
     // п. 1 (22.12): выбор, куда отправить — Telegram, WhatsApp или скопировать ссылку
