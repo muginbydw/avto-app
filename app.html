@@ -515,7 +515,10 @@ if (tg) { tg.ready(); tg.expand(); try { if (tg.disableVerticalSwipes) tg.disabl
 // Полный экран (Telegram 8.0+). Вызывать после нажатия пользователя надёжнее.
 function goFull() {
   if (!tg) return;
-  try { if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && !tg.isFullscreen) tg.requestFullscreen(); } catch (e) {}
+  // на компьютере (Telegram Desktop, macOS, веб-версия) полный экран не включаем, чтобы панель задач оставалась видна (22.12)
+  var desk = /^(tdesktop|macos|web|weba|webk|unigram)$/i.test(String(tg.platform || ''));
+  if (desk) { try { if (tg.isFullscreen && tg.exitFullscreen) tg.exitFullscreen(); } catch (e) {} }
+  else try { if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && !tg.isFullscreen) tg.requestFullscreen(); } catch (e) {}
   tg.expand();
 }
 function fsMark() { try { document.body.classList.toggle('fs', !!(tg && tg.isFullscreen)); } catch (e) {} }
