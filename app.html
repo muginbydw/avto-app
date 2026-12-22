@@ -284,8 +284,11 @@
   .cab .cl { padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,.06); font-size: 13.5px; }
   .cab .cl .btns { margin-top: 6px; } .cab .cl .btn { flex: 1 1 auto; padding: 7px; font-size: 13px; }
   .cab label.ck { display: block; padding: 4px 0; } .cab label.ck input { width: auto; margin-right: 8px; }
-  .days { display: flex; gap: 3px; align-items: flex-end; height: 60px; margin-top: 6px; }
+  .days { display: flex; gap: 3px; align-items: flex-end; height: 60px; margin-top: 22px; }
   .days div { flex: 1; background: var(--btn); border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+  .days b { position: absolute; top: -16px; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: 600; color: var(--text); }
+  .ptag { font-weight: 700; color: var(--good-t, #15803d); white-space: nowrap; }
+  .req-price { font-size: 22px; font-weight: 800; margin: 4px 0 6px; } .req-price span { font-size: 14px; font-weight: 500; color: var(--muted); }
   .days span { position: absolute; bottom: -16px; left: 0; right: 0; text-align: center; font-size: 10px; color: var(--muted); }
   .prev { text-align: left; margin-bottom: 14px; }
   .prev img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; }
@@ -947,6 +950,20 @@ function spStats(st) {
   } catch (e) {}
 }
 // Данные с сервера: первый раз и при каждом тихом обновлении (п. 6, 45)
+// 22.12: доступ проверяется и в уже открытом приложении — раз в минуту и при возврате в приложение.
+// Если администратор закрыл доступ или заблокировал, экран каталога сразу закрывается.
+var lastPing = 0;
+function accessPing(force) {
+  if (!state.me || document.hidden || (!force && Date.now() - lastPing < 55000)) return;
+  lastPing = Date.now();
+  api({ action: 'ping' }, function (r) {
+    if (!r || r.ok || r.error === 'net' || r.error === 'rate' || r.error === 'old') return;
+    if (r.error === 'banned') { state.me = null; if (r.adminUrl) state.adminUrl = r.adminUrl; showBanned(); return; }
+    if (r.error === 'no_access_ping' || r.error === 'no_access') { state.me = null; if (state.openId) try { closeCar(); } catch (e) {} state.cars = []; api({}, onData); }
+  });
+}
+setInterval(function () { accessPing(false); }, 60000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) accessPing(true); });
 function applyData(d, first) {
   var had = {}, wasNew = {};
   state.cars.forEach(function (c) { had[c.id] = 1; if (c.isNew) wasNew[c.id] = 1; });
@@ -1249,6 +1266,7 @@ function bindPhone() {
   };
 }
 function reqBack() { return state.req.preview ? '' : '<button class="rq-back" id="rq-back">‹ Назад</button>'; }
+function priceTag(p) { p = String(p || '').trim(); return p ? ' <span class="ptag">' + esc(/\$|сом|usd|руб/i.test(p) ? p : p + ' $') + ' / 30 дней</span>' : ''; }
 function reqSub() {
   var d = state.req, models = d.models || [], pre = '', pv = d.preview;
   if (pv && pv.gone) pre = '<div class="card prev"><span class="badge b-sold">Эта машина уже продана или снята с продажи</span></div>';
@@ -1259,8 +1277,8 @@ function reqSub() {
   $('cards').innerHTML = '<div class="msg req">' + reqBack() + pre +
     '<div class="req-t">🔓 Подписка на каталог</div>' +
     '<div class="req-s">Выберите тариф. Срок любого тарифа 30 дней.</div>' +
-    '<label class="req-o"><input type="radio" name="rt" value="all" checked> <b>Всё включено</b><br><span>все объявления всех марок</span></label>' +
-    '<label class="req-o"><input type="radio" name="rt" value="one"> <b>Одна модель</b><br><span>объявления только выбранной модели</span>' +
+    '<label class="req-o"><input type="radio" name="rt" value="all" checked> <b>Всё включено</b>' + priceTag(d.co && d.co.all) + '<br><span>все объявления всех марок</span></label>' +
+    '<label class="req-o"><input type="radio" name="rt" value="one"> <b>Одна модель</b>' + priceTag(d.co && d.co.one) + '<br><span>объявления только выбранной модели</span>' +
     '<select id="req-m" disabled>' + models.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + '</option>'; }).join('') + '</select>' +
     '<div class="hint" style="margin:8px 0 0">Тариф действует на все поколения и рестайлинги модели. Ограничить поколением (необязательно):</div>' +
     '<select id="req-g" disabled></select></label>' +
@@ -1349,6 +1367,7 @@ function reqTop() {
   var d = state.req;
   $('cards').innerHTML = '<div class="msg req">' + reqBack() +
     '<div class="req-t">⭐ Объявление в ТОП</div>' +
+    (d && d.co && d.co.top ? '<div class="req-price">' + esc(d.co.top) + ' <span>за 10 дней</span></div>' : '') +
     '<div class="req-s">Ваша машина будет первой в каталоге 10 дней с золотой рамкой. Её видят все подписчики, а вы видите статистику просмотров в кабинете.</div>' +
     '<div class="tp-seg"><button id="tp-m1" class="on">🔗 По ссылке</button><button id="tp-m2">✍️ Заполнить вручную</button></div>' +
     '<div id="tp-link">' +
@@ -1504,7 +1523,7 @@ function topManualSend() {
 var lastBtn = null, lastBtnT = 0;
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button, .btn'); if (b && !b.closest('#pv')) { lastBtn = b; lastBtnT = Date.now(); } }, true);
 function busyBtn(params) {
-  if (params && (params.action === 'ev')) return function () {};
+  if (params && (params.action === 'ev' || params.action === 'ping')) return function () {};
   var b = lastBtn && Date.now() - lastBtnT < 600 ? lastBtn : null; lastBtn = null;
   if (!b || b.classList.contains('is-busy')) return function () {};
   b.classList.add('is-busy'); b.setAttribute('aria-busy', 'true'); var wasDis = b.disabled; b.disabled = true;
@@ -2097,7 +2116,7 @@ function drawCabinet() {
       for (var i = 6; i >= 0; i--) { var dt = new Date(Date.now() - i * 864e5), k = ('0' + dt.getDate()).slice(-2) + '.' + ('0' + (dt.getMonth() + 1)).slice(-2) + '.' + dt.getFullYear(); days.push([k, st.days[k] || 0]); }
       var mx = Math.max.apply(null, days.map(function (x) { return x[1]; }).concat([1]));
       h += '<div class="cl"><b>' + esc(t.name) + '</b><div class="meta">В ТОП до ' + esc(t.until || '') + ' · просмотров ' + (st.views || 0) + ' · в закладках ' + (st.fav || 0) + ' · открыли контакты ' + (st.contacts || 0) + ' · поделились ' + (st.shares || 0) + '</div>' +
-        '<div class="days">' + days.map(function (x) { return '<div style="height:' + Math.round(x[1] / mx * 100) + '%" title="' + x[1] + '"><span>' + x[0].slice(0, 5) + '</span></div>'; }).join('') + '</div><div style="height:18px"></div></div>';
+        '<div class="days">' + days.map(function (x) { return '<div style="height:' + Math.round(x[1] / mx * 100) + '%" title="' + x[1] + '"><b>' + x[1] + '</b><span>' + x[0].slice(0, 5) + '</span></div>'; }).join('') + '</div><div style="height:18px"></div></div>';
     });
   }
   // администратор: деньги, переписка с продавцами, партнёры (п. 8, 9 от 22.12)
