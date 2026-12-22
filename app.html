@@ -96,6 +96,7 @@
   .gal::-webkit-scrollbar { display: none; }
   .gal .gi { flex: none; width: 88%; height: 260px; overflow: hidden; position: relative; border-radius: 12px; scroll-snap-align: start; background: var(--bg2); }
   .gal .gi:only-child { width: 100%; }
+  .gal .gi.cus { background: #fff; }
   .gal .gi img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; }
   /* на фото с mashina.kg вверху логотип: показываем фото без верхней полосы */
   .oldp { font-size: 14px; font-weight: 500; opacity: .55; margin-right: 6px; }
@@ -1570,9 +1571,11 @@ function openCar(id, gc) {
   var showAd = c.url && (isAdm || (!phone && !isPass(c)));
   var passTextC = clientText(String(c.passText || '').replace(/^\s*проверить\s*:\s*/i, '')), commentC = clientText(c.comment);
   var equipC = String(c.equip || '').split(/\s*;\s*/).filter(function (x) { return x && !SERVICE_RX.test(x); }).map(function (x) { return x.replace(SRC_RX, '').trim(); }).join('; ');
+  // скриншот из таможенной базы — последним в общей ленте фото (22.12)
+  var gph = (c.photos || []).slice(); if (c.customs && gph.indexOf(c.customs) < 0) gph.push(c.customs);
   $('detail-body').innerHTML = '<div class="card">' +
-    (c.photos && c.photos.length && !c.preview ? '<div class="galw">' + favStar(c.id, 'gfav') : '') +
-    (c.photos && c.photos.length ? '<div class="gal">' + c.photos.map(function (u) { return '<div class="gi"><img loading="' + (u === c.photos[0] ? 'eager' : 'lazy') + '" src="' + esc(u) + '" onerror="this.parentNode.remove()" alt=""></div>'; }).join('') + '</div>' + (c.preview ? '' : '</div>') : '') +
+    (gph.length && !c.preview ? '<div class="galw">' + favStar(c.id, 'gfav') : '') +
+    (gph.length ? '<div class="gal">' + gph.map(function (u) { var cus = u === c.customs; return '<div class="gi' + (cus ? ' cus' : '') + '"><img loading="' + (u === gph[0] ? 'eager' : 'lazy') + '"' + (cus ? ' class="pano" alt="Проверка по таможенной базе"' : ' alt=""') + ' src="' + esc(u) + '" onerror="this.parentNode.remove()"></div>'; }).join('') + '</div>' + (c.preview ? '' : '</div>') : '') +
     '<div class="row between" style="align-items:flex-start"><div class="title">' + esc(name(c)) + '</div>' +
     '<div class="price">' + (c.oldPrice && c.price && c.oldPrice > c.price ? '<s class="oldp">' + fmt(c.oldPrice) + ' $</s>' : '') + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') +
       (c.oldPrice && c.price && c.oldPrice > c.price ? '<span class="drop">↓ −' + fmt(c.oldPrice - c.price) + ' $</span>' : '') + '</div></div>' +
@@ -1582,8 +1585,6 @@ function openCar(id, gc) {
     priceMeter(c) +
     '<div class="kv">' + kv.map(function (p) { return '<div>' + esc(p[0]) + '</div><div>' + (p[2] || esc(p[1])) + '</div>'; }).join('') + '</div>' +
     (passTextC ? '<div class="note"><b>Проходная:</b> ' + esc(passTextC) + '</div>' : '') +
-    (c.customs ? '<div class="note customs"><b>🛃 Проверка по таможенной базе' + (c.customsDate ? ' (' + esc(c.customsDate) + ')' : '') + '</b><div class="gal cus-gal" style="margin:6px 0 0"><div class="gi" style="width:100%;height:auto;min-height:120px"><img src="' + esc(c.customs) + '" loading="lazy" alt="Скриншот из таможенной базы" style="position:static;height:auto;object-fit:contain"></div></div></div>' :
-      '') +
     (commentC ? '<div class="note"><b>Комментарий продавца:</b> ' + esc(commentC) + '</div>' : '') +
     (equipC ? '<div class="note"><b>Комплектация:</b><ul class="eq">' + String(equipC).split(/\s*;\s*/).filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
     (noteText(c.note) ? '<div class="note' + (kmRolled(c) || crashed(c) || flooded(c) ? ' km' : '') + '"><b>Примечание:</b> ' + esc(noteText(c.note)) + '</div>' : '') +
