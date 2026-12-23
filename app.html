@@ -884,8 +884,9 @@ var SERVICE_RX = /алексе|mashina|машина\.kg|машина кг|lalafo
 var SRC_RX = /\s*[(«"]?\s*(?:на|с|из|в|по)?\s*(?:https?:\/\/)?(?:www\.)?(?:mashina\.kg|машина\.кг|lalafo(?:\.kg)?|лалафо|instagram(?:\.com)?|инстаграм[а-я]*)\b[)»"]?/gi;
 // 22.12: клиенту не пишем, что номер или VIN ищем, не нашли, прочитали неверно и т. п.
 function SEARCH_RX(x) { return /(гос)?номер|\bvin\b|\bвин\b|выписк/i.test(x) && /ищ[еуё]|поиск|не\s+найд|не\s+нашл|прочитан|не\s+дал|не\s+указ|запрос|уточн|скрыт|замазан|не\s+видн|нет\s+(в\s+базе|данных)|неверн|не\s+подтвержд|ждём|ждем/i.test(x); }
+var PHONE_RX = /(?:тел(?:ефон)?\.?\s*:?\s*)?(?:\+?996|\b0)[\s()-]*\d{3}[\s()-]*\d{2,3}[\s-]*\d{2}[\s-]*\d{1,2}\b/gi;
 function clientText(s) {
-  s = String(s || '').replace(/\r/g, '');
+  s = String(s || '').replace(/\r/g, '').replace(PHONE_RX, ''); // 23.12: телефоны продавца в тексте не показываем
   if (!s.trim()) return '';
   // служебные пояснения в скобках убираем, саму фразу оставляем: «на учёте с 26.06.2024 (по выписке по госномеру)»
   s = s.replace(/\s*\([^()]*\)/g, function (m) { return SERVICE_RX.test(m) || /выписк/i.test(m) ? '' : m; });
@@ -1954,8 +1955,7 @@ function openCar(id, gc) {
     (noteText(c.note) ? '<div class="note' + (kmRolled(c) || crashed(c) || flooded(c) ? ' km' : '') + '"><b>Примечание:</b> ' + esc(noteText(c.note)) + '</div>' : '') +
     (c.locked ? '<div class="locked"><div>🔒 Контакты продавца доступны по подписке</div><button class="btn" id="lock-sub">Оформить подписку</button></div>' : '') +
     (phone ? '<div class="contact"><a class="call" id="open-call" href="tel:' + esc(phone) + '" target="_blank">Позвонить</a>' +
-      '<a class="wa" id="open-wa" href="' + esc(waUrl(c, phone)) + '" target="_blank">WhatsApp</a></div>' +
-      '<div class="phone">' + esc((c.phones || []).join(', ')) + '</div>' : '') +
+      '<a class="wa" id="open-wa" href="' + esc(waUrl(c, phone)) + '" target="_blank">WhatsApp</a></div>' : '') + // 23.12: номер текстом не показываем
     (!state.srv2 ? '' : '<div class="rx-q">Хорошее предложение?</div><div class="rx"><button id="rx-up" class="' + (my > 0 ? 'on' : '') + '">👍 <span>' + (rc[0] || '') + '</span></button><button id="rx-down" class="' + (my < 0 ? 'on' : '') + '">👎 <span>' + (rc[1] || '') + '</span></button></div>') +
     '<div class="btns">' +
     (ku && mk !== 'kr' ? '<button class="btn" id="open-gv">' + (mk === 'us' ? '🇺🇸 ' : mk === 'eu' ? '🇪🇺 ' : '') + 'Проверить VIN в Google</button>' : '') +
