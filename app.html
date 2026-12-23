@@ -1930,7 +1930,7 @@ function openCar(id, gc) {
   // Проходные (и проверенные, и «со слов продавца») клиент смотрит только у нас: все фото и контакты здесь, ссылку на чужое объявление не даём.
   // Администратору ссылка нужна всегда — для перепроверки.
   var isAdm = !!(state.me && state.me.admin);
-  var showAd = c.url && (isAdm || (!phone && !isPass(c)));
+  var showAd = c.url && !c.gone && !c.locked && (isAdm || !phone); // 23.12: нет телефона — клиент звонит со страницы объявления (так решил Алексей)
   var passTextC = clientText(String(c.passText || '').replace(/^\s*проверить\s*:\s*/i, '')), commentC = clientText(c.comment);
   var equipC = String(c.equip || '').split(/\s*;\s*/).filter(function (x) { return x && !SERVICE_RX.test(x); }).map(function (x) { return x.replace(SRC_RX, '').trim(); }).join('; ');
   // скриншот из таможенной базы — последним в общей ленте фото (22.12)
