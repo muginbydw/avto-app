@@ -389,6 +389,7 @@
   .cl-c { cursor: pointer; } .cl-ph { width: 100%; height: 210px; object-fit: cover; border-radius: 12px; background: var(--bg2); display: block; margin-bottom: 8px; }
   .cl-prev { display: flex; justify-content: space-between; align-items: center; background: #f5b400; color: #222; border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; font-weight: 600; } .cl-prev button { border: 0; border-radius: 8px; padding: 8px 10px; background: rgba(0,0,0,.12); color: #222; font: inherit; }
   .co-in { width: 100%; box-sizing: border-box; }
+  .co-sws { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0; } .co-sw { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; } .co-sw input { width: 20px; height: 20px; margin: 0; flex: none; }
   .cusd { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--bg2); border: 1px solid rgba(46,160,67,.35); }
   .cusd .h { font-weight: 600; margin-bottom: 8px; } .cusd .kv { margin-top: 0; } .cusd .meta { margin-top: 8px; }
   .customs { margin-top: 10px; } .customs img { width: 100%; border-radius: 10px; display: block; margin-top: 6px; background: var(--bg2); }
@@ -1005,6 +1006,7 @@ function accessPing(force) {
     if (document.hidden || (!force && Date.now() - lastPing < 55000)) return;
     lastPing = Date.now();
     api({ action: 'ping' }, function (r) {
+      if (r && CL.d && r.error === 'client' && r.v && r.v !== CL.d.v) { clReload(); return; } // компания поменяла, что видно клиенту
       if (!r || !CL.d || r.ok || /^(client|net|rate|old|server|auth)$/.test(r.error || '')) return;
       CL.d = null; CL.open = ''; if (window.__pvIsOpen && window.__pvIsOpen()) window.__pvClose();
       if (r.error === 'client_closed') { showClientMsg(r); if (tg && tg.BackButton) tg.BackButton.hide(); } else location.reload();
@@ -1088,7 +1090,7 @@ function showBanned() {
   try { var hd = document.querySelector('#list header'); if (hd) hd.style.display = 'none'; } catch (e) {}
 }
 // ======================= Подписка «Компания» (22.12) =======================
-// Клиент компании: отдельный экран. Сервер присылает ему только разрешённые поля, цен и контактов в ответе нет.
+// Клиент компании: отдельный экран. Сервер присылает ему только разрешённые поля: price и phones есть в ответе, только если компания включила их для этого клиента.
 var CL = { d: null, prev: false, open: '' };
 function clName(c) { var g = String(c.gen || ''); return c.brand + ' ' + (g && g.toLowerCase().indexOf(String(c.model).toLowerCase()) === 0 ? g : c.model + (g ? ' ' + g : '')); }
 function clBadges(c) {
@@ -1117,6 +1119,23 @@ function showClient(d, prev) {
     api({}, function (r) { if (r && r.client) { var y = window.scrollY; CL.d = r; if (!CL.open) { clList(); window.scrollTo(0, y); } } else if (r && r.error && r.error !== 'net' && r.error !== 'rate' && r.error !== 'server') location.reload(); });
   }, 600000);
 }
+/** Права поменялись при открытом приложении: берём новый ответ и перерисовываем и список, и открытую карточку. */
+function clReload() {
+  api({}, function (r) {
+    if (!r || !r.client) { if (r && r.error && !/^(net|rate|server)$/.test(r.error)) location.reload(); return; }
+    var y = window.scrollY, it = CL.open ? r.items.filter(function (c) { return c.id === CL.open; })[0] : null;
+    CL.d = r; if (it) clCar(it); else clList(); window.scrollTo(0, y);
+  });
+}
+function clPrice(c) { return c.price == null ? '' : '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div>'; }
+function clCall(c, f) {
+  if (!c.phones) return ''; if (!c.phones.length) return '<div class="hint" style="margin-top:10px">Телефона продавца в объявлении нет, спросите у компании «' + esc(f.name) + '».</div>';
+  return c.phones.map(function (p) {
+    var t = 'Здравствуйте! Пишу по объявлению: ' + clName(c) + (c.year ? ', ' + c.year : '');
+    return '<div class="meta" style="margin-top:10px">Продавец: <b>' + esc(p) + '</b></div><div class="contact"><a class="call" href="tel:' + esc(p) + '" target="_blank">Позвонить</a>' +
+      '<button class="btn sec" data-clwa="https://wa.me/' + esc(p.replace(/\D/g, '')) + '?text=' + encodeURIComponent(t) + '">WhatsApp</button></div>';
+  }).join('');
+}
 function clList() {
   var d = CL.d, b = clBox(); CL.open = '';
   b.innerHTML = (CL.prev ? '<div class="cl-prev">Так видит ваш клиент <button id="cl-exit">✕ Закрыть</button></div>' : '') +
@@ -1125,7 +1144,7 @@ function clList() {
     '<div class="meta">Понравилась машина? Откройте её и нажмите «Хочу эту машину».</div></div>' +
     (d.items.length ? d.items.map(function (c, i) {
       return '<div class="card cl-c" data-cli="' + i + '">' + '<img class="cl-ph" loading="lazy" src="' + esc((c.photos || [])[0] || NOPHOTO) + '" alt="">' +
-        '<div class="title">' + esc(clName(c)) + '</div><div class="meta">' + esc(clMeta(c)) + '</div>' + clBadges(c) + (c.wanted ? ' <span class="badge b-ok">🙋 Заявка отправлена</span>' : '') + '</div>';
+        '<div class="title">' + esc(clName(c)) + '</div><div class="meta">' + esc(clMeta(c)) + '</div>' + clPrice(c) + clBadges(c) + (c.wanted ? ' <span class="badge b-ok">🙋 Заявка отправлена</span>' : '') + '</div>';
     }).join('') : '<div class="card"><div class="meta">Сейчас подходящих машин нет. Когда появится новая, бот пришлёт сообщение.</div></div>') +
     '<div class="card"><div class="btns">' + d.firms.filter(function (f, i) { return d.firms.map(function (x) { return x.url; }).indexOf(f.url) === i; }).map(clFirmBtn).join('') + '</div></div>';
   clBindFirm(b);
@@ -1150,11 +1169,12 @@ function clCar(c) {
   var ph = (c.photos || []).length ? c.photos : [NOPHOTO];
   b.innerHTML = (CL.prev ? '<div class="cl-prev">Так видит ваш клиент <button id="cl-exit">✕ Закрыть</button></div>' : '') + '<div class="card"><div class="gal">' +
     ph.map(function (u) { return '<div class="gi"><img' + (u === NOPHOTO ? ' class="nophoto"' : '') + ' src="' + esc(u) + '" onerror="this.parentNode.remove()" alt=""></div>'; }).join('') + '</div>' +
-    '<div class="title">' + esc(clName(c)) + '</div>' + clBadges(c) +
+    '<div class="title">' + esc(clName(c)) + '</div>' + clPrice(c) + clBadges(c) +
     '<div class="kv">' + kv.map(function (p) { return '<div>' + esc(p[0]) + '</div><div>' + esc(p[1]) + '</div>'; }).join('') + '</div>' +
-    (c.equip ? '<div class="note"><b>Комплектация:</b> ' + esc(c.equip) + '</div>' : '') +
-    '<div class="btns"><button class="btn" id="cl-want">' + (c.wanted ? '✅ Заявка отправлена' : '🙋 Хочу эту машину') + '</button>' + clFirmBtn(f) + '<button class="btn sec" id="cl-back">Назад к списку</button></div><div class="hint" id="cl-msg" style="margin-top:10px">Цену и условия сообщит ' + esc(f.name) + '.</div></div>';
+    (c.equip ? '<div class="note"><b>Комплектация:</b> ' + esc(c.equip) + '</div>' : '') + clCall(c, f) +
+    '<div class="btns"><button class="btn" id="cl-want">' + (c.wanted ? '✅ Заявка отправлена' : '🙋 Хочу эту машину') + '</button>' + clFirmBtn(f) + '<button class="btn sec" id="cl-back">Назад к списку</button></div><div class="hint" id="cl-msg" style="margin-top:10px">' + (c.price == null ? 'Цену и условия' : 'Условия покупки') + ' сообщит ' + esc(f.name) + '.</div></div>';
   window.scrollTo(0, 0); clBindFirm(b);
+  [].forEach.call(b.querySelectorAll('[data-clwa]'), function (x) { x.onclick = function () { openUrl(x.getAttribute('data-clwa')); }; });
   if ($('cl-exit')) $('cl-exit').onclick = clExit;
   $('cl-back').onclick = clBack;
   if (tg && tg.BackButton) { tg.BackButton.offClick(clBack); tg.BackButton.onClick(clBack); tg.BackButton.show(); }
@@ -1190,6 +1210,11 @@ function openCompany() {
   if (tg && tg.BackButton) { tg.BackButton.offClick(closeCar); tg.BackButton.onClick(closeCar); tg.BackButton.show(); }
   api({ action: 'co_home' }, function (r) { if (r && r.ok) { state.co = r; drawCompany(); } else { $('detail-body').innerHTML = '<div class="card cab"><div class="meta">Раздел пока недоступен. Попробуйте позже.</div><div class="btns"><button class="btn sec" id="back">Назад</button></div></div>'; $('back').onclick = closeCar; } });
 }
+/** Два выключателя: цены и контакты продавца. token пустой — форма новой ссылки. */
+function coShowBox(token, p, c) {
+  var one = function (k, on, t) { return '<label class="co-sw"><input type="checkbox" data-cosw="' + esc(token) + '" data-k="' + k + '"' + (on ? ' checked' : '') + '> ' + t + '</label>'; };
+  return '<div class="co-sws">' + one('p', p, 'Цены') + one('c', c, 'Контакты продавца') + '</div>';
+}
 function drawCompany(edit) {
   var d = state.co, p = d.profile || {}, need = !p.name, h = '<div class="card cab"><div class="title">👥 ' + (d.admin ? 'Мои собственные ссылки' : 'Мои клиенты') + '</div>';
   if (need || edit) h += '<div class="meta">Название и контакт увидит ваш клиент.</div><label class="rq-l">Название компании</label><input class="co-in" id="co-n" maxlength="50" value="' + esc(p.name) + '">' +
@@ -1199,6 +1224,7 @@ function drawCompany(edit) {
     '<label class="rq-l">Модель</label><select class="co-in" id="co-m">' + d.models.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + '</option>'; }).join('') + '</select>' +
     '<label class="rq-l">Поколение</label><select class="co-in" id="co-g"></select>' +
     '<label class="rq-l">Срок</label><select class="co-in" id="co-d"><option value="7">7 дней</option><option value="14" selected>14 дней</option><option value="30">30 дней</option></select>' +
+    '<label class="rq-l">Что видит клиент</label>' + coShowBox('', 0, 0) +
     '<div class="btns"><button class="btn" id="co-go">Создать ссылку</button></div>';
   var ls = d.links || [], live = ls.filter(function (l) { return l.st === 'open' || l.st === 'wait'; }), old = ls.filter(function (l) { return live.indexOf(l) < 0; });
   var firm = {}; (d.companies || []).forEach(function (f) { firm[f.id] = f; });
@@ -1207,6 +1233,7 @@ function drawCompany(edit) {
     return '<div class="cl"' + (l.token === d.created ? ' id="co-new"' : '') + '><b>' + esc(l.label) + '</b> <span class="meta">' + esc(l.model) + (l.years ? ', ' + esc(l.years.replace('-', '–')) : '') + '</span>' +
       '<div class="meta">' + (opened && dead ? '⛔ закрыт вместе с компанией' : CO_ST[l.st]) + ' · до ' + esc(l.until) + (l.who ? ' · ' + esc(l.who) : '') + (l.last ? ' · был ' + esc(l.last) : '') + (l.views ? ' · смотрел машин: ' + l.views : '') + '</div>' +
       (l.wants.length ? '<div class="meta">🙋 Хочет: ' + l.wants.map(function (w) { return '<button class="link" data-open="' + esc(w[0]) + '">' + esc(w[1]) + '</button>'; }).join(', ') + '</div>' : '') +
+      (opened ? '<div class="meta" style="margin-top:6px">Клиент видит:</div>' + coShowBox(l.token, l.p, l.c) : '') +
       (d.admin && !opened ? '<div class="btns"><button class="btn sec" data-coext="' + esc(l.token) + '">Открыть снова</button></div>' : '') +
       (opened ? '<div class="btns">' + (l.st === 'wait' ? '<button class="btn" data-cosend="' + esc(l.token) + '">Отправить ссылку</button><button class="btn sec" data-cocopy="' + esc(l.token) + '">Скопировать</button>' : '') +
         '<button class="btn sec" data-coview="' + esc(l.token) + '">Глазами клиента</button>' + (d.admin ? '<button class="btn sec" data-coext="' + esc(l.token) + '">Продлить</button>' : '') + '<button class="btn sec" data-coclose="' + esc(l.token) + '" style="color:var(--danger)">Закрыть</button></div>' : '') + '</div>';
@@ -1228,23 +1255,32 @@ function drawCompany(edit) {
   }
   h += '<h3>Открытые доступы (' + live.length + ')</h3>' + (live.length ? live.map(row).join('') : '<div class="meta">Пока никому не выдано.</div>') +
     (old.length ? '<details class="actd"><summary>Закрытые (' + old.length + ')</summary>' + old.map(row).join('') + '</details>' : '') +
-    '<div class="meta" style="margin-top:10px">Клиент не видит цену, контакты, VIN, госномер и город. Ссылка закрепляется за первым, кто её откроет. Объявления в интернете открыты для всех, поэтому полностью исключить, что клиент найдёт машину сам, нельзя.</div>' +
+    '<div class="meta" style="margin-top:10px">Цены и контакты продавца клиент видит, только если вы их включили; поменять можно в любой момент. VIN, госномер и город не видны никогда. С контактами клиент может договориться с продавцом без вас. Ссылка закрепляется за первым, кто её откроет. Объявления в интернете открыты для всех, поэтому полностью исключить, что клиент найдёт машину сам, нельзя.</div>' +
     '<div class="btns"><button class="btn sec" id="back">Назад к списку</button></div></div>';
   $('detail-body').innerHTML = h; $('back').onclick = closeCar;
   var upd = function (r) { if (r && r.ok) { state.co = r; drawCompany(); var n = $('co-new'); if (n) n.scrollIntoView({ block: 'center' }); } else coErr(r); };
   var keep = function (r) { var y = window.scrollY; if (r && r.ok) { state.co = r; state.cab = null; drawCompany(); window.scrollTo(0, y); } else coErr(r); };
   if ($('co-edit')) $('co-edit').onclick = function () { drawCompany(true); };
   if ($('co-ps')) $('co-ps').onclick = function () { api({ action: 'co_profile', name: $('co-n').value, phone: $('co-p').value }, upd); };
+  var sw = function (t, k) { var x = $('detail-body').querySelector('[data-cosw="' + t + '"][data-k="' + k + '"]'); return x && x.checked ? 1 : 0; };
   if ($('co-go')) {
     var gens = function () { var m = d.models[+$('co-m').value] || '', sp = m.indexOf(' '), g = gensFor(m.slice(0, sp), m.slice(sp + 1)) || []; $('co-g').innerHTML = '<option value="">Все поколения</option>' + g.map(function (x, i) { return '<option value="' + i + '">' + esc(genLabel(x)) + '</option>'; }).join(''); $('co-g').list = g; };
     gens(); $('co-m').onchange = gens;
     $('co-go').onclick = function () {
       if (!$('co-l').value.trim()) { coErr({ error: 'bad' }); return; }
       var gi = $('co-g').value, g = gi === '' ? null : $('co-g').list[+gi];
-      api({ action: 'co_new', label: $('co-l').value, m: $('co-m').value, y1: g ? g[1] : '', y2: g ? g[2] : '', days: $('co-d').value }, upd);
+      api({ action: 'co_new', label: $('co-l').value, m: $('co-m').value, y1: g ? g[1] : '', y2: g ? g[2] : '', days: $('co-d').value, p: sw('', 'p'), c: sw('', 'c') }, upd);
     };
   }
   var each = function (a, fn) { [].forEach.call($('detail-body').querySelectorAll('[' + a + ']'), function (b) { b.onclick = function () { fn(b.getAttribute(a), b); }; }); };
+  [].forEach.call($('detail-body').querySelectorAll('[data-cosw]'), function (x) {
+    var t = x.getAttribute('data-cosw'); if (!t) return;
+    x.onchange = function () {
+      var both = $('detail-body').querySelectorAll('[data-cosw="' + t + '"]'), y = window.scrollY;
+      var p = sw(t, 'p'), c = sw(t, 'c'); [].forEach.call(both, function (b) { b.disabled = true; });
+      api({ action: 'co_show', token: t, p: p, c: c }, function (r) { if (r && r.ok) keep(r); else { drawCompany(); window.scrollTo(0, y); coErr(r); } });
+    };
+  });
   each('data-cocopy', function (t, b) { copyText(coLink(t), function () { b.textContent = '✓ Скопировано'; }); });
   each('data-cosend', function (t) {
     var l = ls.filter(function (x) { return x.token === t; })[0], text = 'Подбор авто: ' + l.model + '. Откройте ссылку в Telegram, доступ до ' + l.until + '.';
@@ -1376,7 +1412,7 @@ function reqSub() {
     '<select id="req-m" disabled>' + models.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + '</option>'; }).join('') + '</select>' +
     '<div class="hint" style="margin:8px 0 0">Тариф действует на все поколения и рестайлинги модели. Ограничить поколением (необязательно):</div>' +
     '<select id="req-g" disabled></select></label>' +
-    (d.co ? '<label class="req-o"><input type="radio" name="rt" value="co"> <b>Компания</b>' + priceTag(d.co.price) + '<br><span>Для тех, кто пригоняет авто для клиентов. Весь каталог и личные ссылки на модель для ' + esc(d.co.slots) + ' клиентов. Клиенты не видят цены и контакты продавцов</span></label>' : '') +
+    (d.co ? '<label class="req-o"><input type="radio" name="rt" value="co"> <b>Компания</b>' + priceTag(d.co.price) + '<br><span>Для тех, кто пригоняет авто для клиентов. Весь каталог и личные ссылки на модель для ' + esc(d.co.slots) + ' клиентов. Для каждого клиента вы сами решаете, показывать ли цены и контакты продавцов</span></label>' : '') +
     reqContactBlock() +
     '<button id="req-go" class="req-b">Далее: способ оплаты</button>' +
     '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div></div>';
