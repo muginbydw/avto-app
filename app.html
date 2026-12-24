@@ -2206,9 +2206,11 @@ function drawCabinet() {
   h += '<h3>🔔 Уведомления о новых проходных</h3>' +
     '<label class="ck"><input type="radio" name="nf" value="all"' + (!nf ? ' checked' : '') + '>Все машины моего тарифа</label>' +
     '<label class="ck"><input type="radio" name="nf" value="sel"' + (sel.length ? ' checked' : '') + '>Только выбранные модели</label>' +
-    '<div id="nf-models" style="padding-left:24px' + (sel.length ? '' : ';display:none') + '">' + (d.models || []).map(function (m) {
+    // 24.12: список моделей свёрнут по умолчанию, отметки при сворачивании сохраняются
+    '<div id="nf-models" style="padding-left:24px' + (sel.length ? '' : ';display:none') + '"><details class="actd" id="nf-det"><summary id="nf-sum">Модели: выбрано ' +
+      (d.models || []).filter(function (m) { return sel.indexOf(m.toLowerCase()) >= 0; }).length + ' из ' + (d.models || []).length + '</summary>' + (d.models || []).map(function (m) {
       return '<label class="ck"><input type="checkbox" value="' + esc(m) + '"' + (sel.indexOf(m.toLowerCase()) >= 0 ? ' checked' : '') + '>' + esc(m) + '</label>';
-    }).join('') + '</div>' +
+    }).join('') + '</details></div>' +
     '<label class="ck"><input type="radio" name="nf" value="off"' + (off ? ' checked' : '') + '>Выключить уведомления</label>' +
     '<button class="btn" id="nf-save" style="margin-top:6px">Сохранить</button><div class="hint" id="nf-msg" style="margin-top:4px"></div>';
   var subs = d.subs || [];
@@ -2280,7 +2282,8 @@ function drawCabinet() {
   $('back').onclick = closeCar;
   if ($('co-open')) $('co-open').onclick = openCompany;
   if ($('trial-link')) $('trial-link').onclick = function () { var b = this; copyText(b.getAttribute('data-copy'), function () { b.textContent = '✓ Ссылка скопирована'; setTimeout(function () { b.textContent = '📋 Скопировать тестовую ссылку'; }, 2000); }); };
-  [].forEach.call(document.getElementsByName('nf'), function (r) { r.onchange = function () { $('nf-models').style.display = r.value === 'sel' && r.checked ? '' : 'none'; }; });
+  [].forEach.call(document.getElementsByName('nf'), function (r) { r.onchange = function () { $('nf-models').style.display = r.value === 'sel' && r.checked ? '' : 'none'; if (r.value === 'sel' && r.checked && $('nf-det') && !$('nf-models').querySelector('input:checked')) $('nf-det').open = true; }; });
+  if ($('nf-det')) $('nf-det').onchange = function () { var all = $('nf-det').querySelectorAll('input[type=checkbox]'), on = $('nf-det').querySelectorAll('input:checked'); $('nf-sum').textContent = 'Модели: выбрано ' + on.length + ' из ' + all.length; };
   $('nf-save').onclick = function () {
     var v = document.querySelector('input[name=nf]:checked').value, val = v === 'off' ? 'выкл' : '';
     if (v === 'sel') { val = [].map.call($('nf-models').querySelectorAll('input:checked'), function (x) { return x.value; }).join('; '); if (!val) { $('nf-msg').textContent = 'Отметьте хотя бы одну модель.'; return; } }
