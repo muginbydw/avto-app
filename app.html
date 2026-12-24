@@ -124,7 +124,11 @@
   /* 24.12: в форме оплаты короткие значения (USDT, TRC20, суммы, номер карты) не разрываются; адрес кошелька переносится без дефисов */
   .pay, .pay * { -webkit-hyphens: manual; hyphens: manual; }
   .pay b, .pay .nw { white-space: nowrap; }
-  .pay .pay-addr { white-space: normal; word-break: break-all; overflow-wrap: anywhere; font-size: 15px; letter-spacing: 0; }
+  .pay-loc { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(46,160,67,.12); }
+.pay-loc-l { font-size: 13px; opacity: .8; }
+.pay-loc-v { font-size: 26px; font-weight: 800; line-height: 1.2; }
+.pay-loc-c { font-size: 13px; font-weight: 600; margin: 2px 0 4px; }
+.pay .pay-addr { white-space: normal; word-break: break-all; overflow-wrap: anywhere; font-size: 15px; letter-spacing: 0; }
   .pay .hint { margin: 4px 0 10px; }
 
   .gal img { cursor: zoom-in; } .gal img.nophoto { cursor: default; }
@@ -1487,6 +1491,11 @@ function payBlock(r) {
       shown = '<b class="pay-num">' + esc(num.replace(/(\d{4})(?=\d)/g, '$1 ')) + '</b>' + (rest ? '<div class="meta">Получатель: ' + esc(rest) + '</div>' : '');
       copy = num;
     }
+    // 24.12: главное — сумма в местной валюте по курсу нацбанка; доллары и курс мельче под ней
+    var fx = (p.fx || {})[id === 'card' ? 'byn' : 'kgs'];
+    if (fx && val) shown = '<div class="pay-loc"><div class="pay-loc-l">К переводу</div><div class="pay-loc-v nw">' + esc(fx.sum) + ' ' + (id === 'card' ? 'BYN' : 'KGS') + '</div>' +
+      '<div class="pay-loc-c">Переводите в ' + (id === 'card' ? 'белорусских рублях' : 'кыргызских сомах') + '.</div>' +
+      '<div class="meta">' + esc(p.sum) + ' по курсу ' + (id === 'card' ? 'НБ РБ' : 'НБ КР') + ' ' + esc(fx.rate) + ' на ' + esc(fx.date) + '</div></div>' + shown;
     if (/^card/.test(id) && val) shown += '<div class="meta" style="margin-top:6px">ℹ️ Комиссию за перевод оплачивает клиент. На карту должна прийти полная сумма тарифа.</div>'; // 24.12
     return '<div class="pay-m" data-pm="' + id + '"><div class="pay-v">' + (val ? shown : 'Реквизиты появятся позже. Напишите администратору, он подскажет, куда перевести.') + '</div>' +
       (val ? '<button class="cp" data-copy="' + esc(copy) + '" data-what="реквизиты" aria-label="Скопировать">' + CP_ICON + '</button>' : '') + '</div>';
@@ -1498,7 +1507,7 @@ function payBlock(r) {
     (p.card_kg ? '<button class="pay-opt" data-pt="card_kg"><span class="pay-i">💳</span><span><b>Карта Кыргызстана</b><small>перевод на кыргызскую карту</small></span><span class="pay-go">›</span></button>' : '') +
     (cr ? '<button class="pay-opt" data-pt="crypto"><span class="pay-i">🪙</span><span><b>Криптовалюта</b><small><span class="nw">' + esc(cr.coin) + '</span> в сети <span class="nw">' + esc(cr.net) + '</span></small></span><span class="pay-go">›</span></button>' : '') + '</div>' +
     '<div id="pay-s2" style="display:none"><div class="pay-sel"><span id="pay-sel-t"></span><button id="pay-chg">Изменить</button></div>' +
-    '<div class="pay-st1">1. Переведите ' + (p.sum ? '<b>' + esc(p.sum) + '</b>' : 'сумму по тарифу') + ' по реквизитам:</div>' +
+    '<div class="pay-st1">1. Переведите <span id="pay-amt">' + (p.sum ? '<b class="nw">' + esc(p.sum) + '</b>' : 'сумму по тарифу') + '</span> по реквизитам:</div>' +
     row('card', p.card) + (p.card_kg ? row('card_kg', p.card_kg) : '') + row('crypto', p.crypto) +
     '<div class="pay-st1">2. В комментарии к переводу укажите номер заявки <b>' + esc(r.num) + '</b>.</div>' +
     '<div class="pay-st1">3. Прикрепите фото или скриншот чека:</div>' +
@@ -1512,6 +1521,8 @@ function bindPay(r) {
     if (!t) return;
     $('pay-sel-t').innerHTML = t === 'card' ? '💳 <b>Карта Беларуси</b>' : t === 'card_kg' ? '💳 <b>Карта Кыргызстана</b>' : '🪙 <b>Криптовалюта</b>' + (cryptoParts((r.pay || {}).crypto) ? ' · ' + esc(cryptoParts(r.pay.crypto).coin + ' ' + cryptoParts(r.pay.crypto).net) : '');
     Array.prototype.forEach.call(document.querySelectorAll('.pay-m'), function (x) { x.classList.toggle('on', x.getAttribute('data-pm') === t); });
+    var P = r.pay || {}, fx = t === 'card' ? (P.fx || {}).byn : t === 'card_kg' ? (P.fx || {}).kgs : null;
+    if ($('pay-amt')) $('pay-amt').innerHTML = fx ? '<b class="nw">' + esc(fx.sum) + ' ' + (t === 'card' ? 'BYN' : 'KGS') + '</b>' : P.sum ? '<b class="nw">' + esc(P.sum) + '</b>' : 'сумму по тарифу';
   };
   Array.prototype.forEach.call(document.querySelectorAll('.pay-opt'), function (b) { b.onclick = function () { pick(b.getAttribute('data-pt')); }; });
   if ($('pay-chg')) $('pay-chg').onclick = function () { if (!$('pay-chk').classList.contains('done')) pick(''); };
