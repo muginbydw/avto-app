@@ -191,6 +191,7 @@
   .tz { background: var(--card, rgba(127,127,127,.12)); border-radius: 14px; overflow: hidden; }
   .tz img { width: 100%; height: 100px; object-fit: cover; display: block; }
   .tz-b { padding: 7px 8px 9px; } .tz-t { font-weight: 700; font-size: 13px; } .tz-p { font-weight: 700; color: #15803d; font-size: 14px; } .tz-m { font-size: 12px; opacity: .7; } .tz-lock { font-size: 11px; opacity: .6; margin-top: 4px; }
+  .rq-exp { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(229,57,53,.1); font-size: 14px; line-height: 1.4; }
   .rq-back { border: 0; background: none; color: var(--link); font: inherit; font-size: 15px; padding: 4px 0 10px; }
   .rq-ct { margin: 14px 0; padding: 12px; border-radius: 14px; background: var(--card, rgba(127,127,127,.12)); font-size: 14px; display: grid; gap: 8px; }
   .rq-ct-h { font-weight: 700; font-size: 14px; }
@@ -483,7 +484,7 @@ var $ = function (id) { return document.getElementById(id); };
 var state = { cars: [], sort: 'new', fav: {}, onlyFav: false };
 // п. 4 (22.12): приложение открывается там, где его закрыли или свернули (если прошло не больше 30 минут)
 var RESUME = null;
-try { var rs0 = JSON.parse(localStorage.getItem('resume') || 'null'); if (rs0 && Date.now() - rs0.t < 30 * 60000 && !/[?&](car|pv)=/.test(location.search) && !/^c/.test((window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.start_param) || '')) RESUME = rs0; } catch (e) {}
+try { var rs0 = JSON.parse(localStorage.getItem('resume') || 'null'); if (rs0 && Date.now() - rs0.t < 30 * 60000 && !/[?&](car|pv|renew)=/.test(location.search) && !/^c/.test((window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.start_param) || '')) RESUME = rs0; } catch (e) {}
 function saveResume() {
   try {
     if (!state.loaded) return;
@@ -749,7 +750,7 @@ function startScene(cv) {
 (function splash() {
   var sp = document.getElementById('splash');
   if (/script\.google|googleusercontent/.test(location.host)) { sp.classList.add('hidden'); goFull(); return; } // внутри Apps Script — без заставки
-  if (/[?&](car|pv)=/.test(location.search)) { sp.classList.add('hidden'); goFull(); return; } // из уведомления — сразу карточка, без заставки
+  if (/[?&](car|pv|renew)=/.test(location.search)) { sp.classList.add('hidden'); goFull(); return; } // из уведомления — сразу карточка, без заставки
   // 22.12: заставка показывается при каждом запуске; место, где были, восстанавливается за ней (после «Открыть каталог»)
   sp.classList.remove('hidden');
   // живая картинка из настоящих кадров (zastavka.webp); нарисованная анимация — только если картинка не загрузилась
@@ -1042,7 +1043,7 @@ function applyData(d, first) {
     state.loaded = true; favRefresh(); refresh();
     var cm = location.search.match(/[?&]car=([^&]+)/), sc = shareCarId();
     var pv = location.search.match(/[?&]pv=(\d+)/);
-    if (pv && state.me.admin) openPreview(pv[1]); else if (cm) openCar(decodeURIComponent(cm[1])); else if (sc) openCar(sc); else if (RESUME) applyResume(RESUME);
+    if (/[?&]renew=1/.test(location.search) && !state.me.admin) openRenew(); else if (pv && state.me.admin) openPreview(pv[1]); else if (cm) openCar(decodeURIComponent(cm[1])); else if (sc) openCar(sc); else if (RESUME) applyResume(RESUME);
     setInterval(poll, 120000);
     return;
   }
@@ -1058,7 +1059,7 @@ function applyData(d, first) {
 }
 // Тихое обновление каталога, пока приложение открыто: новые карточки добавляются сами
 function poll() {
-  if (document.hidden) return;
+  if (document.hidden || (state.req && state.req.renew)) return; // 24.12: на экране продления каталог не перерисовываем
   api({}, function (d) { if (d && d.ok && d.cars) applyData(d, false); });
 }
 var beep = null;
@@ -1332,7 +1333,8 @@ function reqHome() {
     '<div class="rq-q">Что вас интересует?</div>' +
     '<button class="rq-c" id="rq-sub"><span class="rq-i">🔓</span><span><b>Подписка на каталог</b>' + (d.co && d.co.one ? ' <span class="ptag">от ' + esc(d.co.one) + ' / 30 дней</span>' : '') + '<i>Все проходные машины с фото, VIN, госномером и контактами продавца. Уведомления о новых проходных по вашим моделям.</i></span><span class="rq-ar">›</span></button>' +
     '<button class="rq-c" id="rq-top"><span class="rq-i">⭐</span><span><b>Разместить объявление в ТОП</b>' + (d.co && d.co.top ? ' <span class="ptag">' + esc(d.co.top) + ' / 10 дней</span>' : '') + '<i>Ваша машина первой в каталоге на 10 дней. Её видят все подписчики, статистика просмотров в кабинете.</i></span><span class="rq-ar">›</span></button>';
-  if (d.trial === 'active') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробный доступ ещё идёт. После оплаты подписки откроются контакты продавцов.</div>');
+  if (d.expired) h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-exp">⏳ Ваша подписка закончилась <b>' + esc(d.expired) + '</b>. Оформите её снова: доступ откроется, как только администратор подтвердит оплату.</div><div class="rq-q">Что вас интересует?</div>');
+  else if (d.trial === 'active') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробный доступ ещё идёт. После оплаты подписки откроются контакты продавцов.</div>');
   else if (d.trial !== 'used') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><button class="rq-c rq-try" id="rq-try"><span class="rq-i">🧪</span><span><b>Попробовать бесплатно 10 минут</b><i>Весь каталог проходных с фото, VIN и проверками. Контакты продавцов — после подписки.</i></span></button>');
   else h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробные 10 минут уже использованы. Оформите подписку, чтобы видеть контакты продавцов.</div>');
   // 24.12: сначала предложения с фото, потом список моделей с количеством
@@ -1360,6 +1362,15 @@ function favShareHtml(c) {
 }
 // п. 10 (22.12): пробный доступ — полоса с остатком времени; по окончании показываем выбор подписки
 var trialTimer = null;
+// 24.12: продление подписки из кабинета и из напоминания бота (?renew=1)
+function openRenew() {
+  api({ action: 'renewinfo' }, function (r) {
+    if (!r || !r.renew) { if (tg && tg.showAlert) tg.showAlert('Не удалось открыть продление. Попробуйте позже или напишите администратору.'); return; }
+    if (state.openId || $('detail') && !$('detail').classList.contains('hidden')) try { closeCar(); } catch (e) {}
+    showRequest(r); reqSub();
+  });
+}
+function renewBack() { location.href = location.pathname; }
 function subFromTrial() {
   api({ action: 'subinfo' }, function (r) {
     if (r && r.error === 'no_access') { if (state.openId) closeCar(); showRequest(r); reqSub(); return; }
@@ -1409,8 +1420,8 @@ function reqSub() {
     '<div class="meta">' + esc([pv.year, pv.km ? fmt(pv.km) + ' км' : '', pv.engine, pv.city].filter(Boolean).join(' · ')) + '</div>' + badge(pv) +
     '<div class="meta" style="margin-top:8px">С вами поделились этой машиной. Чтобы увидеть все фото, госномер, VIN и контакты продавца, оформите подписку.</div></div>';
   $('cards').innerHTML = '<div class="msg req">' + reqBack() + pre +
-    '<div class="req-t">🔓 Подписка на каталог</div>' +
-    '<div class="req-s">Выберите тариф. Срок любого тарифа 30 дней.</div>' +
+    '<div class="req-t">' + (d.renew ? '💳 Продление подписки' : '🔓 Подписка на каталог') + '</div>' +
+    (d.renew ? '<div class="req-s">Сейчас подписка действует до <b>' + esc(d.renew) + '</b>. После оплаты 30 дней добавятся к оставшемуся сроку.</div>' : '<div class="req-s">Выберите тариф. Срок любого тарифа 30 дней.</div>') +
     '<label class="req-o"><input type="radio" name="rt" value="all" checked> <b>Всё включено</b>' + priceTag(d.co && d.co.all) + '<br><span>все объявления всех марок</span></label>' +
     '<label class="req-o"><input type="radio" name="rt" value="one"> <b>Одна модель</b>' + priceTag(d.co && d.co.one) + '<br><span>объявления только выбранной модели</span>' +
     '<select id="req-m" disabled>' + models.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + '</option>'; }).join('') + '</select>' +
@@ -1421,7 +1432,7 @@ function reqSub() {
     '<button id="req-go" class="req-b">Далее: способ оплаты</button>' +
     '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div></div>';
   window.scrollTo(0, 0);
-  if ($('rq-back')) $('rq-back').onclick = reqHome;
+  if ($('rq-back')) $('rq-back').onclick = state.req.renew ? renewBack : reqHome;
   bindPhone();
   function fillGens() {
     var m = models[+$('req-m').value] || '', sp = m.indexOf(' '), list = gensFor(m.slice(0, sp), m.slice(sp + 1)) || [];
@@ -1542,7 +1553,7 @@ function reqTop() {
     '<div class="hint" style="text-align:center;margin-top:8px">Администратор свяжется с вами, расскажет условия и поставит машину в ТОП.</div></div>' +
     '<div id="tp-man" style="display:none"></div></div>';
   window.scrollTo(0, 0);
-  if ($('rq-back')) $('rq-back').onclick = reqHome;
+  if ($('rq-back')) $('rq-back').onclick = state.req.renew ? renewBack : reqHome;
   bindPhone();
   var mode = function (m) {
     $('tp-m1').classList.toggle('on', !m); $('tp-m2').classList.toggle('on', !!m);
@@ -2270,6 +2281,8 @@ function drawCabinet() {
   h += '<div class="kv"><div>Тариф</div><div>' + esc(d.tariff || '—') + '</div>' +
     '<div>Подписка до</div><div>' + esc(d.until || (d.admin ? 'бессрочно' : '—')) + '</div>' +
     (d.daysLeft != null ? '<div>Осталось</div><div><b>' + d.daysLeft + ' дн.</b></div>' : '') + '</div>';
+  // 24.12: продлить подписку можно заранее, новый срок добавляется к оставшемуся
+  if (!d.admin && d.until && !(state.me && state.me.trial)) h += '<div class="btns"><button class="btn" id="cab-renew">💳 Продлить подписку</button></div>';
   if (d.admin || (state.me && state.me.company)) h += '<div class="btns"><button class="btn" id="co-open">' + (d.admin ? '🏢 Компании и их клиенты' : '👥 Мои клиенты: дать доступ') + '</button></div>';
   // уведомления
   var nf = String(d.notif || '').trim(), off = /^(выкл|off|нет)$/i.test(nf), sel = !off && nf ? nf.toLowerCase().split(';').map(function (x) { return x.trim(); }) : [];
@@ -2351,6 +2364,7 @@ function drawCabinet() {
   $('detail-body').innerHTML = h;
   $('back').onclick = closeCar;
   if ($('co-open')) $('co-open').onclick = openCompany;
+  if ($('cab-renew')) $('cab-renew').onclick = openRenew;
   if ($('trial-link')) $('trial-link').onclick = function () { var b = this; copyText(b.getAttribute('data-copy'), function () { b.textContent = '✓ Ссылка скопирована'; setTimeout(function () { b.textContent = '📋 Скопировать тестовую ссылку'; }, 2000); }); };
   [].forEach.call(document.getElementsByName('nf'), function (r) { r.onchange = function () { $('nf-models').style.display = r.value === 'sel' && r.checked ? '' : 'none'; if (r.value === 'sel' && r.checked && $('nf-det') && !$('nf-models').querySelector('input:checked')) $('nf-det').open = true; }; });
   if ($('nf-det')) $('nf-det').onchange = function () { var all = $('nf-det').querySelectorAll('input[type=checkbox]'), on = $('nf-det').querySelectorAll('input:checked'); $('nf-sum').textContent = 'Модели: выбрано ' + on.length + ' из ' + all.length; };
