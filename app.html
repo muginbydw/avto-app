@@ -1372,7 +1372,7 @@ function reqSub() {
     '<select id="req-m" disabled>' + models.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + '</option>'; }).join('') + '</select>' +
     '<div class="hint" style="margin:8px 0 0">Тариф действует на все поколения и рестайлинги модели. Ограничить поколением (необязательно):</div>' +
     '<select id="req-g" disabled></select></label>' +
-    (d.co ? '<label class="req-o"><input type="radio" name="rt" value="co"> <b>Компания</b>' + priceTag(d.co.price) + '<br><span>для тех, кто пригоняет авто: весь каталог и личные ссылки на модель для ' + esc(d.co.slots) + ' клиентов. Клиенты не видят цены и контакты продавцов</span></label>' : '') +
+    (d.co ? '<label class="req-o"><input type="radio" name="rt" value="co"> <b>Компания</b>' + priceTag(d.co.price) + '<br><span>Для тех, кто пригоняет авто для клиентов. Весь каталог и личные ссылки на модель для ' + esc(d.co.slots) + ' клиентов. Клиенты не видят цены и контакты продавцов</span></label>' : '') +
     reqContactBlock() +
     '<button id="req-go" class="req-b">Далее: способ оплаты</button>' +
     '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div></div>';
