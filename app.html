@@ -1287,8 +1287,9 @@ function reqHome() {
   if (d.trial === 'active') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробный доступ ещё идёт. После оплаты подписки откроются контакты продавцов.</div>');
   else if (d.trial !== 'used') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><button class="rq-c rq-try" id="rq-try"><span class="rq-i">🧪</span><span><b>Попробовать бесплатно 10 минут</b><i>Весь каталог проходных с фото, VIN и проверками. Контакты продавцов — после подписки.</i></span></button>');
   else h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробные 10 минут уже использованы. Оформите подписку, чтобы видеть контакты продавцов.</div>');
-  if (bm.length) h += '<div class="rq-q2">Сейчас в каталоге</div><div class="rq-bm">' + bm.map(function (x) { return '<span>' + esc(x[0]) + ' <b>' + x[1] + '</b></span>'; }).join('') + '</div>';
+  // 24.12: сначала предложения с фото, потом список моделей с количеством
   if (tz.length) h += '<div class="rq-q2">Свежие проходные</div><div class="tz-g">' + tz.map(reqCarCard).join('') + '</div>';
+  if (bm.length) h += '<div class="rq-q2">Сейчас в каталоге</div><div class="rq-bm">' + bm.map(function (x) { return '<span>' + esc(x[0]) + ' <b>' + x[1] + '</b></span>'; }).join('') + '</div>';
   h += '<div class="req-id">Ваш ID: ' + esc(d.user && d.user.id) + '</div>' + admBtn('Есть вопрос? Написать администратору') + '</div>';
   $('cards').innerHTML = h; window.scrollTo(0, 0);
   $('rq-sub').onclick = reqSub; $('rq-top').onclick = reqTop;
