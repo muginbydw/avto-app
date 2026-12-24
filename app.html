@@ -334,6 +334,10 @@
   #cards .card:not(.tcard) { position: relative; } #cards .card .body { padding-right: 30px; }
   .fstar.lfav { position: absolute; right: 2px; bottom: 2px; }
   .galw { position: relative; } .galw .gal { margin-bottom: 10px; }
+  /* 24.12: листание фото в карточке мышью и клавиатурой (веб и ПК); на телефоне — свайп */
+  .gnav { display: none; position: absolute; top: 130px; transform: translateY(-50%); z-index: 3; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; font-size: 26px; line-height: 36px; padding: 0; cursor: pointer; }
+  .gnav.gp { left: 8px; } .gnav.gn { right: 8px; } .gnav:disabled { opacity: .25; cursor: default; }
+  @media (hover: hover) and (pointer: fine) { .gnav { display: block; } .gal { cursor: grab; } .gal.drag { cursor: grabbing; scroll-snap-type: none; } .gal.drag img { pointer-events: none; } }
   .fstar.gfav { position: absolute; z-index: 3; right: 8px; top: 8px; width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,.45); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .fstar.gfav.on { color: #ffd43b; }
   /* «Позвонить» и WhatsApp — разных цветов (п. 13) */
@@ -1974,7 +1978,7 @@ function openCar(id, gc) {
   if (!gph.length && !c.preview) gph = [NOPHOTO];
   $('detail-body').innerHTML = '<div class="card">' +
     (gph.length && !c.preview ? '<div class="galw">' + favStar(c.id, 'gfav') : '') +
-    (gph.length ? '<div class="gal">' + gph.map(function (u) { var cus = u === c.customs, np = u === NOPHOTO; return '<div class="gi' + (cus ? ' cus' : '') + '"><img loading="' + (u === gph[0] ? 'eager' : 'lazy') + '"' + (cus ? ' class="pano" alt="Проверка по таможенной базе"' : np ? ' class="nophoto" alt="Нет фото"' : ' alt=""') + ' src="' + esc(u) + '" onerror="this.parentNode.remove()"></div>'; }).join('') + '</div>' + (c.preview ? '' : '</div>') : '') +
+    (gph.length ? '<div class="gal">' + gph.map(function (u) { var cus = u === c.customs, np = u === NOPHOTO; return '<div class="gi' + (cus ? ' cus' : '') + '"><img loading="' + (u === gph[0] ? 'eager' : 'lazy') + '"' + (cus ? ' class="pano" alt="Проверка по таможенной базе"' : np ? ' class="nophoto" alt="Нет фото"' : ' alt=""') + ' src="' + esc(u) + '" onerror="this.parentNode.remove()"></div>'; }).join('') + '</div>' + (c.preview ? '' : (gph.length > 1 ? '<button class="gnav gp" aria-label="Предыдущее фото">‹</button><button class="gnav gn" aria-label="Следующее фото">›</button>' : '') + '</div>') : '') +
     '<div class="row between" style="align-items:flex-start"><div class="title">' + esc(name(c)) + '</div>' +
     '<div class="price">' + (c.oldPrice && c.price && c.oldPrice > c.price ? '<s class="oldp">' + fmt(c.oldPrice) + ' $</s>' : '') + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') +
       (c.oldPrice && c.price && c.oldPrice > c.price ? '<span class="drop">↓ −' + fmt(c.oldPrice - c.price) + ' $</span>' : '') + '</div></div>' +
@@ -2580,6 +2584,48 @@ load();
   img.addEventListener('dblclick', function () { if (sc > 1) reset(); else { sc = 2.5; apply(true); } });
   pv.addEventListener('wheel', function (e) { e.preventDefault(); sc = Math.max(1, Math.min(5, sc * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); clampPan(); apply(false); }, { passive: false });
   document.addEventListener('keydown', function (e) { if (!pv.classList.contains('on')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+})();
+</script>
+<script>
+// 24.12: листание фото прямо в карточке: стрелки, клавиши ← →, перетаскивание мышью; свайп на телефоне работает как раньше
+(function () {
+  function step(g) { var it = g.querySelector('.gi'); return it ? it.getBoundingClientRect().width + 6 : g.clientWidth; }
+  function upd(w) { var g = w.querySelector('.gal'), p = w.querySelector('.gp'), n = w.querySelector('.gn'); if (!g || !p) return; p.disabled = g.scrollLeft < 4; n.disabled = g.scrollLeft + g.clientWidth >= g.scrollWidth - 4; }
+  function go(w, d) { var g = w.querySelector('.gal'); if (!g) return; g.scrollBy({ left: d * step(g), behavior: 'smooth' }); setTimeout(function () { upd(w); }, 350); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.gnav'); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); go(b.parentNode, b.classList.contains('gn') ? 1 : -1);
+  }, true);
+  document.addEventListener('scroll', function (e) { var g = e.target; if (g && g.classList && g.classList.contains('gal') && g.parentNode.classList.contains('galw')) upd(g.parentNode); }, true);
+  new MutationObserver(function () { var w = document.querySelector('#detail .galw'); if (w && !w.dataset.nav) { w.dataset.nav = '1'; setTimeout(function () { upd(w); }, 50); } }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var pv = document.getElementById('pv'); if (pv && pv.classList.contains('on')) return;
+    var det = document.getElementById('detail'); if (!det || det.classList.contains('hidden')) return;
+    if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+    var w = det.querySelector('.galw'); if (!w) return;
+    e.preventDefault(); go(w, e.key === 'ArrowRight' ? 1 : -1);
+  });
+  // перетаскивание мышью; короткое нажатие без движения по-прежнему открывает фото на весь экран
+  var drag = null;
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    var g = e.target.closest && e.target.closest('#detail .gal'); if (!g) return;
+    drag = { g: g, x: e.clientX, s: g.scrollLeft, moved: false };
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!drag) return; var dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; drag.g.classList.add('drag'); }
+    if (drag.moved) drag.g.scrollLeft = drag.s - dx;
+  });
+  document.addEventListener('pointerup', function () {
+    if (!drag) return; var d = drag; drag = null;
+    if (!d.moved) return;
+    d.g.classList.remove('drag');
+    var st = step(d.g), i = Math.round(d.g.scrollLeft / st); d.g.scrollTo({ left: i * st, behavior: 'smooth' });
+    var block = function (ev) { ev.stopPropagation(); ev.preventDefault(); document.removeEventListener('click', block, true); };
+    document.addEventListener('click', block, true); setTimeout(function () { document.removeEventListener('click', block, true); }, 50);
+  });
 })();
 </script>
 </body>
