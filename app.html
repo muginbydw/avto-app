@@ -120,7 +120,11 @@
   .pay-tabs button.on { background: var(--btn, #2481cc); color: #fff; border-color: transparent; }
   .pay-m { display: none; align-items: center; gap: 8px; padding: 10px; border-radius: 10px; background: var(--bg); margin-bottom: 8px; }
   .pay-m.on { display: flex; }
-  .pay-v { flex: 1; font-size: 15px; word-break: break-all; white-space: pre-wrap; }
+  .pay-v { flex: 1; min-width: 0; font-size: 15px; word-break: normal; overflow-wrap: anywhere; white-space: pre-wrap; }
+  /* 24.12: в форме оплаты короткие значения (USDT, TRC20, суммы, номер карты) не разрываются; адрес кошелька переносится без дефисов */
+  .pay, .pay * { -webkit-hyphens: manual; hyphens: manual; }
+  .pay b, .pay .nw { white-space: nowrap; }
+  .pay .pay-addr { white-space: normal; word-break: break-all; overflow-wrap: anywhere; font-size: 15px; letter-spacing: 0; }
   .pay .hint { margin: 4px 0 10px; }
 
   .gal img { cursor: zoom-in; } .gal img.nophoto { cursor: default; }
@@ -1460,8 +1464,8 @@ function payBlock(r) {
     if (id === 'crypto') {
       if (!cr) return '<div class="pay-m" data-pm="crypto"><div class="pay-v">Реквизиты появятся позже. Напишите администратору, он подскажет, куда перевести.</div></div>';
       return '<div class="pay-m" data-pm="crypto"><div class="pay-v"><div>Монета: <b>' + esc(cr.coin) + '</b></div><div>Сеть: <b>' + esc(cr.net) + '</b></div>' +
-        '<div class="meta" style="margin-top:4px">Адрес кошелька:</div><b class="pay-num">' + esc(cr.addr) + '</b>' +
-        '<div class="meta" style="margin-top:6px;color:var(--danger)">⚠️ Отправляйте только ' + esc(cr.coin) + ' в сети ' + esc(cr.net) + '. Перевод другой монеты или в другой сети пропадёт.</div></div>' +
+        '<div class="meta" style="margin-top:4px">Адрес кошелька:</div><b class="pay-num pay-addr">' + esc(cr.addr) + '</b>' +
+        '<div class="meta" style="margin-top:6px;color:var(--danger)">⚠️ Отправляйте только <span class="nw">' + esc(cr.coin) + '</span> в сети <span class="nw">' + esc(cr.net) + '</span>. Перевод другой монеты или в другой сети пропадёт.</div></div>' +
         '<button class="cp" data-copy="' + esc(cr.addr) + '" data-what="адрес" aria-label="Скопировать адрес">' + CP_ICON + '</button></div>';
     }
     // 22.12: карта — номер группами по 4 и получатель отдельной строкой; копируется только номер
@@ -1481,7 +1485,7 @@ function payBlock(r) {
     // 24.12: карта Беларуси и карта Кыргызстана; вариант КР показывается, только когда реквизиты внесены
     '<button class="pay-opt" data-pt="card"><span class="pay-i">💳</span><span><b>Карта Беларуси</b><small>перевод на белорусскую карту</small></span><span class="pay-go">›</span></button>' +
     (p.card_kg ? '<button class="pay-opt" data-pt="card_kg"><span class="pay-i">💳</span><span><b>Карта Кыргызстана</b><small>перевод на кыргызскую карту</small></span><span class="pay-go">›</span></button>' : '') +
-    (cr ? '<button class="pay-opt" data-pt="crypto"><span class="pay-i">🪙</span><span><b>Криптовалюта</b><small>' + esc(cr.coin) + ' в сети ' + esc(cr.net) + '</small></span><span class="pay-go">›</span></button>' : '') + '</div>' +
+    (cr ? '<button class="pay-opt" data-pt="crypto"><span class="pay-i">🪙</span><span><b>Криптовалюта</b><small><span class="nw">' + esc(cr.coin) + '</span> в сети <span class="nw">' + esc(cr.net) + '</span></small></span><span class="pay-go">›</span></button>' : '') + '</div>' +
     '<div id="pay-s2" style="display:none"><div class="pay-sel"><span id="pay-sel-t"></span><button id="pay-chg">Изменить</button></div>' +
     '<div class="pay-st1">1. Переведите ' + (p.sum ? '<b>' + esc(p.sum) + '</b>' : 'сумму по тарифу') + ' по реквизитам:</div>' +
     row('card', p.card) + (p.card_kg ? row('card_kg', p.card_kg) : '') + row('crypto', p.crypto) +
