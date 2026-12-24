@@ -1403,9 +1403,27 @@ function reqSub() {
   };
 }
 // Оплата по номеру заявки: карта или криптовалюта, чек отправляется боту
+// 24.12: крипта — монета, сеть и адрес отдельно; без монеты или сети вариант не показываем (ошибка сети = потеря денег)
+function cryptoParts(v) {
+  var t = String(v || '').split(/[\s,;|]+/).filter(String), o = { coin: '', net: '', addr: '' };
+  t.forEach(function (x) {
+    var u = x.toUpperCase().replace(/^\(|\)$/g, '');
+    if (!o.addr && /^[A-Za-z0-9]{25,}$/.test(x)) o.addr = x;
+    else if (!o.coin && /^(USDT|USDC|BTC|ETH|TRX|BNB|TON|LTC|SOL|DAI)$/.test(u)) o.coin = u;
+    else if (!o.net && /^(TRC-?20|ERC-?20|BEP-?20|BSC|TRON|ETHEREUM|POLYGON|SOLANA|ARBITRUM|BITCOIN|TON)$/.test(u)) o.net = u;
+  });
+  return o.coin && o.net && o.addr ? o : null;
+}
 function payBlock(r) {
   if (!r || !r.num) return '';
-  var p = r.pay || {}, row = function (id, val) {
+  var p = r.pay || {}, cr = cryptoParts(p.crypto), row = function (id, val) {
+    if (id === 'crypto') {
+      if (!cr) return '<div class="pay-m" data-pm="crypto"><div class="pay-v">Реквизиты появятся позже. Напишите администратору, он подскажет, куда перевести.</div></div>';
+      return '<div class="pay-m" data-pm="crypto"><div class="pay-v"><div>Монета: <b>' + esc(cr.coin) + '</b></div><div>Сеть: <b>' + esc(cr.net) + '</b></div>' +
+        '<div class="meta" style="margin-top:4px">Адрес кошелька:</div><b class="pay-num">' + esc(cr.addr) + '</b>' +
+        '<div class="meta" style="margin-top:6px;color:var(--danger)">⚠️ Отправляйте только ' + esc(cr.coin) + ' в сети ' + esc(cr.net) + '. Перевод другой монеты или в другой сети пропадёт.</div></div>' +
+        '<button class="cp" data-copy="' + esc(cr.addr) + '" data-what="адрес" aria-label="Скопировать адрес">' + CP_ICON + '</button></div>';
+    }
     // 22.12: карта — номер группами по 4 и получатель отдельной строкой; копируется только номер
     var shown = val ? esc(val) : '', copy = val;
     var cm = /^card/.test(id) && val ? String(val).match(/(\d[\d\s-]{11,22}\d)/) : null;
@@ -1422,7 +1440,7 @@ function payBlock(r) {
     // 24.12: карта Беларуси и карта Кыргызстана; вариант КР показывается, только когда реквизиты внесены
     '<button class="pay-opt" data-pt="card"><span class="pay-i">💳</span><span><b>Карта Беларуси</b><small>перевод на белорусскую карту</small></span><span class="pay-go">›</span></button>' +
     (p.card_kg ? '<button class="pay-opt" data-pt="card_kg"><span class="pay-i">💳</span><span><b>Карта Кыргызстана</b><small>перевод на кыргызскую карту</small></span><span class="pay-go">›</span></button>' : '') +
-    '<button class="pay-opt" data-pt="crypto"><span class="pay-i">🪙</span><span><b>Криптовалюта</b><small>перевод на кошелёк</small></span><span class="pay-go">›</span></button></div>' +
+    (cr ? '<button class="pay-opt" data-pt="crypto"><span class="pay-i">🪙</span><span><b>Криптовалюта</b><small>' + esc(cr.coin) + ' в сети ' + esc(cr.net) + '</small></span><span class="pay-go">›</span></button>' : '') + '</div>' +
     '<div id="pay-s2" style="display:none"><div class="pay-sel"><span id="pay-sel-t"></span><button id="pay-chg">Изменить</button></div>' +
     '<div class="pay-st1">1. Переведите ' + (p.sum ? '<b>' + esc(p.sum) + '</b>' : 'сумму по тарифу') + ' по реквизитам:</div>' +
     row('card', p.card) + (p.card_kg ? row('card_kg', p.card_kg) : '') + row('crypto', p.crypto) +
@@ -1436,7 +1454,7 @@ function bindPay(r) {
     r.method = t;
     $('pay-s1').style.display = t ? 'none' : ''; $('pay-s2').style.display = t ? '' : 'none';
     if (!t) return;
-    $('pay-sel-t').innerHTML = t === 'card' ? '💳 <b>Карта Беларуси</b>' : t === 'card_kg' ? '💳 <b>Карта Кыргызстана</b>' : '🪙 <b>Криптовалюта</b>';
+    $('pay-sel-t').innerHTML = t === 'card' ? '💳 <b>Карта Беларуси</b>' : t === 'card_kg' ? '💳 <b>Карта Кыргызстана</b>' : '🪙 <b>Криптовалюта</b>' + (cryptoParts((r.pay || {}).crypto) ? ' · ' + esc(cryptoParts(r.pay.crypto).coin + ' ' + cryptoParts(r.pay.crypto).net) : '');
     Array.prototype.forEach.call(document.querySelectorAll('.pay-m'), function (x) { x.classList.toggle('on', x.getAttribute('data-pm') === t); });
   };
   Array.prototype.forEach.call(document.querySelectorAll('.pay-opt'), function (b) { b.onclick = function () { pick(b.getAttribute('data-pt')); }; });
