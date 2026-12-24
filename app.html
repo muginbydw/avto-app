@@ -915,6 +915,23 @@ function kcText(c) {
     .split(/\s*;\s*/).filter(function (x) { return x && !/источник\s+проходной|скрипт|claude|скрин|не\s+проверен|cloudflare/i.test(x); }).join('; ');
   return noteText(s);
 }
+// 24.12: данные korea-cars, записанные текстом, — отдельный блок в стиле приложения (не снимок сайта)
+function kcData(c) {
+  var t = String(c.kc || ''), m = /вывоз\s+из\s+Кореи\s+(\d{2}\.\d{2}\.\d{4})\s*,?\s*([^;()]*)/i.exec(t);
+  if (!m) return null;
+  var rest = m[2].split(/\s*,\s*/).map(function (x) { return x.trim(); }).filter(Boolean), d = { exp: m[1] };
+  rest.forEach(function (x) { var km = /пробег\s+при\s+вывозе\s+([\d\s]+)\s*км/i.exec(x); if (km) d.km = km[1].trim() + ' км'; else if (!d.model) d.model = x; else if (!d.color && !/\d/.test(x)) d.color = x; });
+  var ck = /^\s*(\d{2}\.\d{2}\.\d{4})\s*:/.exec(t); if (ck) d.checked = ck[1];
+  if (!d.km) { var k2 = /пробег\s+при\s+вывозе\s+([\d\s]+)\s*км/i.exec(t); if (k2) d.km = k2[1].trim() + ' км'; }
+  return d;
+}
+function kcBlock(c) {
+  var d = kcData(c); if (!d) return '';
+  var rows = [['VIN', c.vin], ['Модель', d.model], ['Цвет', d.color], ['Вывоз из Кореи', d.exp], ['Пробег при вывозе', d.km]].filter(function (r) { return r[1]; });
+  return '<div class="cusd kcd"><div class="h">🇰🇷 Данные korea-cars</div><div class="kv">' +
+    rows.map(function (r) { return '<div>' + esc(r[0]) + '</div><div>' + esc(r[1]) + '</div>'; }).join('') + '</div>' +
+    (d.checked ? '<div class="meta">Проверено ' + esc(d.checked) + '</div>' : '') + '</div>';
+}
 function vinFlag(c) { var m = vinMarket(c); return m === 'kr' ? '🇰🇷' : m === 'us' ? '🇺🇸' : m === 'eu' ? '🇪🇺' : ''; }
 function koreaUrl(c) { var v = String(c.vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); return v.length === 17 && isPass(c) ? v : ''; }
 var ICO = {
@@ -1970,7 +1987,7 @@ function openCar(id, gc) {
     (commentC ? '<div class="note"><b>Комментарий продавца:</b> ' + esc(commentC) + '</div>' : '') +
     (equipC ? '<div class="note"><b>Комплектация:</b><ul class="eq">' + String(equipC).split(/\s*;\s*/).filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
     (noteText(c.note) ? '<div class="note' + (kmRolled(c) || crashed(c) || flooded(c) ? ' km' : '') + '"><b>Примечание:</b> ' + esc(noteText(c.note)) + '</div>' : '') +
-    (kcText(c) ? '<div class="note"><b>Проверка VIN:</b> ' + esc(kcText(c)) + '</div>' : '') +
+    (kcData(c) ? kcBlock(c) : kcText(c) ? '<div class="note"><b>Проверка VIN:</b> ' + esc(kcText(c)) + '</div>' : '') +
     (c.locked ? '<div class="locked"><div>🔒 Контакты продавца доступны по подписке</div><button class="btn" id="lock-sub">Оформить подписку</button></div>' : '') +
     (phone ? '<div class="contact"><a class="call" id="open-call" href="tel:' + esc(phone) + '" target="_blank">Позвонить</a>' +
       '<a class="wa" id="open-wa" href="' + esc(waUrl(c, phone)) + '" target="_blank">WhatsApp</a></div>' : '') + // 23.12: номер текстом не показываем
