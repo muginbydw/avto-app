@@ -2239,9 +2239,15 @@ function drawCabinet() {
       ((mo.items || []).length ? '<details class="actd"><summary>Последние оплаты (' + mo.items.length + ')</summary><table class="act">' + mo.items.map(function (x) { return '<tr><td>' + esc(x[0]) + ' · ' + esc(x[1]) + '<div class="meta">' + esc(x[2]) + ' — ' + esc(x[3]) + '</div></td><td><b>' + fmt(x[4]) + ' $</b></td></tr>'; }).join('') + '</table></details>' : '<div class="meta">Подтверждённых оплат пока нет.</div>');
   }
   if (d.admin && (d.outreach || []).length) {
-    h += '<h3>✉️ Переписка с продавцами</h3><table class="act otr"><tr><th></th><th>всего</th><th>напис.</th><th>ответ.</th><th>остал.</th><th>дней</th></tr>' + d.outreach.map(function (o) {
-      return '<tr><td>' + esc(o.site) + '</td><td>' + esc(o.total || '—') + '</td><td>' + esc(o.sent || '—') + '</td><td>' + esc(o.replied || '—') + '</td><td>' + esc(o.left || '—') + '</td><td>' + esc(o.days || '—') + '</td></tr>';
-    }).join('') + '</table><div class="meta">' + d.outreach.map(function (o) { return esc(o.site) + ': ' + (o.perDay ? esc(o.perDay) + ' в день' : 'не пишем') + (o.updated ? ', обновлено ' + esc(o.updated) : ''); }).join(' · ') + '</div>';
+    // 24.12: «сегодня», пометка о блокировке и устаревших данных
+    var otToday = new Date(Date.now() + 6 * 3600e3).toISOString().slice(0, 10).split('-').reverse().join('.');
+    h += '<h3>✉️ Переписка с продавцами</h3><table class="act otr"><tr><th></th><th>всего</th><th>напис.</th><th>сегодня</th><th>ответ.</th><th>остал.</th><th>дней</th></tr>' + d.outreach.map(function (o) {
+      var off = /заблок|останов/i.test(o.note || '');
+      return '<tr' + (off ? ' style="opacity:.55"' : '') + '><td>' + esc(o.site) + '</td><td>' + esc(o.total || '—') + '</td><td>' + esc(o.sent || '—') + '</td><td>' + esc(off ? '—' : (o.today || '—')) + '</td><td>' + esc(o.replied || '—') + '</td><td>' + esc(off ? '—' : (o.left || '—')) + '</td><td>' + esc(off ? '—' : (o.days || '—')) + '</td></tr>';
+    }).join('') + '</table><div class="meta">' + d.outreach.map(function (o) {
+      var off = /заблок|останов/i.test(o.note || ''), old = o.updated && String(o.updated).slice(0, 10) !== otToday;
+      return esc(o.site) + ': ' + (off ? '⛔ отправка остановлена' : (o.perDay ? esc(o.perDay) + ' в день' : 'не пишем')) + (o.updated ? ', обновлено ' + (old ? '<b style="color:#e5484d">' + esc(o.updated) + ' (устарело)</b>' : esc(o.updated)) : '');
+    }).join(' · ') + '</div>';
   }
   if (d.admin && (d.partnersFull || []).length) {
     h += '<h3>🤝 Партнёры</h3>' + d.partnersFull.map(function (p) {
