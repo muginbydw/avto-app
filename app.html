@@ -919,6 +919,10 @@ function kcText(c) {
     .split(/\s*;\s*/).filter(function (x) { return x && !/источник\s+проходной|скрипт|claude|скрин|не\s+проверен|cloudflare/i.test(x); }).join('; ');
   return noteText(s);
 }
+function otherChecks(c) {
+  var t = kcText(c).replace(/^\s*\d{2}\.\d{2}\.\d{4}\s*:\s*/, '');
+  return t.split(/\s*;\s*/).filter(function (x) { return x && !/коре|korea|вывоз\s+из|пробег\s+при\s+вывозе|^\s*kc\b/i.test(x); }).join('; ');
+}
 // 24.12: данные korea-cars, записанные текстом, — отдельный блок в стиле приложения (не снимок сайта)
 function kcData(c) {
   var t = String(c.kc || ''), m = /вывоз\s+из\s+Кореи\s+(\d{2}\.\d{2}\.\d{4})\s*,?\s*([^;()]*)/i.exec(t);
@@ -2013,7 +2017,8 @@ function openCar(id, gc) {
     (commentC ? '<div class="note"><b>Комментарий продавца:</b> ' + esc(commentC) + '</div>' : '') +
     (equipC ? '<div class="note"><b>Комплектация:</b><ul class="eq">' + String(equipC).split(/\s*;\s*/).filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
     (noteText(c.note) ? '<div class="note' + (kmRolled(c) || crashed(c) || flooded(c) ? ' km' : '') + '"><b>Примечание:</b> ' + esc(noteText(c.note)) + '</div>' : '') +
-    // 24.12: по korea-cars в карточке только скриншот (в ленте фото), текстом не показываем
+    // 24.12: по korea-cars в карточке только скриншот (в ленте фото); другие проверки VIN (аукционы США, vinpublic, carstat, Google) — текстом
+    (otherChecks(c) ? '<div class="note"><b>Проверка VIN:</b> ' + esc(otherChecks(c)) + '</div>' : '') +
     (c.locked ? '<div class="locked"><div>🔒 Контакты продавца доступны по подписке</div><button class="btn" id="lock-sub">Оформить подписку</button></div>' : '') +
     (phone ? '<div class="contact"><a class="call" id="open-call" href="tel:' + esc(phone) + '" target="_blank">Позвонить</a>' +
       '<a class="wa" id="open-wa" href="' + esc(waUrl(c, phone)) + '" target="_blank">WhatsApp</a></div>' : '') + // 23.12: номер текстом не показываем
