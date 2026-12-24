@@ -1432,6 +1432,7 @@ function payBlock(r) {
       shown = '<b class="pay-num">' + esc(num.replace(/(\d{4})(?=\d)/g, '$1 ')) + '</b>' + (rest ? '<div class="meta">Получатель: ' + esc(rest) + '</div>' : '');
       copy = num;
     }
+    if (/^card/.test(id) && val) shown += '<div class="meta" style="margin-top:6px">ℹ️ Комиссию за перевод оплачивает клиент. На карту должна прийти полная сумма тарифа.</div>'; // 24.12
     return '<div class="pay-m" data-pm="' + id + '"><div class="pay-v">' + (val ? shown : 'Реквизиты появятся позже. Напишите администратору, он подскажет, куда перевести.') + '</div>' +
       (val ? '<button class="cp" data-copy="' + esc(copy) + '" data-what="реквизиты" aria-label="Скопировать">' + CP_ICON + '</button>' : '') + '</div>';
   };
