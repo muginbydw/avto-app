@@ -1917,6 +1917,7 @@ function soldHtml2(c) {
 }
 function byDiff(c) { return c.by && c.by.p && c.price ? c.by.p - c.price : null; }
 function byLine(c) {
+  if (c.by && c.by.none) return '<div class="meta" style="margin:4px 0">🇧🇾 Сравнения с ценами в Беларуси пока нет</div>'; // 24.12
   var d = byDiff(c); if (d == null) return '';
   var t = d > 0 ? 'на ' + fmt(d) + ' $ дороже' : d < 0 ? 'на ' + fmt(-d) + ' $ дешевле' : 'столько же';
   return '<button class="byrow" id="pp-by">🇧🇾 В Беларуси ~' + fmt(c.by.p) + ' $ · <b class="' + (d > 0 ? 'up' : 'dn') + '">' + t + '</b> ›</button>';
