@@ -2415,6 +2415,7 @@ function drawCabinet() {
       return '<div class="cl"><b>' + esc(o.site) + '</b>' + (o.checked == null ? ' <span class="meta">проверенные не записываются</span>' :
         '<div class="kpi sm">' + kp(o.checked, 'проверено') + kp(o.waiting, 'ждут разбора') + kp(o.ours, 'наших моделей') + kp(o.added, 'внесено') + '</div>') +
         '<div class="kpi sm">' + kp(o.pass, 'проходных') + kp(o.seller, 'со слов продавца') + kp(o.soon, 'станут') + '</div>' +
+        (o.backfill ? '<div class="meta">Ещё ' + nv(o.backfill) + ' старых объявлений просмотрено при подключении новых моделей, в «проверено» не входят.</div>' : '') +
         (o.unrated ? '<div class="meta">Не оценено (не наши марки, без отметки): ' + nv(o.unrated) + '</div>' : '') +
         ((o.reasons || []).length ? '<div class="meta">Пропущено ' + nv(o.skipped) + ': ' + o.reasons.map(function (r) { return esc(r[0]) + ' ' + r[1]; }).join(', ') + '</div>' : '') + '</div>';
     }).join('') + '<div class="meta">«Проверено» — новые объявления за сегодня. «Проходных», «со слов продавца», «станут» — карточки каталога, появившиеся сегодня. Обновлено в ' + esc(pf.at || '') + ', раз в 10 минут.</div></details>';
