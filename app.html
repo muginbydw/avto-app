@@ -1673,7 +1673,15 @@ function showAnswer() {
     if (ok) $('ans-btns').innerHTML = (k === 'n' ? '<button class="req-b" id="ans-next">➡️ Следующая машина</button>' : '') + '<button class="req-b sec" id="ans-x">Закрыть</button>';
     else if (again) again();
     if ($('ans-x')) $('ans-x').onclick = ansClose;
-    if ($('ans-next')) $('ans-next').onclick = function () { api({ action: 'ans_next', k: 'n' }, function () { ansClose(); }); };
+    // 25.12: «Следующая машина» открывает следующую прямо здесь, приложение не закрывается
+    if ($('ans-next')) $('ans-next').onclick = function () {
+      var nb = this; nb.disabled = true; nb.textContent = 'Открываю…';
+      api({ action: 'ans_next', k: 'n' }, function (x) {
+        if (x && x.ok && x.mid) { ANS = [null, 'n', String(x.mid)]; try { history.replaceState(null, '', location.pathname + '?ans=n&mid=' + x.mid); } catch (e) {} showAnswer(); return; }
+        if (x && x.done) { $('ans-st').innerHTML = '<div>✅ У всех проходных с mashina.kg номер уже есть.</div>'; nb.remove(); return; }
+        nb.disabled = false; nb.textContent = '➡️ Следующая машина'; $('ans-st').innerHTML = '<div>Не получилось открыть следующую. Попробуйте ещё раз.</div>';
+      });
+    };
   };
   api({ action: 'ans_info', k: k, mid: mid }, function (r) {
     if (!r || !r.ok) { box.innerHTML = '<div class="msg req"><div class="req-t">' + esc((r && r.msg) || 'Не удалось открыть запрос. Попробуйте ещё раз.') + '</div><button class="req-b sec" id="ans-x">Закрыть</button></div>'; $('ans-x').onclick = ansClose; return; }
