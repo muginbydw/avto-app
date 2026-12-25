@@ -1136,7 +1136,10 @@ function clReload() {
     CL.d = r; if (it) clCar(it); else clList(); window.scrollTo(0, y);
   });
 }
-function clPrice(c) { return c.price == null ? '' : '<div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div>'; }
+// 25.12: в тестовом доступе сервер не отдаёт цены
+function isTrial() { return !!(state.me && state.me.trial); }
+function noPrice() { return isTrial() ? '🔒 Цена по подписке' : 'Цена договорная'; }
+function clPrice(c) { return c.price == null ? '' : '<div class="price">' + (c.price ? fmt(c.price) + ' $' : noPrice()) + '</div>'; }
 function clCall(c, f) {
   if (!c.phones) return ''; if (!c.phones.length) return '<div class="hint" style="margin-top:10px">Телефона продавца в объявлении нет, спросите у компании «' + esc(f.name) + '».</div>';
   return c.phones.map(function (p) {
@@ -1338,9 +1341,11 @@ function reqHome() {
     '<button class="rq-c" id="rq-sub"><span class="rq-i">🔓</span><span><b>Подписка на каталог</b>' + (d.co && d.co.one ? ' <span class="ptag">от ' + esc(d.co.one) + ' / 30 дней</span>' : '') + '<i>Все проходные машины с фото, VIN, госномером и контактами продавца. Уведомления о новых проходных по вашим моделям.</i></span><span class="rq-ar">›</span></button>' +
     '<button class="rq-c" id="rq-top"><span class="rq-i">⭐</span><span><b>Разместить объявление в ТОП</b>' + (d.co && d.co.top ? ' <span class="ptag">' + esc(d.co.top) + ' / 10 дней</span>' : '') + '<i>Ваша машина первой в каталоге на 10 дней. Её видят все подписчики, статистика просмотров в кабинете.</i></span><span class="rq-ar">›</span></button>';
   if (d.expired) h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-exp">⏳ Ваша подписка закончилась <b>' + esc(d.expired) + '</b>. Оформите её снова: доступ откроется, как только администратор подтвердит оплату.</div><div class="rq-q">Что вас интересует?</div>');
-  else if (d.trial === 'active') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробный доступ ещё идёт. После оплаты подписки откроются контакты продавцов.</div>');
-  else if (d.trial !== 'used') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><button class="rq-c rq-try" id="rq-try"><span class="rq-i">🧪</span><span><b>Попробовать бесплатно 10 минут</b><i>Весь каталог проходных с фото, VIN и проверками. Контакты продавцов — после подписки.</i></span></button>');
-  else h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Пробные 10 минут уже использованы. Оформите подписку, чтобы видеть контакты продавцов.</div>');
+  else if (d.trial === 'active') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Тестовый доступ ещё идёт. После оплаты подписки откроются цены и контакты продавцов.</div>');
+  else if (d.trial === 'requested') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="rq-exp">🧪 Запрос на тестовый доступ отправлен. Как только администратор подтвердит, бот пришлёт сообщение, и у вас будет 10 минут.</div>');
+  else if (d.trial === 'declined') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Тестовый доступ сейчас недоступен. Оформите подписку или напишите администратору.</div>');
+  else if (d.trial !== 'used') h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><button class="rq-c rq-try" id="rq-try"><span class="rq-i">🧪</span><span><b>Запросить тестовый доступ на 10 минут</b><i>Каталог проходных с фото, VIN и проверками, но без цен и контактов продавцов. Откроется после подтверждения администратора.</i></span></button>');
+  else h = h.replace('<div class="rq-q">Что вас интересует?</div>', '<div class="rq-q">Что вас интересует?</div><div class="meta" style="text-align:center;margin:-4px 0 8px">Тестовые 10 минут уже использованы. Оформите подписку, чтобы видеть цены и контакты продавцов.</div>');
   // 24.12: сначала предложения с фото, потом список моделей с количеством
   if (tz.length) h += '<div class="rq-q2">Свежие проходные</div><div class="tz-g">' + tz.map(reqCarCard).join('') + '</div>';
   if (bm.length) h += '<div class="rq-q2">Сейчас в каталоге</div><div class="rq-bm">' + bm.map(function (x) { return '<span>' + esc(x[0]) + ' <b>' + x[1] + '</b></span>'; }).join('') + '</div>';
@@ -1349,7 +1354,7 @@ function reqHome() {
   $('rq-sub').onclick = reqSub; $('rq-top').onclick = reqTop;
   if ($('rq-try')) $('rq-try').onclick = function () {
     api({ action: 'trial' }, function (r) {
-      if (!r || !r.ok) { if (r && r.error === 'trial_used') { state.req.trial = 'used'; reqHome(); } return; }
+      if (!r || !r.ok) { var te = r && r.error; if (te === 'trial_used' || te === 'trial_requested' || te === 'trial_declined') { state.req.trial = te.slice(6); reqHome(); } return; }
       document.body.classList.remove('noacc'); var hd = document.querySelector('header'); if (hd) hd.style.display = '';
       var ts = $('topstrip'); if (ts) ts.style.display = '';
       state.req = null; applyData(r, true);
@@ -1387,7 +1392,7 @@ function trialBar() {
   if (!b) { b = document.createElement('div'); b.id = 'trialbar'; document.body.appendChild(b); document.body.classList.add('has-trial'); }
   function tick() {
     var left = Math.max(0, state.me.trialEnds - Date.now()), m = Math.ceil(left / 60000);
-    b.innerHTML = '<span>🧪 Пробный доступ · осталось ' + m + ' мин</span><button id="trial-sub">Оформить подписку</button>';
+    b.innerHTML = '<span>🧪 Тестовый доступ без цен и контактов · осталось ' + m + ' мин</span><button id="trial-sub">Оформить подписку</button>';
     $('trial-sub').onclick = subFromTrial;
     if (left <= 0) { clearInterval(trialTimer); b.innerHTML = 'Пробные 10 минут закончились <button id="trial-sub">Оформить подписку</button>'; $('trial-sub').onclick = subFromTrial; }
   }
@@ -1973,7 +1978,7 @@ function render() {
   var strip = items.length ? '<div class="toph">⭐ ТОП-объявления</div><div class="topstrip">' + items.map(function (it) {
     var c = it.c, ph = photoOf(c);
     return '<div class="card tcard' + (it.avg ? ' tbest' : '') + '" data-id="' + esc(c.id) + '"><div class="imgw">' + (ph ? '<img loading="lazy" src="' + esc(ph) + '" onerror="this.remove()" alt="">' : '') + (it.avg ? '<span class="badge b-best">🏆 Лучшее предложение</span>' : '') + '</div>' +
-      '<div class="tb"><div class="title">' + esc(name(c)) + '</div><div class="price">' + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') + '</div>' +
+      '<div class="tb"><div class="title">' + esc(name(c)) + '</div><div class="price">' + (c.price ? fmt(c.price) + ' $' : noPrice()) + '</div>' +
       (it.avg ? '<div class="tbelow">' + (it.avg - c.price >= 50 ? 'на ' + fmt(it.avg - c.price) + ' $ ниже средней для ' + c.year + ' г.' : 'по средней цене для ' + c.year + ' г.') + '</div>' : '') +
       redBadges(c) + '<div class="tdesc">' + esc([c.year ? c.year + ' г.' : '', c.engine ? c.engine.replace(/^(\d\.\d)/, '$1 л') : '', c.gear, c.km ? fmt(c.km) + ' км' : '', c.city].filter(Boolean).join(' · ')) + '</div></div></div>';
   }).join('') + '</div>' : '';
@@ -1993,7 +1998,7 @@ function render() {
       (ph ? '<img class="thumb" loading="lazy" src="' + esc(ph) + '" onerror="this.remove()" alt="">' : '') +
       '<div class="body"><div class="row between" style="align-items:flex-start">' +
       '<div class="title">' + esc(name(c)) + '</div>' +
-      '<div class="price">' + (c.price ? fmt(c.price) + ' $' : '<span class="dog">Договорная</span>') + (c.oldPrice && c.price && c.oldPrice > c.price ? '<span class="drop">↓ −' + fmt(c.oldPrice - c.price) + ' $</span>' : '') + '</div></div>' +
+      '<div class="price">' + (c.price ? fmt(c.price) + ' $' : '<span class="dog">' + (isTrial() ? '🔒 по подписке' : 'Договорная') + '</span>') + (c.oldPrice && c.price && c.oldPrice > c.price ? '<span class="drop">↓ −' + fmt(c.oldPrice - c.price) + ' $</span>' : '') + '</div></div>' +
       '<div class="meta">' + esc(meta) + '</div>' + (NOTES[c.id] && state.fav[c.id] ? '<div class="meta mn">📝 ' + esc(NOTES[c.id].slice(0, 60)) + (NOTES[c.id].length > 60 ? '…' : '') + '</div>' : '') + favStar(c.id, 'lfav') + (ageDays(c) >= 30 ? '<span class="badge b-age">⏳ ' + ageDays(c) + ' дн. в продаже</span> ' : '') + (c.isNew ? '<span class="badge b-new">НОВАЯ</span> ' : '') + redBadges(c) + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + (bestIds[c.id] ? '<span class="badge b-best">🏆 Лучшее предложение</span> ' : '') + badge(c) + (c.vin ? ' <span class="badge b-vin">' + (vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
 '</div></div>';
   }).join('') + soldHtml;
@@ -2118,7 +2123,7 @@ function openCar(id, gc) {
     (gph.length && !c.preview ? '<div class="galw">' + favStar(c.id, 'gfav') : '') +
     (gph.length ? '<div class="gal">' + gph.map(function (u) { var cus = u === c.customs, np = u === NOPHOTO; return '<div class="gi' + (cus ? ' cus' : '') + '"><img loading="' + (u === gph[0] ? 'eager' : 'lazy') + '"' + (cus ? ' class="pano" alt="Проверка по таможенной базе"' : np ? ' class="nophoto" alt="Нет фото"' : ' alt=""') + ' src="' + esc(u) + '" onerror="this.parentNode.remove()"></div>'; }).join('') + '</div>' + (c.preview ? '' : (gph.length > 1 ? '<button class="gnav gp" aria-label="Предыдущее фото">‹</button><button class="gnav gn" aria-label="Следующее фото">›</button>' : '') + '</div>') : '') +
     '<div class="row between" style="align-items:flex-start"><div class="title">' + esc(name(c)) + '</div>' +
-    '<div class="price">' + (c.oldPrice && c.price && c.oldPrice > c.price ? '<s class="oldp">' + fmt(c.oldPrice) + ' $</s>' : '') + (c.price ? fmt(c.price) + ' $' : 'Цена договорная') +
+    '<div class="price">' + (c.oldPrice && c.price && c.oldPrice > c.price ? '<s class="oldp">' + fmt(c.oldPrice) + ' $</s>' : '') + (c.price ? fmt(c.price) + ' $' : noPrice()) +
       (c.oldPrice && c.price && c.oldPrice > c.price ? '<span class="drop">↓ −' + fmt(c.oldPrice - c.price) + ' $</span>' : '') + '</div></div>' +
     byLine(c) + pricePills(c) +
     (c.preview ? '<div class="pv-box">🧪 <b>Тестовая карточка.</b> Так её увидят клиенты после публикации в ТОП. Опубликовать или отклонить можно кнопками в боте.</div>' : '') +
