@@ -295,6 +295,17 @@
   .rx button.on { background: var(--btn); color: var(--btn-text); }
   .cab h3 { margin: 14px 0 6px; font-size: 15px; }
   .cab .cl { padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,.06); font-size: 13.5px; }
+  /* 25.12: сворачиваемые разделы и карточки в кабинете админа */
+  .cab details.sec > summary, .cab details.cl > summary { list-style: none; cursor: pointer; }
+  .cab details.sec > summary::-webkit-details-marker, .cab details.cl > summary::-webkit-details-marker { display: none; }
+  .cab details.sec > summary h3 { display: flex; align-items: center; gap: 6px; }
+  .cab details.sec > summary h3::after { content: '▸'; margin-left: auto; color: var(--hint, #888); font-size: 13px; }
+  .cab details.sec[open] > summary h3::after { content: '▾'; }
+  .cab details.cl > summary { position: relative; padding-right: 18px; }
+  .cab details.cl > summary::after { content: '▸'; position: absolute; right: 2px; top: 0; color: var(--hint, #888); }
+  .cab details.cl[open] > summary::after { content: '▾'; }
+  .cab table.plat td, .cab table.plat th { text-align: right; white-space: nowrap; }
+  .cab table.plat td:first-child, .cab table.plat th:first-child { text-align: left; }
   .cab .cl .btns { margin-top: 6px; } .cab .cl .btn { flex: 1 1 auto; padding: 7px; font-size: 13px; }
   .cab label.ck { display: block; padding: 4px 0; } .cab label.ck input { width: auto; margin-right: 8px; }
   .days { display: flex; gap: 3px; align-items: flex-end; height: 60px; margin-top: 22px; }
@@ -2322,7 +2333,7 @@ function openCabinet() {
       api({ action: 'cabadmin' }, function (x) {
         if (state.cab !== d || $('detail').classList.contains('hidden')) return;
         if (!x || !x.ok) { var l = $('cab-ld'); if (l) l.innerHTML = '<div class="meta">Не удалось загрузить данные администратора. Откройте кабинет ещё раз.</div>'; return; }
-        ['clients', 'partners', 'money', 'partnersFull', 'outreach'].forEach(function (k) { if (x[k] != null) d[k] = x[k]; });
+        ['clients', 'partners', 'money', 'partnersFull', 'outreach', 'platforms'].forEach(function (k) { if (x[k] != null) d[k] = x[k]; });
         var y = window.scrollY; drawCabinet(); window.scrollTo(0, y);
       });
     }
@@ -2344,6 +2355,9 @@ function actHtml(a) {
     (a.last.length ? '<div class="meta"><b>Последние действия:</b></div><div class="evl">' + a.last.map(function (e) { return '<div><span>' + esc(e[0].slice(0, 16)) + '</span> ' + esc(e[1]) + (e[2] ? ': ' + esc(e[2]) : '') + '</div>'; }).join('') + '</div>' : '') +
     '</details>';
 }
+// 25.12: сворачиваемые разделы кабинета; по умолчанию свёрнуты (кроме отмеченных), состояние помним до перезапуска
+function secAttr(k, def) { var o = state.cabOpen || {}, open = o[k] == null ? !!def : o[k]; return ' data-sec="' + esc(k) + '"' + (open ? ' open' : ''); }
+function secOpen(k, title, def) { return '<details class="sec"' + secAttr(k, def) + '><summary><h3>' + title + '</h3></summary>'; }
 function drawCabinet() {
   var d = state.cab, h = '<div class="card cab"><div class="title">👤 Личный кабинет</div>';
   h += '<div class="kv"><div>Тариф</div><div>' + esc(d.tariff || '—') + '</div>' +
@@ -2393,6 +2407,17 @@ function drawCabinet() {
       '<div class="meta">Ждут оплату: ' + (mo.waiting || 0) + ' · чек на проверке: ' + (mo.checking || 0) + (mk.length ? ' · по месяцам: ' + mk.map(function (k) { return esc(k) + ' — ' + fmt(mo.months[k]) + ' $'; }).join(', ') : '') + '</div>' +
       ((mo.items || []).length ? '<details class="actd"><summary>Последние оплаты (' + mo.items.length + ')</summary><table class="act">' + mo.items.map(function (x) { return '<tr><td>' + esc(x[0]) + ' · ' + esc(x[1]) + '<div class="meta">' + esc(x[2]) + ' — ' + esc(x[3]) + '</div></td><td><b>' + fmt(x[4]) + ' $</b></td></tr>'; }).join('') + '</table></details>' : '<div class="meta">Подтверждённых оплат пока нет.</div>');
   }
+  if (d.admin && d.platforms && (d.platforms.items || []).length) {
+    // 25.12: отчёт по площадкам за сегодня (по Бишкеку)
+    var pf = d.platforms, nv = function (v) { return v == null ? '—' : (v ? fmt(v) : '0'); }, kp = function (v, t) { return '<div><b>' + nv(v) + '</b><i>' + t + '</i></div>'; };
+    h += secOpen('plat', '📊 Площадки за ' + esc(pf.day || 'сегодня'), true) + pf.items.map(function (o) {
+      if (o.off) return '<div class="cl" style="opacity:.6"><b>' + esc(o.site) + '</b> <span class="meta">ещё не подключён</span></div>';
+      return '<div class="cl"><b>' + esc(o.site) + '</b>' + (o.checked == null ? ' <span class="meta">проверенные не записываются</span>' :
+        '<div class="kpi sm">' + kp(o.checked, 'проверено') + kp(o.waiting, 'ждут разбора') + kp(o.ours, 'наших моделей') + kp(o.added, 'внесено') + '</div>') +
+        '<div class="kpi sm">' + kp(o.pass, 'проходных') + kp(o.seller, 'со слов продавца') + kp(o.soon, 'станут') + '</div>' +
+        ((o.reasons || []).length ? '<div class="meta">Пропущено ' + nv(o.skipped) + ': ' + o.reasons.map(function (r) { return esc(r[0]) + ' ' + r[1]; }).join(', ') + '</div>' : '') + '</div>';
+    }).join('') + '<div class="meta">«Проверено» — новые объявления за сегодня. «Проходных», «со слов продавца», «станут» — карточки каталога, появившиеся сегодня. Обновлено в ' + esc(pf.at || '') + ', раз в 10 минут.</div></details>';
+  }
   if (d.admin && (d.outreach || []).length) {
     // 24.12: «сегодня», пометка о блокировке и устаревших данных
     var otToday = new Date(Date.now() + 6 * 3600e3).toISOString().slice(0, 10).split('-').reverse().join('.');
@@ -2405,31 +2430,33 @@ function drawCabinet() {
     }).join(' · ') + '</div>';
   }
   if (d.admin && (d.partnersFull || []).length) {
-    h += '<h3>🤝 Партнёры</h3>' + d.partnersFull.map(function (p) {
-      return '<div class="cl"><b>' + esc(p.name || p.code) + '</b> <span class="meta">код ' + esc(p.code) + ' · доля ' + esc(p.pct) + '%</span>' +
+    h += secOpen('partners', '🤝 Партнёры (' + d.partnersFull.length + ')') + d.partnersFull.map(function (p) {
+      return '<details class="cl"' + secAttr('p_' + p.code) + '><summary><b>' + esc(p.name || p.code) + '</b> <span class="meta">код ' + esc(p.code) + ' · доля ' + esc(p.pct) + '% · оплачено ' + fmt(p.paid) + ' $</span></summary>' +
         '<div class="kpi sm"><div><b>' + p.sellers + '</b><i>продавцов</i></div><div><b>' + p.requests + '</b><i>заявок</i></div><div><b>' + p.tops + '</b><i>размещений</i></div><div><b>' + p.active + '</b><i>сейчас в ТОП</i></div></div>' +
         '<div class="meta">Оплачено ' + fmt(p.paid) + ' $ · партнёру ' + fmt(p.share) + ' $ · нам ' + fmt(p.income) + ' $</div>' +
         ((p.items || []).length ? '<details class="actd"><summary>Размещения (' + p.items.length + ')</summary><table class="act">' + p.items.map(function (x) { return '<tr><td>' + esc(x[0]) + '<div class="meta">' + esc(x[1]) + ' – ' + esc(x[2]) + (x[5] ? ' · сейчас в ТОП' : '') + '</div></td><td>' + fmt(x[3]) + ' $</td></tr>'; }).join('') + '</table></details>' : '') +
-        (p.link ? '<div class="meta">Ссылка для продавцов: ' + esc(p.link) + '</div>' : '') + '</div>';
-    }).join('');
+        (p.link ? '<div class="meta">Ссылка для продавцов: ' + esc(p.link) + '</div>' : '') + '</details>';
+    }).join('') + '</details>';
   }
   // администратор: управление аккаунтами
   if (d.admin && d.clients) {
-    h += '<h3>🛠 Клиенты (' + d.clients.length + ')</h3>';
+    h += secOpen('clients', '🛠 Клиенты (' + d.clients.length + ')');
     d.clients.forEach(function (c) {
       var a = c.act;
-      h += '<div class="cl"><b>' + esc(c.name || c.user || c.id) + '</b> ' + esc(c.user || '') + ' <span class="meta">ID ' + esc(c.id) + (c.phone ? ' · ' + esc(c.phone) : '') + '</span>' +
-        (c.banned ? '<div class="meta" style="color:var(--danger);font-weight:600">🚫 Заблокирован</div>' : '') + '<div class="meta">' + (c.active ? '✅ ' : '⛔ ') + esc(c.tariff || 'нет тарифа') + (c.rules && c.rules !== '*' ? ': ' + esc(c.rules) : '') + (c.until ? ' · до ' + esc(c.until) : '') + (c.seen ? ' · был ' + esc(c.seen) : '') + '</div>' +
+      h += '<details class="cl"' + secAttr('c_' + c.id) + '><summary><b>' + esc(c.name || c.user || c.id) + '</b> ' + esc(c.user || '') + ' <span class="meta">ID ' + esc(c.id) + (c.phone ? ' · ' + esc(c.phone) : '') + '</span>' +
+        (c.banned ? '<div class="meta" style="color:var(--danger);font-weight:600">🚫 Заблокирован</div>' : '') + '<div class="meta">' + (c.active ? '✅ ' : '⛔ ') + esc(c.tariff || 'нет тарифа') + (c.rules && c.rules !== '*' ? ': ' + esc(c.rules) : '') + (c.until ? ' · до ' + esc(c.until) : '') + (c.seen ? ' · был ' + esc(c.seen) : '') + '</div></summary>' +
         actHtml(a) + favShareHtml(c) +
         '<div class="btns"><button class="btn sec" data-op="extend" data-id="' + esc(c.id) + '">+30 дней</button><button class="btn sec" data-op="all" data-id="' + esc(c.id) + '">Всё включено</button><button class="btn sec" data-op="co" data-id="' + esc(c.id) + '">Компания</button>' +
         '<button class="btn sec" data-op="off" data-id="' + esc(c.id) + '">Отключить</button><button class="btn sec" data-op="ban" data-id="' + esc(c.id) + '" style="color:var(--danger)">Блок</button>' +
-        '<button class="btn sec" data-op="unban" data-id="' + esc(c.id) + '" style="color:var(--good-t)">Снять блок</button></div></div>';
+        '<button class="btn sec" data-op="unban" data-id="' + esc(c.id) + '" style="color:var(--good-t)">Снять блок</button></div></details>';
     });
+    h += '</details>';
     if (!(d.partnersFull || []).length && (d.partners || []).length) h += '<h3>🤝 Партнёры</h3>' + d.partners.map(function (p) { return '<div class="cl">' + esc(p.code) + ': ТОП ' + p.count + ', оплачено ' + fmt(p.paid) + ' $, доля партнёра ' + fmt(p.share) + ' $</div>'; }).join('');
   }
   if (!d.admin) h += '<h3>💬 Связь</h3><div class="meta">Вопросы по подписке, оплате или объявлению — напишите администратору.</div>' + admBtn('Написать администратору', 'btn sec');
   h += '<div class="btns"><button class="btn sec" id="back">Назад к списку</button></div></div>';
   $('detail-body').innerHTML = h;
+  [].forEach.call($('detail-body').querySelectorAll('[data-sec]'), function (x) { x.ontoggle = function () { (state.cabOpen = state.cabOpen || {})[x.getAttribute('data-sec')] = x.open; }; });
   $('back').onclick = closeCar;
   if ($('co-open')) $('co-open').onclick = openCompany;
   if ($('cab-renew')) $('cab-renew').onclick = openRenew;
