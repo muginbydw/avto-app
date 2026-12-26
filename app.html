@@ -856,6 +856,7 @@ function passMethod(c) {
 function badge(c) {
   if (c.kind === 'ok') { var pm = passMethod(c); return '<span class="badge b-ok">✅ Проходная' + (pm ? ' · ' + pm : '') + '</span>'; }
   if (c.kind === 'seller') return '<span class="badge b-seller">Проходная со слов продавца</span>';
+  if (c.kind === 'check') return '<span class="badge b-soon">⏳ Дата учёта не проверена</span>'; // 26.12: не проходная, пока дату не проверили
   if (!c.passSince) return '';
   return '<span class="badge b-soon">Станет ' + esc(c.passSince) + (c.days != null ? ' (через ' + c.days + ' дн.)' : '') + '</span>';
 }
@@ -1115,7 +1116,7 @@ var CL = { d: null, prev: false, open: '' };
 function clName(c) { var g = String(c.gen || ''); return c.brand + ' ' + (g && g.toLowerCase().indexOf(String(c.model).toLowerCase()) === 0 ? g : c.model + (g ? ' ' + g : '')); }
 function clBadges(c) {
   return (c.flood ? FLOOD_BADGE + ' ' : '') + (c.rolled ? KM_BADGE + ' ' : '') + (c.crash ? CRASH_BADGE + ' ' : '') +
-    (c.kind === 'ok' ? '<span class="badge b-ok">✅ Проходная</span>' : c.kind === 'seller' ? '<span class="badge b-seller">Проходная со слов продавца</span>' :
+    (c.kind === 'ok' ? '<span class="badge b-ok">✅ Проходная</span>' : c.kind === 'seller' ? '<span class="badge b-seller">Проходная со слов продавца</span>' : c.kind === 'check' ? '<span class="badge b-soon">⏳ Дата учёта не проверена</span>' :
       '<span class="badge b-soon">Станет проходной' + (c.since ? ' ' + esc(c.since) : '') + (c.days != null ? ' (через ' + c.days + ' дн.)' : '') + '</span>');
 }
 function clMeta(c) { return [c.year, c.km ? 'около ' + fmt(c.km) + ' км' : '', c.engine, c.gear, c.drive].filter(Boolean).join(' · '); }
@@ -2133,7 +2134,7 @@ function openCar(id, gc) {
   // Администратору ссылка нужна всегда — для перепроверки.
   var isAdm = !!(state.me && state.me.admin);
   var showAd = c.url && !c.gone && !c.locked && (isAdm || !phone); // 23.12: нет телефона — клиент звонит со страницы объявления (так решил Алексей)
-  var passTextC = clientText(String(c.passText || '').replace(/^\s*проверить\s*:\s*/i, '')), commentC = clientText(c.comment);
+  var passTextC = c.kind === 'check' ? 'дата постановки на учёт ещё не проверена, проходная или нет — пока неизвестно.' : clientText(String(c.passText || '').replace(/^\s*проверить\s*:\s*/i, '')), commentC = clientText(c.comment);
   var equipC = String(c.equip || '').split(/\s*;\s*/).filter(function (x) { return x && !SERVICE_RX.test(x); }).map(function (x) { return x.replace(SRC_RX, '').trim(); }).join('; ');
   // скриншот из таможенной базы — последним в общей ленте фото (22.12)
   var gph = (c.photos || []).slice(); if (c.customs && gph.indexOf(c.customs) < 0) gph.push(c.customs);
