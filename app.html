@@ -267,6 +267,7 @@
   .card.sold .x { position: absolute; top: 6px; right: 8px; border: 0; background: rgba(0,0,0,.08); color: var(--text); border-radius: 50%; width: 30px; height: 30px; font-size: 16px; }
   .b-sold { background: #6b7280; color: #fff; font-weight: 700; }
   .chk { margin: 8px 0; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; } .chk span { white-space: nowrap; } .chk .n { opacity: .55; }
+  .chkm { margin-top: 5px; font-size: 12px; display: flex; flex-wrap: wrap; gap: 2px 10px; } .chkm span { white-space: nowrap; } .chkm .n { opacity: .5; }
   .actd { margin: 6px 0; } .actd summary { cursor: pointer; color: var(--link); font-size: 14px; padding: 4px 0; }
   table.act { border-collapse: collapse; width: 100%; font-size: 13px; margin: 4px 0 6px; } table.act td, table.act th { padding: 3px 4px; border-bottom: 1px solid var(--bg2); text-align: right; } table.act td:first-child { text-align: left; } table.act th { font-weight: 600; color: var(--muted); }
   .evl { font-size: 12px; max-height: 180px; overflow: auto; } .evl span { color: var(--muted); }
@@ -964,6 +965,12 @@ function checksHtml(c) {
   var l = checkList(c); if (!l) return '';
   return '<div class="chk"><b>Проверки:</b> ' + l.map(function (x) { return '<span class="' + (x[1] ? 'y' : 'n') + '">' + (x[1] ? '✅ ' : '○ ') + esc(x[0]) + '</span>'; }).join('') + '</div>';
 }
+// 28.12: те же проверки коротко — в списке машин, чтобы было видно до открытия карточки
+function checksMini(c) {
+  var l = checkList(c); if (!l) return '';
+  var short = { 'Таможенная база': 'Таможня', 'tolom.kg': 'tolom' };
+  return '<div class="chkm">' + l.map(function (x) { return '<span class="' + (x[1] ? 'y' : 'n') + '">' + (x[1] ? '✅ ' : '○ ') + esc(short[x[0]] || x[0]) + '</span>'; }).join('') + '</div>';
+}
 function otherChecks(c) {
   var t = kcText(c).replace(/^\s*\d{2}\.\d{2}\.\d{4}\s*:\s*/, '');
   return t.split(/\s*;\s*/).filter(function (x) { return x && !/коре|korea|вывоз\s+из|пробег\s+при\s+вывозе|^\s*kc\b/i.test(x); }).join('; ');
@@ -1216,7 +1223,7 @@ function clCar(c) {
   var ph = (c.photos || []).length ? c.photos : [NOPHOTO];
   b.innerHTML = (CL.prev ? '<div class="cl-prev">Так видит ваш клиент <button id="cl-exit">✕ Закрыть</button></div>' : '') + '<div class="card"><div class="gal">' +
     ph.map(function (u) { return '<div class="gi"><img' + (u === NOPHOTO ? ' class="nophoto"' : '') + ' src="' + esc(u) + '" onerror="this.parentNode.remove()" alt=""></div>'; }).join('') + '</div>' +
-    '<div class="title">' + esc(clName(c)) + '</div>' + clPrice(c) + clBadges(c) +
+    '<div class="title">' + esc(clName(c)) + '</div>' + clPrice(c) + clBadges(c) + checksMini(c) +
     '<div class="kv">' + kv.map(function (p) { return '<div>' + esc(p[0]) + '</div><div>' + esc(p[1]) + '</div>'; }).join('') + '</div>' +
     (c.equip ? '<div class="note"><b>Комплектация:</b> ' + esc(c.equip) + '</div>' : '') + clCall(c, f) +
     '<div class="btns"><button class="btn" id="cl-want">' + (c.wanted ? '✅ Заявка отправлена' : '🙋 Хочу эту машину') + '</button>' + clFirmBtn(f) + '<button class="btn sec" id="cl-back">Назад к списку</button></div><div class="hint" id="cl-msg" style="margin-top:10px">' + (c.price == null ? 'Цену и условия' : 'Условия покупки') + ' сообщит ' + esc(f.name) + '.</div></div>';
@@ -2042,7 +2049,7 @@ function render() {
       '<div class="body"><div class="row between" style="align-items:flex-start">' +
       '<div class="title">' + esc(name(c)) + '</div>' +
       '<div class="price">' + (c.price ? fmt(c.price) + ' $' : '<span class="dog">' + (isTrial() ? '🔒 по подписке' : 'Договорная') + '</span>') + (c.oldPrice && c.price && c.oldPrice > c.price ? '<span class="drop">↓ −' + fmt(c.oldPrice - c.price) + ' $</span>' : '') + '</div></div>' +
-      '<div class="meta">' + esc(meta) + '</div>' + (NOTES[c.id] && state.fav[c.id] ? '<div class="meta mn">📝 ' + esc(NOTES[c.id].slice(0, 60)) + (NOTES[c.id].length > 60 ? '…' : '') + '</div>' : '') + favStar(c.id, 'lfav') + (ageDays(c) >= 30 ? '<span class="badge b-age">⏳ ' + ageDays(c) + ' дн. в продаже</span> ' : '') + (c.isNew ? '<span class="badge b-new">НОВАЯ</span> ' : '') + redBadges(c) + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + (bestIds[c.id] ? '<span class="badge b-best">🏆 Лучшее предложение</span> ' : '') + badge(c) + (c.vin ? ' <span class="badge b-vin">' + (vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') +
+      '<div class="meta">' + esc(meta) + '</div>' + (NOTES[c.id] && state.fav[c.id] ? '<div class="meta mn">📝 ' + esc(NOTES[c.id].slice(0, 60)) + (NOTES[c.id].length > 60 ? '…' : '') + '</div>' : '') + favStar(c.id, 'lfav') + (ageDays(c) >= 30 ? '<span class="badge b-age">⏳ ' + ageDays(c) + ' дн. в продаже</span> ' : '') + (c.isNew ? '<span class="badge b-new">НОВАЯ</span> ' : '') + redBadges(c) + (c.top ? '<span class="badge b-top">⭐ ТОП</span> ' : '') + (bestIds[c.id] ? '<span class="badge b-best">🏆 Лучшее предложение</span> ' : '') + badge(c) + (c.vin ? ' <span class="badge b-vin">' + (vinFlag(c) ? vinFlag(c) + ' ' : '') + 'VIN</span>' : '') + (state.cc && state.cc[c.id] ? ' <span class="badge b-soon">💬 ' + state.cc[c.id] + '</span>' : '') + checksMini(c) +
 '</div></div>';
   }).join('') + soldHtml;
 }
