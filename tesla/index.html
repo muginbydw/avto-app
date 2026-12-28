@@ -37,10 +37,8 @@ h1{font-size:21px;line-height:1.2;margin:0}
 .filters option{color:#14171a;background:#fff}
 .alert{background:var(--card);border-left:4px solid var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:15px}
 .lot{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:14px;overflow:hidden;margin:0 0 12px;padding:0}
-.shot{position:relative;aspect-ratio:16/9;background:var(--line)}
-.shot img{width:100%;height:100%;object-fit:cover;display:block}
-.badge{position:absolute;left:10px;bottom:10px;background:rgba(12,15,18,.78);color:#fff;font-size:13px;border-radius:6px;padding:3px 8px}
 .in{padding:12px 14px 14px}
+.date{font-size:14px;font-weight:600;color:var(--link);margin-bottom:4px}
 .lot h2{font-size:18px;margin:0 0 2px;line-height:1.25}
 .lot p{margin:6px 0 10px;font-size:15px}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:10px}
@@ -48,10 +46,6 @@ h1{font-size:21px;line-height:1.2;margin:0}
 .nums span{font-size:12px;color:var(--hint);display:block;line-height:1.25}
 .cmp{margin-top:10px;font-size:14px}
 .good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#0c0f12;scrollbar-width:none}
-.gal::-webkit-scrollbar{display:none}
-.gal img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:contain;scroll-snap-align:center}
-.count{text-align:right;margin:4px 0 0}
 section{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
 section h3{margin:0 0 8px;font-size:17px}
 .row{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -141,8 +135,8 @@ function renderList() {
   $('upd').textContent = L.length + ' из ' + S.lots.length + ' лотов, проверено ' +
     new Date(S.checked).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   $('lots').innerHTML = L.map(function (l) {
-    return '<button class="lot" data-id="' + esc(l.id) + '"><div class="shot"><img loading="lazy" referrerpolicy="no-referrer" alt="Фото лота" src="' + esc(l.photo) + '1.jpg">' +
-      '<span class="badge">' + esc(l.auction) + ' · ' + esc(when(l)) + '</span></div><div class="in">' +
+    return '<button class="lot" data-id="' + esc(l.id) + '"><div class="in">' +
+      '<div class="date">' + esc(when(l)) + ', ' + esc(l.auction) + '</div>' +
       '<h2>' + l.year + ' Model S, ' + esc(l.trim) + '</h2><div class="muted">' + km(l) + ' · ' + esc(l.loc) + '</div>' +
       '<p><b class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity] + ' повреждения.</b> ' + esc(l.ai.summary) + '</p>' +
       '<div class="nums"><div><span>Ремонт</span><b>' + range(l.sum.repair) + '</b></div>' +
@@ -170,12 +164,10 @@ function openLot(id) {
   if (!l) return;
   if (!S.open) S.y = window.scrollY;
   S.open = id; S.bidNow = l.expect;
-  var g = l.sim, pics = '';
-  for (var i = 1; i <= l.photos; i++) pics += '<img ' + (i > 2 ? 'loading="lazy" ' : '') + 'referrerpolicy="no-referrer" alt="Фото ' + i + '" src="' + esc(l.photo) + i + '.jpg">';
+  var g = l.sim;
   function r(n, v) { return v ? '<div class="row txt"><span>' + n + '</span><b>' + esc(v) + '</b></div>' : ''; }
   var how = g ? (g.sameDamage ? 'с таким же типом удара' : 'с любыми повреждениями') + (g.runs === '1' ? ', на ходу' : g.runs === '0' ? ', не на ходу или без данных' : '') : '';
   $('lot').innerHTML = (inTg ? '' : '<button class="back" id="back">Назад к списку</button>') +
-    '<div class="gal" id="gal">' + pics + '</div><div class="muted count" id="cnt">1 из ' + l.photos + '</div>' +
     '<div class="top"><div><h1>' + l.year + ' Model S, ' + esc(l.trim) + '</h1><div class="muted">' + esc(l.auction) + ', лот ' + esc(l.id) + '. ' + esc(when(l)) + '</div></div></div>' +
     '<section><h3>Повреждения: <span class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity].toLowerCase() + '</span></h3>' + esc(l.ai.summary) +
     (l.ai.risk ? '<div class="risk">' + esc(l.ai.risk) + '</div>' : '') + '</section>' +
@@ -192,7 +184,7 @@ function openLot(id) {
     '<section><h3>Данные аукциона</h3>' + r('Пробег', km(l)) + r('Состояние', l.status) + r('Ключ', l.key ? 'есть' : 'нет') + r('Документ', l.doc) + r('Продавец', l.seller) +
     r('Повреждение', l.damage) + r('Место', l.loc) + r('Оценка bid.cars', '$' + num(l.est[0]) + '–' + num(l.est[1])) + r('Ставка при проверке', '$' + num(l.bid)) +
     r('Цена целой машины', l.acv ? '$' + num(l.acv) : '') + r('Ремонт по оценке страховой', l.erc ? '$' + num(l.erc) : '') + r('Прошлая ставка', l.relisted ? '$' + num(l.relisted) : '') + r('VIN', l.vin) + '</section>' +
-    (inTg ? '' : '<button class="link" id="go">Открыть лот на bid.cars</button>');
+    (inTg ? '' : '<button class="link" id="go">Фото и лот на bid.cars</button>');
   $('list').hidden = true; $('lot').hidden = false; window.scrollTo(0, 0);
   function setBid(v, from) {
     v = Math.max(0, Math.min(200000, +v || 0)); S.bidNow = v;
@@ -202,11 +194,10 @@ function openLot(id) {
   $('rng').oninput = function () { setBid(this.value, 'r'); };
   $('nmb').oninput = function () { setBid(this.value, 'n'); };
   $('lot').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { haptic('sel'); setBid(b.dataset.b); }; });
-  $('gal').onscroll = function () { $('cnt').textContent = Math.round(this.scrollLeft / this.clientWidth) + 1 + ' из ' + l.photos; };
   if ($('back')) $('back').onclick = closeLot;
   if ($('go')) $('go').onclick = goSite;
   setBid(l.expect);
-  if (inTg) { tg.BackButton.show(); tg.MainButton.setText('Открыть лот на bid.cars').show(); }
+  if (inTg) { tg.BackButton.show(); tg.MainButton.setText('Фото и лот на bid.cars').show(); }
 }
 function goSite() {
   var l = S.lots.filter(function (x) { return x.id === S.open; })[0];
