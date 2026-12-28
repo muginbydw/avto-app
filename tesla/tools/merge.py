@@ -35,6 +35,8 @@ def main(argv):
             if "sale" in old and lot.get("at", old["at"])[:10] > old["at"][:10]:
                 # лот выставлен заново: прошлый итог уходит в историю
                 past = old.pop("sale")
+                if past["state"] == "pending":
+                    past["state"] = "unsold"    # выставлен снова, значит продавец не согласился
                 old.setdefault("history", []).append(
                     {"at": old["at"], "state": past["state"], "usd": past.get("usd")})
             old.update(lot)

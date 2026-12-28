@@ -71,7 +71,9 @@
     75
    ],
    "insurer": false,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -160,7 +162,9 @@
     75
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -233,7 +237,9 @@
     100
    ],
    "insurer": false,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -363,7 +369,9 @@
     100
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -457,7 +465,8 @@
     100
    ],
    "insurer": false,
-   "flood": false
+   "flood": false,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -543,7 +552,8 @@
     75
    ],
    "insurer": false,
-   "flood": false
+   "flood": false,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -641,7 +651,9 @@
     75
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -714,7 +726,9 @@
     75
    ],
    "insurer": false,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -796,7 +810,9 @@
     75
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -879,7 +895,8 @@
     100
    ],
    "insurer": false,
-   "flood": false
+   "flood": false,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -966,7 +983,9 @@
     75
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1052,7 +1071,9 @@
     100
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1128,7 +1149,9 @@
     100
    ],
    "insurer": false,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": true
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1215,7 +1238,9 @@
     100
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1299,7 +1324,9 @@
     100
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1422,7 +1449,9 @@
     100
    ],
    "insurer": false,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1524,7 +1553,9 @@
     100
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1615,7 +1646,9 @@
     100
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1703,7 +1736,8 @@
     75
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1790,7 +1824,9 @@
     75
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1859,7 +1895,8 @@
     75
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1887,7 +1924,7 @@
    "key": true,
    "acv": 40002,
    "erc": 38787,
-   "bid": 11100,
+   "bid": 14000,
    "dealer": false,
    "cls": "S",
    "fees": {
@@ -1947,7 +1984,8 @@
     100
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2027,7 +2065,8 @@
     75
    ],
    "insurer": true,
-   "flood": true
+   "flood": true,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2122,7 +2161,9 @@
     100
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2212,7 +2253,9 @@
     75
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2301,7 +2344,9 @@
     75
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2383,7 +2428,9 @@
     100
    ],
    "insurer": false,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": true
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2460,10 +2507,12 @@
     100
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "buy": null,
+   "bid_old": false
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-28T20:26:03Z",
- "updated": "2026-12-28T20:26:03Z"
+ "checked": "2026-12-28T21:22:36Z",
+ "updated": "2026-12-28T21:22:36Z"
 }
