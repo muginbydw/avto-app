@@ -110,9 +110,13 @@ def repair(lot, parts, rate):
 def lot_text(lot, parts, rate, head):
     ai = lot["ai"]
     km = f"{lot['km']:,} км".replace(",", "\u00a0") if lot.get("km") else "пробег неизвестен"
-    text = (f"<b>{html.escape(head)}</b>\n"
-            f"{lot['year']} Model S, {html.escape(lot['trim'])}\n"
+    kwh = " или ".join(map(str, lot.get("kwh") or [])) or "?"
+    flood = "🔴 <b>УТОПЛЕННИК: машина после наводнения</b>\n" if lot.get("flood") else ""
+    who = "страховая" if lot.get("insurer") else "не страховая"
+    text = (f"<b>{html.escape(head)}</b>\n{flood}"
+            f"{lot['year']} Model S, {html.escape(lot['trim'])}, батарея {kwh} кВт·ч\n"
             f"{lot['auction']}, {html.escape(lot['loc'])}, {km}\n"
+            f"Продавец: {who}\n"
             f"Торги: {local(when(lot)):%d.%m в %H:%M}\n\n"
             f"<b>{SEVERITY[ai['severity']]} повреждения.</b> {html.escape(ai['summary'])}\n"
             f"Ремонт: {repair(lot, parts, rate)}")

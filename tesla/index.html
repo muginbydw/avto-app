@@ -37,8 +37,20 @@ h1{font-size:21px;line-height:1.2;margin:0}
 .filters option{color:#14171a;background:#fff}
 .alert{background:var(--card);border-left:4px solid var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:15px}
 .lot{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:14px;overflow:hidden;margin:0 0 12px;padding:0}
+.shot{position:relative;aspect-ratio:16/10;background:var(--line)}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.timer{position:absolute;left:10px;bottom:10px;background:rgba(12,15,18,.82);color:#fff;font-size:14px;font-weight:600;border-radius:7px;padding:4px 9px;font-variant-numeric:tabular-nums}
+.timer.soon{background:#c9342c}
+.nophoto{display:flex;align-items:center;justify-content:center;height:100%;padding:0 24px 24px;text-align:center;color:var(--hint);font-size:14px}
+.flood{background:#c9342c;color:#fff;font-weight:700;font-size:16px;padding:10px 14px}
+section.flood-box{background:#c9342c;color:#fff;font-weight:600}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.fact{border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:14px}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#0c0f12;scrollbar-width:none;margin:0 -12px}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:contain;scroll-snap-align:center}
+.count{text-align:right;margin:4px 0 0}
 .in{padding:12px 14px 14px}
-.date{font-size:14px;font-weight:600;color:var(--link);margin-bottom:4px}
 .lot h2{font-size:18px;margin:0 0 2px;line-height:1.25}
 .lot p{margin:6px 0 10px;font-size:15px}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:10px}
@@ -80,7 +92,7 @@ section h3{margin:0 0 8px;font-size:17px}
   <div id="lots"></div>
 </div>
 <div class="wrap" id="lot" hidden></div>
-<script src="calc.js?v=1"></script>
+<script src="calc.js?v=2"></script>
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 var inTg = !!(tg && tg.initData);
@@ -104,6 +116,32 @@ function when(l) {
   var day = d.toDateString() === now.toDateString() ? 'сегодня' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
   return d < now ? 'Торги прошли ' + day : 'Торги ' + day + ' в ' + t;
 }
+function pics(l, big) {
+  return (l.imgs || []).map(function (i) {
+    return l.iaai ? 'https://vis.iaai.com/resizer?imageKeys=' + l.iaai + '~SID~I' + i + (big ? '&width=1280&height=960' : '&width=845&height=633')
+      : 'https://cs.copart.com/v1/AUTH_svc.pdoc00001/ids-c-prod-lpp/' + i + (big ? '_hrs.jpg' : '_ful.jpg');
+  });
+}
+function battery(l) {
+  var k = l.kwh || [];
+  return k.length === 1 ? k[0] + '\u00a0кВт·ч' : k.length ? k.slice(0, -1).join(', ') + ' или ' + k[k.length - 1] + '\u00a0кВт·ч, точно не известно' : 'не известна';
+}
+function seller(l) {
+  if (l.insurer) return l.seller === 'Страховая компания' ? 'Страховая компания' : 'Страховая ' + l.seller;
+  return /^Не страховая/.test(l.seller) ? 'Не страховая' : 'Не страховая, ' + l.seller;
+}
+function left(at) {
+  var s = Math.floor((Date.parse(at) - Date.now()) / 1000);
+  if (s <= 0) return 'Торги начались';
+  var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), p = function (n) { return ('0' + n).slice(-2); };
+  return 'До торгов ' + (d ? d + '\u00a0д ' : '') + p(h) + ':' + p(m) + ':' + p(s % 60);
+}
+function tick() {
+  document.querySelectorAll('.timer').forEach(function (e) {
+    e.textContent = left(e.dataset.at); e.classList.toggle('soon', Date.parse(e.dataset.at) - Date.now() < 3600e3);
+  });
+}
+function timer(l) { return '<span class="timer" data-at="' + esc(l.at) + '"></span>'; }
 function km(l) { return l.km ? num(l.km) + '\u00a0км' : 'пробег неизвестен'; }
 function sevClass(n) { return n <= 2 ? 'good' : n === 3 ? 'warn' : 'bad'; }
 function haptic(kind) { try { if (inTg && tg.isVersionAtLeast('6.1')) kind === 'sel' ? tg.HapticFeedback.selectionChanged() : tg.HapticFeedback.impactOccurred('light'); } catch (e) {} }
@@ -135,9 +173,11 @@ function renderList() {
   $('upd').textContent = L.length + ' из ' + S.lots.length + ' лотов, проверено ' +
     new Date(S.checked).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   $('lots').innerHTML = L.map(function (l) {
-    return '<button class="lot" data-id="' + esc(l.id) + '"><div class="in">' +
-      '<div class="date">' + esc(when(l)) + ', ' + esc(l.auction) + '</div>' +
+    return '<button class="lot" data-id="' + esc(l.id) + '"><div class="shot">' +
+      (l.imgs && l.imgs.length ? '<img loading="lazy" alt="Фото лота" src="' + esc(pics(l)[0]) + '">' : '<div class="nophoto">Фото этого лота есть только на bid.cars</div>') + timer(l) + '</div>' +
+      (l.flood ? '<div class="flood">Утопленник: машина после наводнения</div>' : '') + '<div class="in">' +
       '<h2>' + l.year + ' Model S, ' + esc(l.trim) + '</h2><div class="muted">' + km(l) + ' · ' + esc(l.loc) + '</div>' +
+      '<div class="facts"><span class="fact">Батарея ' + battery(l) + '</span><span class="fact">' + esc(seller(l)) + '</span><span class="fact">' + esc(l.auction) + ', ' + esc(when(l).replace('Торги ', '')) + '</span></div>' +
       '<p><b class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity] + ' повреждения.</b> ' + esc(l.ai.summary) + '</p>' +
       '<div class="nums"><div><span>Ремонт</span><b>' + range(l.sum.repair) + '</b></div>' +
       '<div><span>В Клайпеде</span><b>' + money(l.sum.landed) + '</b></div>' +
@@ -145,13 +185,14 @@ function renderList() {
       '<div class="cmp">Ставка сейчас ' + money(l.bid) + ', ожидаемая ' + money(l.expect) +
       (l.sim ? '. Средняя за такие в 2026: <b>' + money(l.sim.mean) + '</b>' : '') + '</div></div></button>';
   }).join('') || '<div class="empty">Под эти фильтры лотов нет. Измените год или аукцион.</div>';
+  tick();
 }
 function costs(l, bid) {
   var t = Calc.total(l, bid, S.rate), c = Calc.customs(t.landed, 0.1), z = Calc.customs(t.landed, 0);
   function row(n, v, note, cls) { return '<div class="row ' + (cls || '') + '"><span>' + n + (note ? '<small>' + note + '</small>' : '') + '</span><b>' + v + '</b></div>'; }
   var h = row('Ставка', money(t.bid)) + row('Сборы ' + l.auction, money(t.fee)) +
     row('Довоз до порта', money(t.tow), l.port ? 'порт ' + esc(l.port) : 'площадка не указана, сумма приблизительная') +
-    row('Море до Клайпеды', money(t.sea)) + row('Сбор bid.cars', money(t.service), 'без НДС') +
+    row('Море до Клайпеды', money(t.sea)) +
     row('Итого в Клайпеде', money(t.landed), '', 'sum') + row('Ремонт', range(t.repair)) +
     row('Вместе с ремонтом', range(t.all), '', 'sum');
   if (l.ai.battery_eur) h += row('Если нужна батарея', '+ ' + range([l.ai.battery_eur[0] / S.rate, l.ai.battery_eur[1] / S.rate]), 'в итог не входит');
@@ -168,7 +209,10 @@ function openLot(id) {
   function r(n, v) { return v ? '<div class="row txt"><span>' + n + '</span><b>' + esc(v) + '</b></div>' : ''; }
   var how = g ? (g.sameDamage ? 'с таким же типом удара' : 'с любыми повреждениями') + (g.runs === '1' ? ', на ходу' : g.runs === '0' ? ', не на ходу или без данных' : '') : '';
   $('lot').innerHTML = (inTg ? '' : '<button class="back" id="back">Назад к списку</button>') +
+    (l.imgs && l.imgs.length ? '<div class="gal" id="gal">' + pics(l, true).map(function (u, i) {
+      return '<img ' + (i > 1 ? 'loading="lazy" ' : '') + 'alt="Фото ' + (i + 1) + '" src="' + esc(u) + '">'; }).join('') + '</div><div class="muted count" id="cnt">1 из ' + l.imgs.length + '</div>' : '') +
     '<div class="top"><div><h1>' + l.year + ' Model S, ' + esc(l.trim) + '</h1><div class="muted">' + esc(l.auction) + ', лот ' + esc(l.id) + '. ' + esc(when(l)) + '</div></div></div>' +
+    (l.flood ? '<section class="flood-box">Утопленник: машина после наводнения. Ремонт в расчёте не включает батарею, проводку и блоки.</section>' : '') +
     '<section><h3>Повреждения: <span class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity].toLowerCase() + '</span></h3>' + esc(l.ai.summary) +
     (l.ai.risk ? '<div class="risk">' + esc(l.ai.risk) + '</div>' : '') + '</section>' +
     '<section><h3>Стоимость до Клайпеды</h3><div class="bid"><input type="range" id="rng" aria-label="Ставка" min="500" max="30000" step="100"><input type="number" id="nmb" aria-label="Ставка в долларах" inputmode="numeric" min="0" step="50"></div>' +
@@ -181,10 +225,10 @@ function openLot(id) {
     '<section><h3>Из чего состоит ремонт</h3>' + l.ai.items.map(function (i) {
       var p = S.parts[i[0]]; return '<div class="row"><span>' + esc(p[0]) + (i[1] > 1 ? ' × ' + i[1] : '') + '</span><b>' + range([p[1] * i[1] / S.rate, p[2] * i[1] / S.rate]) + '</b></div>'; }).join('') +
     '<div class="muted">Оценка по фотографиям: б/у детали, работа и покраска в Литве. Скрытые повреждения на фото не видны.</div></section>' +
-    '<section><h3>Данные аукциона</h3>' + r('Пробег', km(l)) + r('Состояние', l.status) + r('Ключ', l.key ? 'есть' : 'нет') + r('Документ', l.doc) + r('Продавец', l.seller) +
+    '<section><h3>Данные аукциона</h3>' + r('Батарея', battery(l)) + r('Пробег', km(l)) + r('Состояние', l.status) + r('Ключ', l.key ? 'есть' : 'нет') + r('Документ', l.doc) + r('Продавец', seller(l)) +
     r('Повреждение', l.damage) + r('Место', l.loc) + r('Оценка bid.cars', '$' + num(l.est[0]) + '–' + num(l.est[1])) + r('Ставка при проверке', '$' + num(l.bid)) +
     r('Цена целой машины', l.acv ? '$' + num(l.acv) : '') + r('Ремонт по оценке страховой', l.erc ? '$' + num(l.erc) : '') + r('Прошлая ставка', l.relisted ? '$' + num(l.relisted) : '') + r('VIN', l.vin) + '</section>' +
-    (inTg ? '' : '<button class="link" id="go">Фото и лот на bid.cars</button>');
+    (inTg ? '' : '<button class="link" id="go">Открыть лот на bid.cars</button>');
   $('list').hidden = true; $('lot').hidden = false; window.scrollTo(0, 0);
   function setBid(v, from) {
     v = Math.max(0, Math.min(200000, +v || 0)); S.bidNow = v;
@@ -194,10 +238,11 @@ function openLot(id) {
   $('rng').oninput = function () { setBid(this.value, 'r'); };
   $('nmb').oninput = function () { setBid(this.value, 'n'); };
   $('lot').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { haptic('sel'); setBid(b.dataset.b); }; });
+  if ($('gal')) $('gal').onscroll = function () { $('cnt').textContent = Math.round(this.scrollLeft / this.clientWidth) + 1 + ' из ' + l.imgs.length; };
   if ($('back')) $('back').onclick = closeLot;
   if ($('go')) $('go').onclick = goSite;
   setBid(l.expect);
-  if (inTg) { tg.BackButton.show(); tg.MainButton.setText('Фото и лот на bid.cars').show(); }
+  if (inTg) { tg.BackButton.show(); tg.MainButton.setText('Открыть лот на bid.cars').show(); }
 }
 function goSite() {
   var l = S.lots.filter(function (x) { return x.id === S.open; })[0];
@@ -213,6 +258,7 @@ if (inTg) {
   tg.ready(); tg.expand(); scheme(); tg.onEvent('themeChanged', scheme);
   if (tg.isVersionAtLeast('6.1')) { tg.setHeaderColor('secondary_bg_color'); tg.BackButton.onClick(closeLot); }
   tg.MainButton.onClick(goSite);
+  if (tg.isVersionAtLeast('8.0') && /^(ios|android)/.test(tg.platform)) tg.requestFullscreen();
 }
 ['fA', 'fY', 'fS', 'fO'].forEach(function (i) { $(i).onchange = function () { haptic('sel'); renderList(); }; });
 $('lots').onclick = function (e) { var b = e.target.closest('.lot'); if (b) { haptic(); openLot(b.dataset.id); } };
@@ -231,6 +277,7 @@ function load() {
     $('lots').innerHTML = '<div class="empty">Не удалось загрузить лоты.<br><button class="chip" onclick="load()">Повторить</button></div>';
   });
 }
+setInterval(tick, 1000);
 load();
 </script>
 </body>

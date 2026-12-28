@@ -20,8 +20,8 @@
   function total(lot, bid, rate) {
     var f = lot.fees, r = lot.ai ? lot.ai.repair_eur : null;
     var fee = auctionFee(bid, lot.auction, lot.dealer);
-    var landed = bid + fee + f.tow + f.sea + f.service;
-    var out = { bid: bid, fee: fee, tow: f.tow, sea: f.sea, service: f.service, landed: landed };
+    var landed = bid + fee + f.tow + f.sea;
+    var out = { bid: bid, fee: fee, tow: f.tow, sea: f.sea, landed: landed };
     if (r) { out.repair = [r[0] / rate, r[1] / rate]; out.all = [landed + out.repair[0], landed + out.repair[1]]; }
     return out;
   }
