@@ -946,9 +946,11 @@ function kcText(c) {
 // Корея: korea-cars, таможенная база, tolom.kg; США: Google, таможенная база, tolom.kg.
 // Источник — столбец «Проверки» («korea-cars: 26.12.2026; таможня: …; tolom: …; google: —»); пока его нет — по уже записанным данным.
 function checkList(c) {
-  var mk = vinMarket(c); if (mk !== 'kr' && mk !== 'us') return null;
   var col = {}, raw = String(c.checks || '');
   raw.split(/\s*;\s*/).forEach(function (x) { var m = /^\s*([^:]+?)\s*:\s*(.*)$/.exec(x); if (m) col[m[1].toLowerCase().replace(/\s+/g, '')] = m[2].trim(); });
+  // 28.12: рынок — по VIN, а если VIN не подсказал (Европа, Япония, Китай…), то по тому, какие проверки записаны в «Проверки»
+  var mk = vinMarket(c), any = Object.keys(col).length > 0;
+  if (mk !== 'kr' && mk !== 'us') { if (col['korea-cars'] && !/^[-—–]$/.test(col['korea-cars'])) mk = 'kr'; else if (col.google && !/^[-—–]$/.test(col.google)) mk = 'us'; else if (any) mk = 'other'; else return null; }
   var has = function (keys) { for (var i = 0; i < keys.length; i++) { var v = col[keys[i]]; if (v != null) return !!v && !/^[-—–]$|^жд[её]т|^не\s*делал/i.test(v); } return null; }; // «—», «ждёт», пусто — не сделано; остальное, в т.ч. «нет данных», — сделано
   var t = [c.kc, c.passText, c.note].join(' ');
   var kc = has(['korea-cars', 'koreacars', 'korea']), cu = has(['таможня', 'таможеннаябаза', 'customs']), to = has(['tolom', 'tolom.kg', 'толом']), go = has(['google', 'гугл']);
@@ -956,7 +958,7 @@ function checkList(c) {
   if (cu == null) cu = !!(c.customs || c.customsData || c.customsDate);
   if (to == null) to = /\d{2}\.\d{2}\.\d{4}|\d{4}/.test(String(c.reg || '')) && !/не\s+получ/i.test(String(c.passText || ''));
   if (go == null) go = /google|гугл|аукцион/i.test(t);
-  return (mk === 'kr' ? [['Korea-cars', kc]] : [['Google', go]]).concat([['Таможенная база', cu], ['tolom.kg', to]]);
+  return (mk === 'kr' ? [['Korea-cars', kc]] : mk === 'us' ? [['Google', go]] : []).concat([['Таможенная база', cu], ['tolom.kg', to]]);
 }
 function checksHtml(c) {
   var l = checkList(c); if (!l) return '';
