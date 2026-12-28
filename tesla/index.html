@@ -120,7 +120,7 @@ function when(l) {
 function pics(l, big) {
   return (l.imgs || []).map(function (i) {
     return l.iaai ? 'https://vis.iaai.com/resizer?imageKeys=' + l.iaai + '~SID~I' + i + (big ? '&width=1280&height=960' : '&width=845&height=633')
-      : 'https://cs.copart.com/v1/AUTH_svc.pdoc00001/ids-c-prod-lpp/' + i + (big ? '_hrs.jpg' : '_ful.jpg');
+      : 'https://cs.copart.com/v1/AUTH_svc.pdoc00001/ids-c-prod-lpp/' + i + '_ful.jpg';
   });
 }
 // Фото грузятся с серверов аукционов. При отказе две повторные попытки, потом надпись вместо значка
