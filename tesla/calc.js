@@ -25,8 +25,6 @@
     if (r) { out.repair = [r[0] / rate, r[1] / rate]; out.all = [landed + out.repair[0], landed + out.repair[1]]; }
     return out;
   }
-  // Растаможка для ЕС: пошлина 10 %, НДС Литвы 21 %
-  function customs(landed, duty) { var d = landed * duty; return { duty: d, vat: (landed + d) * 0.21 }; }
   // Самая близкая группа продаж, где не меньше 8 машин
   function similar(stats, lot) {
     var y = lot.year % 100, pair = y < 19 ? '17-18' : '19-20', c = lot.cls || 'O', r = lot.runs ? '1' : '0';
@@ -39,6 +37,6 @@
     }
     return null;
   }
-  var api = { auctionFee: auctionFee, total: total, customs: customs, similar: similar, mid: mid };
+  var api = { auctionFee: auctionFee, total: total, similar: similar, mid: mid };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(this);

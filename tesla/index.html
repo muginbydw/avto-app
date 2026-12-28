@@ -92,7 +92,7 @@ section h3{margin:0 0 8px;font-size:17px}
   <div id="lots"></div>
 </div>
 <div class="wrap" id="lot" hidden></div>
-<script src="calc.js?v=2"></script>
+<script src="calc.js?v=3"></script>
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 var inTg = !!(tg && tg.initData);
@@ -188,7 +188,7 @@ function renderList() {
   tick();
 }
 function costs(l, bid) {
-  var t = Calc.total(l, bid, S.rate), c = Calc.customs(t.landed, 0.1), z = Calc.customs(t.landed, 0);
+  var t = Calc.total(l, bid, S.rate);
   function row(n, v, note, cls) { return '<div class="row ' + (cls || '') + '"><span>' + n + (note ? '<small>' + note + '</small>' : '') + '</span><b>' + v + '</b></div>'; }
   var h = row('Ставка', money(t.bid)) + row('Сборы ' + l.auction, money(t.fee)) +
     row('Довоз до порта', money(t.tow), l.port ? 'порт ' + esc(l.port) : 'площадка не указана, сумма приблизительная') +
@@ -197,7 +197,6 @@ function costs(l, bid) {
     row('Вместе с ремонтом', range(t.all), '', 'sum');
   if (l.ai.battery_eur) h += row('Если нужна батарея', '+ ' + range([l.ai.battery_eur[0] / S.rate, l.ai.battery_eur[1] / S.rate]), 'в итог не входит');
   h += row('Возможные доплаты', 'по ' + money(100), 'опасный груз, ограничение на покупку; в итог не входят');
-  h += row('Растаможка в Литве', range([z.duty + z.vat, c.duty + c.vat]), 'НДС 21 %, пошлина 0 % с сертификатом происхождения или 10 %; без услуг брокера, в итог не входит');
   return h;
 }
 function openLot(id) {
