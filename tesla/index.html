@@ -47,6 +47,7 @@ section.flood-box{background:#c9342c;color:#fff;font-weight:600}
 .facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .fact{border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:14px}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#0c0f12;scrollbar-width:none;margin:0 -12px}
+.gal .nophoto{flex:0 0 100%;aspect-ratio:4/3;height:auto;scroll-snap-align:center;color:#c5ccd3}
 .gal::-webkit-scrollbar{display:none}
 .gal img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:contain;scroll-snap-align:center}
 .count{text-align:right;margin:4px 0 0}
@@ -92,7 +93,7 @@ section h3{margin:0 0 8px;font-size:17px}
   <div id="lots"></div>
 </div>
 <div class="wrap" id="lot" hidden></div>
-<script src="calc.js?v=3"></script>
+<script src="calc.js?v=4"></script>
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 var inTg = !!(tg && tg.initData);
@@ -122,6 +123,20 @@ function pics(l, big) {
       : 'https://cs.copart.com/v1/AUTH_svc.pdoc00001/ids-c-prod-lpp/' + i + (big ? '_hrs.jpg' : '_ful.jpg');
   });
 }
+// Фото грузятся с серверов аукционов. При отказе две повторные попытки, потом надпись вместо значка
+document.addEventListener('error', function (e) {
+  var i = e.target;
+  if (!i || i.tagName !== 'IMG' || !i.closest('.shot,.gal')) return;
+  var n = +(i.dataset.n || 0), u = i.dataset.u || i.src;
+  if (n < 2) {
+    i.dataset.n = n + 1; i.dataset.u = u;
+    setTimeout(function () { i.src = u + (u.indexOf('?') < 0 ? '?' : '&') + 'r=' + (n + 1); }, 1500 * (n + 1) + Math.random() * 1500);
+  } else {
+    var d = document.createElement('div');
+    d.className = 'nophoto'; d.textContent = 'Фото не загрузилось с ' + (u.indexOf('iaai') > 0 ? 'IAAI' : 'Copart');
+    i.replaceWith(d);
+  }
+}, true);
 function battery(l) {
   var k = l.kwh || [];
   return k.length === 1 ? k[0] + '\u00a0кВт·ч' : k.length ? k.slice(0, -1).join(', ') + ' или ' + k[k.length - 1] + '\u00a0кВт·ч, точно не известно' : 'не известна';
@@ -154,6 +169,7 @@ function prepare(l) {
   l.expect = Math.max(Math.round(Calc.mid(l.est) / 100) * 100, l.bid || 0);
   if (l.final) l.expect = l.final;
   l.sum = Calc.total(l, l.expect, S.rate);
+  l.value = Calc.value(l, S.raw);
   return l;
 }
 function compare(l, bid) {
@@ -161,6 +177,23 @@ function compare(l, bid) {
   var p = Math.round((bid / l.sim.mean - 1) * 100);
   if (Math.abs(p) < 3) return '<span>на уровне средней</span>';
   return p < 0 ? '<span class="good">на ' + -p + ' % ниже средней</span>' : '<span class="bad">на ' + p + ' % выше средней</span>';
+}
+var LEVEL = ['', 'Есть запас', 'На грани', 'Невыгодно'], LEVEL_CLASS = ['', 'good', 'warn', 'bad'];
+function verdict(l, bid) { return l.value ? Calc.appraise(l, bid, S.rate, l.value.usd) : null; }
+function appraisal(l, bid) {
+  var a = verdict(l, bid);
+  if (!a) return '';
+  function row(n, v, note, cls) { return '<div class="row ' + (cls || '') + '"><span>' + n + (note ? '<small>' + note + '</small>' : '') + '</span><b>' + v + '</b></div>'; }
+  return '<h3>Проверка оценщика: <span class="' + LEVEL_CLASS[a.level] + '">' + LEVEL[a.level].toLowerCase() + '</span></h3>' +
+    row('Цена целой машины в США', money(l.value.usd), l.value.n ? 'на лоте не указана, взята середина по ' + l.value.n + ' лотам этого года' : 'по данным аукциона') +
+    row('Ремонт, верхняя оценка', money(a.repair, true)) +
+    row('Запас на скрытые повреждения', money(a.reserve, true), l.erc ? 'с учётом оценки страховой ' + money(l.erc) : '30 % от ремонта, оценки страховой нет') +
+    row('Худший итог в Клайпеде', money(a.sum, true), Math.round(a.share * 100) + ' % от цены целой машины', 'sum') +
+    row('Предельная ставка', a.max ? money(a.max) : 'не советую', 'чтобы худший итог был не выше 75 %', 'sum') +
+    (l.flood ? '<div class="risk">После наводнения скрытый ущерб по фото не оценить.</div>' :
+      (a.insurerSeesMore ? '<div class="risk">Страховая насчитала намного больше, чем видно на фото. Скорее всего, есть скрытые повреждения.</div>' : '') +
+      (l.ai.battery_eur ? '<div class="risk">Есть риск по батарее. Её замена в эту сумму не входит.</div>' : '')) +
+    '<div class="muted">Растаможка не учтена.</div>';
 }
 function renderList() {
   var a = $('fA').value, y = $('fY').value, s = $('fS').value, o = $('fO').value, now = Date.now();
@@ -182,6 +215,7 @@ function renderList() {
       '<div class="nums"><div><span>Ремонт</span><b>' + range(l.sum.repair) + '</b></div>' +
       '<div><span>В Клайпеде</span><b>' + money(l.sum.landed) + '</b></div>' +
       '<div><span>С ремонтом</span><b>' + range(l.sum.all) + '</b></div></div>' +
+      (l.value ? (function (a) { return '<div class="cmp">Проверка оценщика: <b class="' + LEVEL_CLASS[a.level] + '">' + LEVEL[a.level].toLowerCase() + '</b>, ' + (a.max ? 'предельная ставка ' + money(a.max) : 'брать не советую') + '</div>'; })(verdict(l, l.expect)) : '') +
       '<div class="cmp">Ставка сейчас ' + money(l.bid) + ', ожидаемая ' + money(l.expect) +
       (l.sim ? '. Средняя за такие в 2026: <b>' + money(l.sim.mean) + '</b>' : '') + '</div></div></button>';
   }).join('') || '<div class="empty">Под эти фильтры лотов нет. Измените год или аукцион.</div>';
@@ -217,7 +251,7 @@ function openLot(id) {
     '<section><h3>Стоимость до Клайпеды</h3><div class="bid"><input type="range" id="rng" aria-label="Ставка" min="500" max="30000" step="100"><input type="number" id="nmb" aria-label="Ставка в долларах" inputmode="numeric" min="0" step="50"></div>' +
     '<div class="chips"><button class="chip" data-b="' + l.expect + '">Ожидаемая $' + num(l.expect) + '</button>' +
     (g ? '<button class="chip" data-b="' + g.mean + '">Средняя 2026 $' + num(g.mean) + '</button>' : '') +
-    (l.buy ? '<button class="chip" data-b="' + l.buy + '">Купить сейчас $' + num(l.buy) + '</button>' : '') + '</div><div id="costs"></div></section>' +
+    (l.buy ? '<button class="chip" data-b="' + l.buy + '">Купить сейчас $' + num(l.buy) + '</button>' : '') + '</div><div id="costs"></div></section>' + (l.value ? '<section id="appr"></section>' : '') +
     (g ? '<section><h3>Цены таких лотов за 2026 год</h3><div class="row"><span>Средняя ставка<small>' + g.n + ' продаж, Model S ' + g.years + ' года, ' + how + '</small></span><b>' + money(g.mean) + '</b></div>' +
       '<div class="row"><span>Половина продаж</span><b>' + range([g.q25, g.q75]) + '</b></div><div class="row"><span>Выбранная ставка</span><b id="cmp"></b></div>' +
       '<div class="muted">Пробег и комплектация в средней не учтены.</div></section>' : '') +
@@ -232,7 +266,7 @@ function openLot(id) {
   function setBid(v, from) {
     v = Math.max(0, Math.min(200000, +v || 0)); S.bidNow = v;
     if (from !== 'r') $('rng').value = v; if (from !== 'n') $('nmb').value = v;
-    $('costs').innerHTML = costs(l, v); if ($('cmp')) $('cmp').innerHTML = compare(l, v);
+    $('costs').innerHTML = costs(l, v); if ($('appr')) $('appr').innerHTML = appraisal(l, v); if ($('cmp')) $('cmp').innerHTML = compare(l, v);
   }
   $('rng').oninput = function () { setBid(this.value, 'r'); };
   $('nmb').oninput = function () { setBid(this.value, 'n'); };
@@ -266,7 +300,7 @@ function get(f) { return fetch(f + '?t=' + Math.floor(Date.now() / 60000)).then(
 function load() {
   Promise.all([get('data.json'), get('stats.json'), get('prices.json')]).then(function (d) {
     S.rate = d[0].rate; S.stats = d[1]; S.parts = d[2].parts; S.checked = d[0].checked || d[0].updated;
-    S.lots = d[0].lots.map(prepare);
+    S.raw = d[0].lots; S.lots = d[0].lots.map(prepare);
     if (d[0].alert) { $('alert').hidden = false; $('alert').textContent = d[0].alert.text; }
     renderList();
     var p = inTg && tg.initDataUnsafe && tg.initDataUnsafe.start_param || new URLSearchParams(location.search).get('lot');

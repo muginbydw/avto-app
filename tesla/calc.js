@@ -25,6 +25,30 @@
     if (r) { out.repair = [r[0] / rate, r[1] / rate]; out.all = [landed + out.repair[0], landed + out.repair[1]]; }
     return out;
   }
+  // Проверка по правилам оценщика страховых США: запас на скрытые повреждения и сравнение
+  // полной стоимости с ценой целой машины. INSURER: страховая считает новые детали и работу в США,
+  // по нашим лотам это примерно втрое больше верхней оценки в Литве.
+  var HIDDEN = 0.3, INSURER = 3, LIMIT = 0.75;
+  function worst(lot, bid, rate) {
+    var t = total(lot, bid, rate), hi = t.repair[1];
+    var reserve = Math.max(hi * HIDDEN, (lot.erc || 0) / INSURER - hi);
+    return { landed: t.landed, repair: hi, reserve: reserve, sum: t.landed + hi + reserve };
+  }
+  function appraise(lot, bid, rate, value) {
+    var w = worst(lot, bid, rate), risky = !!lot.ai.battery_eur, share = w.sum / value;
+    var level = lot.flood || share > 1 ? 3 : share > LIMIT || risky ? 2 : 1, max = 0;
+    for (var b = 100; b <= 60000 && worst(lot, b, rate).sum <= value * LIMIT; b += 100) max = b;
+    return { repair: w.repair, reserve: w.reserve, sum: w.sum, share: share, level: level, max: lot.flood ? 0 : max,
+      insurerSeesMore: (lot.erc || 0) / w.repair > INSURER * 1.5 };
+  }
+  // Цена целой машины: с аукциона, иначе медиана по лотам того же года (не меньше трёх)
+  function value(lot, lots) {
+    if (lot.acv) return { usd: lot.acv, n: 0 };
+    var v = lots.filter(function (x) { return x.acv && x.year === lot.year; }).map(function (x) { return x.acv; }).sort(function (a, b) { return a - b; });
+    if (v.length < 3) return null;
+    var m = v.length >> 1;
+    return { usd: v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2, n: v.length };
+  }
   // Самая близкая группа продаж, где не меньше 8 машин
   function similar(stats, lot) {
     var y = lot.year % 100, pair = y < 19 ? '17-18' : '19-20', c = lot.cls || 'O', r = lot.runs ? '1' : '0';
@@ -37,6 +61,6 @@
     }
     return null;
   }
-  var api = { auctionFee: auctionFee, total: total, similar: similar, mid: mid };
+  var api = { auctionFee: auctionFee, total: total, similar: similar, appraise: appraise, value: value, mid: mid };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(this);
