@@ -1,0 +1,1869 @@
+{
+ "lots": [
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-80418076",
+   "vin": "5YJSA1E1XHF204895",
+   "year": 2017,
+   "trim": "75, задний привод",
+   "auction": "Copart",
+   "at": "2026-12-29T02:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-80418076/2017-Tesla-MODEL-S-5YJSA1E1XHF204895",
+   "photo": "https://images.bid.cars/180418076_6b2012e3be471/2017-Tesla-MODEL-S-5YJSA1E1XHF204895-",
+   "photos": 12,
+   "loc": "Trenton (NJ)",
+   "port": "Newark (NJ)",
+   "est": [
+    2600,
+    4650
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Salvage (Virginia)",
+   "damage": "Механическое",
+   "km": null,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 21445,
+   "erc": 0,
+   "bid": 4450,
+   "dealer": false,
+   "cls": "O",
+   "fees": {
+    "tow": 280,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "polish",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Кузов почти целый, только царапины на капоте. Экраны на фото не горят, пробег аукцион не указал.",
+    "risk": "Лот заявлен как механическая неисправность, причина не названа. Может стоять из-за батареи или привода.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46465239",
+   "vin": "5YJSA1E28JF293817",
+   "year": 2018,
+   "trim": "полный привод",
+   "auction": "IAAI",
+   "at": "2026-12-29T14:30:00Z",
+   "url": "https://bid.cars/ru/lot/0-46465239/2018-Tesla-Model-S-5YJSA1E28JF293817",
+   "photo": "https://images.bid.cars/046465239_6b2b2f7e064f5/2018-Tesla-Model-S-5YJSA1E28JF293817-",
+   "photos": 22,
+   "loc": "Long Island (NY)",
+   "port": "Newark (NJ)",
+   "est": [
+    5610,
+    8850
+   ],
+   "seller": "State Farm",
+   "doc": "MV-907A (New York)",
+   "damage": "Удар, правая сторона",
+   "km": 112163,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 20978,
+   "erc": 0,
+   "bid": 2800,
+   "dealer": false,
+   "cls": "S",
+   "fees": {
+    "tow": 365,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "doorR",
+      1
+     ],
+     [
+      "quarter",
+      1
+     ],
+     [
+      "sill",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Сильно смята правая задняя дверь, задеты арка заднего крыла и порог. Передняя часть и салон целые, сработавших подушек не видно.",
+    "risk": "На приборке горят ошибки подушек и ремней. Нужно проверить стойку и порог под дверью."
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-82459966",
+   "vin": "5YJSA1E26LF391232",
+   "year": 2020,
+   "trim": "Long Range, полный привод",
+   "auction": "Copart",
+   "at": "2026-12-29T15:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-82459966/2020-Tesla-MODEL-S-5YJSA1E26LF391232",
+   "photo": "https://images.bid.cars/182459966_6b2c60e496ed5/2020-Tesla-MODEL-S-5YJSA1E26LF391232-",
+   "photos": 12,
+   "loc": "Detroit (MI)",
+   "port": "Newark (NJ)",
+   "est": [
+    3960,
+    5900
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Clean, только для дилеров (Michigan)",
+   "damage": "Мелкие вмятины и царапины",
+   "km": 329439,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 13400,
+   "erc": 0,
+   "bid": 1500,
+   "dealer": true,
+   "cls": "M",
+   "fees": {
+    "tow": 625,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 1,
+    "airbags": false,
+    "items": [
+     [
+      "polish",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Видимых ударов нет, машина просто грязная. Салон в хорошем состоянии, экран работает.",
+    "risk": "Пробег 329 тыс. км: состояние батареи и моторов по фото не проверить. Продавец не отмечен как надёжный.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-81388436",
+   "vin": "5YJSA1E20JF286506",
+   "year": 2018,
+   "trim": "100D",
+   "auction": "Copart",
+   "at": "2026-12-29T15:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-81388436/2018-Tesla-MODEL-S-5YJSA1E20JF286506",
+   "photo": "https://images.bid.cars/181388436_6b2c60e12d645/2018-Tesla-MODEL-S-5YJSA1E20JF286506-",
+   "photos": 12,
+   "loc": "Washington (MD)",
+   "port": "Newark (NJ)",
+   "est": [
+    6650,
+    10570
+   ],
+   "seller": "Geico",
+   "doc": "Salvage, ущерб больше 75 % (Maryland)",
+   "damage": "Сторона, передняя часть",
+   "km": null,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 24884,
+   "erc": 22071,
+   "bid": 1200,
+   "dealer": false,
+   "cls": "S",
+   "fees": {
+    "tow": 425,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 5,
+    "airbags": true,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "hood",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ],
+     [
+      "doorF",
+      1
+     ],
+     [
+      "suspension",
+      1
+     ],
+     [
+      "rads",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "structure",
+      1
+     ],
+     [
+      "airbagsF",
+      1
+     ],
+     [
+      "airbagSide",
+      1
+     ],
+     [
+      "belts",
+      1
+     ],
+     [
+      "srs",
+      1
+     ],
+     [
+      "windshield",
+      1
+     ],
+     [
+      "glassSide",
+      1
+     ],
+     [
+      "tailgate",
+      1
+     ],
+     [
+      "bumperR",
+      1
+     ]
+    ],
+    "summary": "Тяжёлый удар в левый перед и дверь водителя. Сработали передние подушки и шторки, разбито стекло двери. Сзади порвана крышка багажника.",
+    "risk": "Вероятно повреждение лонжерона и проёма двери. Пробег не указан."
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-82341086",
+   "vin": "5YJSA1E20LF390657",
+   "year": 2020,
+   "trim": "Long Range Plus",
+   "auction": "Copart",
+   "at": "2026-12-29T15:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-82341086/2020-Tesla-MODEL-S-5YJSA1E20LF390657",
+   "photo": "https://images.bid.cars/182341086_6b29bde751336/2020-Tesla-MODEL-S-5YJSA1E20LF390657-",
+   "photos": 12,
+   "loc": "Harrisburg (PA)",
+   "port": "Newark (NJ)",
+   "est": [
+    9740,
+    14490
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Clean (Pennsylvania)",
+   "damage": "Передняя и задняя часть",
+   "km": 109004,
+   "status": "Заводится",
+   "runs": false,
+   "key": true,
+   "acv": 32925,
+   "erc": 0,
+   "bid": 125,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 380,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": true,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "paint",
+      1
+     ],
+     [
+      "airbagSide",
+      1
+     ],
+     [
+      "srs",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Снаружи повреждения небольшие: бампер с дырами и оторванным низом, вмятина на правом крыле. На фото салона видны раскрытые боковые шторки.",
+    "risk": "Шторки сработали, хотя кузов почти целый. Возможен наезд на препятствие: осмотрите низ и батарею.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "buy": 23049
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-76082366",
+   "vin": "5YJSA1E27HF198322",
+   "year": 2017,
+   "trim": "полный привод",
+   "auction": "Copart",
+   "at": "2026-12-29T15:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-76082366/2017-Tesla-MODEL-S-5YJSA1E27HF198322",
+   "photo": "https://images.bid.cars/176082366_6b00a71df1c26/2017-Tesla-MODEL-S-5YJSA1E27HF198322-",
+   "photos": 12,
+   "loc": "Indianapolis (IN)",
+   "port": "Indianapolis (IN)",
+   "est": [
+    3700,
+    11500
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Clean (West Virginia)",
+   "damage": "Передняя часть",
+   "km": null,
+   "status": "нет данных",
+   "runs": false,
+   "key": false,
+   "acv": 0,
+   "erc": 0,
+   "bid": 8200,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 305,
+    "sea": 1295,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "paint",
+      1
+     ],
+     [
+      "polish",
+      1
+     ],
+     [
+      "key",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Поцарапан и треснут справа передний бампер, остальной кузов ровный. Машину не открывали: салон снят только через стекло.",
+    "risk": "Ключа нет, пробег неизвестен, запуск не проверяли.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "buy": 11000
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-80772446",
+   "vin": "5YJSA1E20HF227188",
+   "year": 2017,
+   "trim": "75D",
+   "auction": "Copart",
+   "at": "2026-12-29T19:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-80772446/2017-Tesla-MODEL-S-5YJSA1E20HF227188",
+   "photo": "https://images.bid.cars/180772446_6b2d7a2de136a/2017-Tesla-MODEL-S-5YJSA1E20HF227188-",
+   "photos": 12,
+   "loc": "Phoenix North (AZ)",
+   "port": "Los Angeles (CA)",
+   "est": [
+    5360,
+    8800
+   ],
+   "seller": "Страховая компания",
+   "doc": "Salvage (Arizona)",
+   "damage": "Передняя часть",
+   "km": 108116,
+   "status": "нет данных",
+   "runs": false,
+   "key": false,
+   "acv": 21087,
+   "erc": 15148,
+   "bid": 575,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 500,
+    "sea": 1745,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": true,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "rads",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "airbagsF",
+      1
+     ],
+     [
+      "belts",
+      1
+     ],
+     [
+      "srs",
+      1
+     ],
+     [
+      "key",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Кузов снаружи почти целый, но сработали обе передние и коленные подушки. Экран работает.",
+    "risk": "Подушки без видимого удара обычно означают удар низом. Проверьте батарею, подрамник и пятна жидкости под машиной.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-82616776",
+   "vin": "5YJSA1E16HF216123",
+   "year": 2017,
+   "trim": "75, задний привод",
+   "auction": "Copart",
+   "at": "2026-12-29T19:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-82616776/2017-Tesla-MODEL-S-5YJSA1E16HF216123",
+   "photo": "https://images.bid.cars/182616776_6b2c28ac19758/2017-Tesla-MODEL-S-5YJSA1E16HF216123-",
+   "photos": 12,
+   "loc": "Phoenix North (AZ)",
+   "port": "Los Angeles (CA)",
+   "est": [
+    3100,
+    5090
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Clean (Arizona)",
+   "damage": "Механическое",
+   "km": 217025,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 12200,
+   "erc": 0,
+   "bid": 2600,
+   "dealer": false,
+   "cls": "O",
+   "fees": {
+    "tow": 500,
+    "sea": 1745,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "polish",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Кузов и салон целые. Передний багажник разобран, на приборке красные предупреждения: машину уже пытались чинить.",
+    "risk": "Причина поломки не указана. Чаще всего это батарея, привод или зарядка.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-71236656",
+   "vin": "5YJSA1E21JF246046",
+   "year": 2018,
+   "trim": "75D",
+   "auction": "Copart",
+   "at": "2026-12-29T20:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-71236656/2018-Tesla-MODEL-S-5YJSA1E21JF246046",
+   "photo": "https://images.bid.cars/171236656_6b2c28a42cd9e/2018-Tesla-MODEL-S-5YJSA1E21JF246046-",
+   "photos": 12,
+   "loc": "Rancho Cucamonga (CA)",
+   "port": "Los Angeles (CA)",
+   "est": [
+    6360,
+    10110
+   ],
+   "seller": "Страховая компания",
+   "doc": "Salvage (California)",
+   "damage": "Сторона",
+   "km": 168273,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 23800,
+   "erc": 12861,
+   "bid": 2500,
+   "dealer": false,
+   "cls": "S",
+   "fees": {
+    "tow": 340,
+    "sea": 1745,
+    "service": 450
+   },
+   "ai": {
+    "severity": 4,
+    "airbags": false,
+    "items": [
+     [
+      "doorF",
+      1
+     ],
+     [
+      "doorR",
+      1
+     ],
+     [
+      "sill",
+      1
+     ],
+     [
+      "paint",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Порваны обе правые двери и порог, удар пришёлся в центральную стойку. Перед, зад и салон целые, шторки не раскрылись.",
+    "risk": "Порог рядом с батареей: нужно проверить край батареи и стойку."
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-79884976",
+   "vin": "5YJSA1E48HF195303",
+   "year": 2017,
+   "trim": "P100D",
+   "auction": "Copart",
+   "at": "2026-12-30T02:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-79884976/2017-Tesla-MODEL-S-5YJSA1E48HF195303",
+   "photo": "https://images.bid.cars/179884976_6b3287ddabb45/2017-Tesla-MODEL-S-5YJSA1E48HF195303-",
+   "photos": 12,
+   "loc": "Minneapolis North (MN)",
+   "port": "Indianapolis (IN)",
+   "est": [
+    5700,
+    5800
+   ],
+   "seller": "Carbrain",
+   "doc": "Clean (Minnesota)",
+   "damage": "Передняя часть",
+   "km": null,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 26893,
+   "erc": 0,
+   "bid": 5800,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 625,
+    "sea": 1295,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "hood",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "rads",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Приподнят и погнут капот, крепления передка смещены. Бампер, крылья и фары на вид целые, подушки не сработали.",
+    "risk": "Экран не горит, пробег неизвестен. Лот уже выставляли 24 декабря, ставка дошла до $5 800.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "buy": 6700,
+   "relisted": 5800
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46755296",
+   "vin": "5YJSA1E22JF271697",
+   "year": 2018,
+   "trim": "75D",
+   "auction": "IAAI",
+   "at": "2026-12-30T14:30:00Z",
+   "url": "https://bid.cars/ru/lot/0-46755296/2018-Tesla-Model-S-5YJSA1E22JF271697",
+   "photo": "https://images.bid.cars/046755296_6b2dd19965eda/2018-Tesla-Model-S-5YJSA1E22JF271697-",
+   "photos": 20,
+   "loc": "Templeton (MA)",
+   "port": "Newark (NJ)",
+   "est": [
+    4640,
+    7380
+   ],
+   "seller": "Hanover Insurance",
+   "doc": "Salvage, подлежит ремонту (Massachusetts)",
+   "damage": "Удар сзади",
+   "km": 237367,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 17372,
+   "erc": 13677,
+   "bid": 0,
+   "dealer": false,
+   "cls": "R",
+   "fees": {
+    "tow": 465,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "paint",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Сдвинут задний бампер, справа щель у крыла. Остальной кузов ровный, салон целый, есть два ключа."
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-48495196",
+   "vin": "5YJSA1E22HF222316",
+   "year": 2017,
+   "trim": "100D",
+   "auction": "Copart",
+   "at": "2026-12-30T15:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-48495196/2017-Tesla-MODEL-S-5YJSA1E22HF222316",
+   "photo": "https://images.bid.cars/148495196_6b2d41e3d8c3b/2017-Tesla-MODEL-S-5YJSA1E22HF222316-",
+   "photos": 13,
+   "loc": "Trenton (NJ)",
+   "port": "Newark (NJ)",
+   "est": [
+    5580,
+    9160
+   ],
+   "seller": "USAA",
+   "doc": "Salvage (New Jersey)",
+   "damage": "Передняя часть",
+   "km": 242684,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 21939,
+   "erc": 14359,
+   "bid": 225,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 280,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "hood",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "rads",
+      1
+     ]
+    ],
+    "summary": "Снят передний бампер, нет правой фары, замят край капота, погнуты крепления справа. Подушки не сработали, салон целый.",
+    "risk": "Снятый бампер лежит рядом. Осмотрите правый лонжерон."
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-81896566",
+   "vin": "5YJSA1E27HF222652",
+   "year": 2017,
+   "trim": "полный привод",
+   "auction": "Copart",
+   "at": "2026-12-31T02:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-81896566/2017-Tesla-MODEL-S-5YJSA1E27HF222652",
+   "photo": "https://images.bid.cars/181896566_6b2bf05e8a1d3/2017-Tesla-MODEL-S-5YJSA1E27HF222652-",
+   "photos": 12,
+   "loc": "Columbia (SC)",
+   "port": "Savannah (GA)",
+   "est": [
+    3750,
+    7800
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Восстановленная после Salvage (South Carolina)",
+   "damage": "Сторона",
+   "km": null,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 0,
+   "erc": 0,
+   "bid": 11600,
+   "dealer": false,
+   "cls": "S",
+   "fees": {
+    "tow": 375,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "paint",
+      3
+     ],
+     [
+      "glassSide",
+      1
+     ],
+     [
+      "polish",
+      1
+     ]
+    ],
+    "summary": "Правое заднее крыло, дверь и бампер покрыты десятками мелких сколов, разбито правое заднее стекло. Вмятин почти нет.",
+    "risk": "Машину уже восстанавливали. Один раз ставка дошла до $11 600, пробег не указан."
+   },
+   "relisted": 11600
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-79553036",
+   "vin": "5YJSA1E21KF335083",
+   "year": 2019,
+   "trim": "Long Range",
+   "auction": "Copart",
+   "at": "2026-12-31T15:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-79553036/2019-Tesla-MODEL-S-5YJSA1E21KF335083",
+   "photo": "https://images.bid.cars/179553036_6b2db26c64db7/2019-Tesla-MODEL-S-5YJSA1E21KF335083-",
+   "photos": 13,
+   "loc": "Raleigh North (NC)",
+   "port": "Savannah (GA)",
+   "est": [
+    10150,
+    13700
+   ],
+   "seller": "Geico",
+   "doc": "Salvage (North Carolina)",
+   "damage": "Передняя часть, низ",
+   "km": 85276,
+   "status": "Заводится",
+   "runs": false,
+   "key": true,
+   "acv": 31120,
+   "erc": 9213,
+   "bid": 275,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 440,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "rads",
+      1
+     ],
+     [
+      "paint",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Разорван передний бампер, оторвана защита снизу. Фары, капот и салон целые, подушки не сработали. Небольшой пробег.",
+    "risk": "Аукцион указал повреждение низа: батарею нужно осмотреть снизу.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-59487876",
+   "vin": "5YJSA1E22KF305591",
+   "year": 2019,
+   "trim": "100D",
+   "auction": "Copart",
+   "at": "2026-12-31T15:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-59487876/2019-Tesla-MODEL-S-5YJSA1E22KF305591",
+   "photo": "https://images.bid.cars/159487876_6b2c28a5b5f62/2019-Tesla-MODEL-S-5YJSA1E22KF305591-",
+   "photos": 12,
+   "loc": "Chambersburg (PA)",
+   "port": "Newark (NJ)",
+   "est": [
+    7120,
+    9610
+   ],
+   "seller": "USAA",
+   "doc": "Salvage (Pennsylvania)",
+   "damage": "Передняя часть",
+   "km": 265530,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 21829,
+   "erc": 20439,
+   "bid": 625,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 465,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "hood",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "rads",
+      1
+     ]
+    ],
+    "summary": "Помят капот, разбита левая фара, треснут бампер, задето левое крыло. Подушки не сработали, салон целый."
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46084586",
+   "vin": "5YJSA1E21JF293285",
+   "year": 2018,
+   "trim": "полный привод",
+   "auction": "IAAI",
+   "at": "2026-12-31T17:30:00Z",
+   "url": "https://bid.cars/ru/lot/0-46084586/2018-Tesla-Model-S-5YJSA1E21JF293285",
+   "photo": "https://images.bid.cars/046084586_6b2cef8fe8963/2018-Tesla-Model-S-5YJSA1E21JF293285-",
+   "photos": 19,
+   "loc": "Los Angeles (CA)",
+   "port": "Los Angeles (CA)",
+   "est": [
+    4680,
+    7430
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Salvage (California)",
+   "damage": "Удар спереди",
+   "km": null,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 17500,
+   "erc": 0,
+   "bid": 0,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 320,
+    "sea": 1745,
+    "service": 450
+   },
+   "ai": {
+    "severity": 5,
+    "airbags": true,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "hood",
+      1
+     ],
+     [
+      "fender",
+      2
+     ],
+     [
+      "headlight",
+      2
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "rads",
+      1
+     ],
+     [
+      "suspension",
+      1
+     ],
+     [
+      "subframe",
+      1
+     ],
+     [
+      "structure",
+      1
+     ],
+     [
+      "airbagsF",
+      1
+     ],
+     [
+      "airbagSide",
+      1
+     ],
+     [
+      "belts",
+      1
+     ],
+     [
+      "srs",
+      1
+     ]
+    ],
+    "summary": "Тяжёлый удар в передний левый угол. Оторваны бампер и фары, колесо вывернуто, сработали передние подушки и шторки.",
+    "risk": "Вероятны повреждения лонжерона и рулевого управления. Пробег неизвестен."
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46058297",
+   "vin": "5YJSA1E45LF415795",
+   "year": 2020,
+   "trim": "Performance, Ludicrous",
+   "auction": "IAAI",
+   "at": "2026-12-31T17:30:00Z",
+   "url": "https://bid.cars/ru/lot/0-46058297/2020-Tesla-Model-S-5YJSA1E45LF415795",
+   "photo": "https://images.bid.cars/046058297_6b2c811dc7bba/2020-Tesla-Model-S-5YJSA1E45LF415795-",
+   "photos": 19,
+   "loc": "Los Angeles (CA)",
+   "port": "Los Angeles (CA)",
+   "est": [
+    11320,
+    16840
+   ],
+   "seller": "State Farm",
+   "doc": "Salvage (California)",
+   "damage": "Удар, левый перед",
+   "km": 83850,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 38284,
+   "erc": 0,
+   "bid": 9100,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 320,
+    "sea": 1745,
+    "service": 450
+   },
+   "ai": {
+    "severity": 4,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "hood",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "rads",
+      1
+     ],
+     [
+      "suspension",
+      1
+     ]
+    ],
+    "summary": "Удар в левый передний угол: капот, крыло, фара, бампер и радиатор под замену. Подушки не сработали, салон белый, целый.",
+    "risk": "Проверьте левый лонжерон и подвеску, удар был глубоким."
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-66933446",
+   "vin": "5YJSA1E22JF272770",
+   "year": 2018,
+   "trim": "100D",
+   "auction": "Copart",
+   "at": "2026-12-31T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-66933446/2018-Tesla-MODEL-S-5YJSA1E22JF272770",
+   "photo": "https://images.bid.cars/166933446_6b2f3c1bd357f/2018-Tesla-MODEL-S-5YJSA1E22JF272770-",
+   "photos": 13,
+   "loc": "San Antonio (TX)",
+   "port": "Houston (TX)",
+   "est": [
+    8300,
+    9200
+   ],
+   "seller": "Страховая компания",
+   "doc": "Salvage (Texas)",
+   "damage": "Задняя часть",
+   "km": 176448,
+   "status": "нет данных",
+   "runs": false,
+   "key": false,
+   "acv": 27000,
+   "erc": 0,
+   "bid": 700,
+   "dealer": false,
+   "cls": "R",
+   "fees": {
+    "tow": 390,
+    "sea": 1295,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "quarter",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "taillight",
+      1
+     ],
+     [
+      "airbagDriver",
+      1
+     ],
+     [
+      "key",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Нет заднего бампера, вмято правое заднее крыло. Из руля снята подушка. Экран работает, салон в хорошем состоянии.",
+    "risk": "Ключа нет, часть деталей снята. Проверьте, всё ли на месте."
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46800856",
+   "vin": "5YJSA1E13HF196428",
+   "year": 2017,
+   "trim": "75, задний привод",
+   "auction": "IAAI",
+   "at": "2026-12-31T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46800856/2017-Tesla-Model-S-5YJSA1E13HF196428",
+   "photo": "https://images.bid.cars/046800856_6b2e414ba1ec6/2017-Tesla-Model-S-5YJSA1E13HF196428-",
+   "photos": 19,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    3810,
+    6250
+   ],
+   "seller": "New Jersey Manufacturing Group",
+   "doc": "Salvage (Idaho)",
+   "damage": "Удар, левая сторона",
+   "km": 181116,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 14970,
+   "erc": 14457,
+   "bid": 0,
+   "dealer": false,
+   "cls": "S",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "quarter",
+      1
+     ],
+     [
+      "paint",
+      2
+     ],
+     [
+      "suspension",
+      1
+     ]
+    ],
+    "summary": "Задеты левые двери, повреждены левое заднее крыло и край бампера. Передняя часть и салон целые.",
+    "risk": "Удар рядом с задним колесом: проверьте подвеску. 24 декабря ставка дошла до $4 300."
+   },
+   "buy": 6150,
+   "relisted": 4300
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46666211",
+   "vin": "5YJSA1E22HF214099",
+   "year": 2017,
+   "trim": "75D",
+   "auction": "IAAI",
+   "at": "2026-12-31T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46666211/2017-Tesla-Model-S-5YJSA1E22HF214099",
+   "photo": "https://images.bid.cars/046666211_6b2e414b7dec3/2017-Tesla-Model-S-5YJSA1E22HF214099-",
+   "photos": 16,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    4920,
+    8080
+   ],
+   "seller": "Progressive",
+   "doc": "Salvage (California)",
+   "damage": "Удар сзади",
+   "km": 142987,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 19363,
+   "erc": 17471,
+   "bid": 125,
+   "dealer": false,
+   "cls": "R",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "tailgate",
+      1
+     ],
+     [
+      "paint",
+      2
+     ]
+    ],
+    "summary": "Оторван задний бампер (лежит рядом), замят низ крышки багажника, задет правый порог. Подушки не сработали.",
+    "risk": "Проверьте заднюю панель кузова и герметичность багажника."
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46727878",
+   "vin": "5YJSA1E20HF230754",
+   "year": 2017,
+   "trim": "75D",
+   "auction": "IAAI",
+   "at": "2026-12-31T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46727878/2017-Tesla-Model-S-5YJSA1E20HF230754",
+   "photo": "https://images.bid.cars/046727878_6b2d984c20807/2017-Tesla-Model-S-5YJSA1E20HF230754-",
+   "photos": 15,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    6080,
+    9980
+   ],
+   "seller": "Progressive",
+   "doc": "Восстанавливаемая (Florida)",
+   "damage": "Удар спереди",
+   "km": 138865,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 23918,
+   "erc": 13598,
+   "bid": 0,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "hood",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "beam",
+      1
+     ]
+    ],
+    "summary": "Сложен капот, разбита левая фара, повреждены крепления спереди слева. Нижняя часть и радиаторы закрыты бампером. Подушки не сработали."
+   },
+   "buy": 8400
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46600371",
+   "vin": "5YJSA1E45KF335069",
+   "year": 2019,
+   "trim": "Performance, Ludicrous",
+   "auction": "IAAI",
+   "at": "2026-12-31T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46600371/2019-Tesla-Model-S-5YJSA1E45KF335069",
+   "photo": "https://images.bid.cars/046600371_6b2d984b67b56/2019-Tesla-Model-S-5YJSA1E45KF335069-",
+   "photos": 15,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    13050,
+    17610
+   ],
+   "seller": "Progressive",
+   "doc": "Salvage (California)",
+   "damage": "Удар, правая часть",
+   "km": 127352,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 40002,
+   "erc": 38787,
+   "bid": 11100,
+   "dealer": false,
+   "cls": "S",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "paint",
+      1
+     ],
+     [
+      "polish",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "На фото почти целая: царапины и трещина на правом углу бампера. Салон и экран в порядке.",
+    "risk": "Страховая насчитала ремонт на $38 787 при почти целом кузове. Скорее всего, повреждены батарея или низ: без осмотра снизу не брать.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "buy": 15950,
+   "relisted": 13600
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46420764",
+   "vin": "5YJSA1E22JF280951",
+   "year": 2018,
+   "trim": "75D",
+   "auction": "IAAI",
+   "at": "2026-12-31T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46420764/2018-Tesla-Model-S-5YJSA1E22JF280951",
+   "photo": "https://images.bid.cars/046420764_6b2d984a34521/2018-Tesla-Model-S-5YJSA1E22JF280951-",
+   "photos": 15,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    1550,
+    2850
+   ],
+   "seller": "Progressive",
+   "doc": "Восстанавливаемая, затопление (Florida)",
+   "damage": "Вода, наводнение",
+   "km": 235135,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 15901,
+   "erc": 22298,
+   "bid": 25,
+   "dealer": false,
+   "cls": "W",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 5,
+    "airbags": false,
+    "items": [
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Утопленник. Снаружи только сломан задний бампер, экран включается, но на обивке следы воды.",
+    "risk": "После воды часто выходят из строя батарея, проводка и блоки. В сумму ремонта это не вошло. Советую пропустить.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "buy": 3800,
+   "relisted": 1550
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46770602",
+   "vin": "5YJSA1E20JF265834",
+   "year": 2018,
+   "trim": "100D",
+   "auction": "IAAI",
+   "at": "2026-12-31T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46770602/2018-Tesla-Model-S-5YJSA1E20JF265834",
+   "photo": "https://images.bid.cars/046770602_6b2d276425b6c/2018-Tesla-Model-S-5YJSA1E20JF265834-",
+   "photos": 20,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    5910,
+    9390
+   ],
+   "seller": "Progressive",
+   "doc": "Salvage, ущерб больше 75 % (Maryland)",
+   "damage": "Удар спереди справа",
+   "km": 229114,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 22107,
+   "erc": 23084,
+   "bid": 2250,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "rads",
+      1
+     ],
+     [
+      "suspension",
+      1
+     ]
+    ],
+    "summary": "Нет бампера и правой фары, погнуты правое крыло, усилитель и радиатор. Капот почти ровный, салон целый.",
+    "risk": "Горит ошибка подушек. Проверьте правый лонжерон."
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46535959",
+   "vin": "5YJSA1E28HF230694",
+   "year": 2017,
+   "trim": "75D",
+   "auction": "IAAI",
+   "at": "2026-12-31T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46535959/2017-Tesla-Model-S-5YJSA1E28HF230694",
+   "photo": "https://images.bid.cars/046535959_6b2cefe869dae/2017-Tesla-Model-S-5YJSA1E28HF230694-",
+   "photos": 15,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    5080,
+    8330
+   ],
+   "seller": "Progressive",
+   "doc": "Salvage (New Jersey)",
+   "damage": "Удар спереди справа",
+   "km": 107868,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 19957,
+   "erc": 20920,
+   "bid": 25,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "rads",
+      1
+     ],
+     [
+      "suspension",
+      1
+     ]
+    ],
+    "summary": "Нет бампера, правого крыла и правой фары, погнуты усилитель и радиатор. Капот и двери целые, салон светлый, чистый.",
+    "risk": "На экране 12 активных предупреждений. Проверьте правый лонжерон и подвеску."
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46251022",
+   "vin": "5YJSA1E28HF194716",
+   "year": 2017,
+   "trim": "полный привод",
+   "auction": "IAAI",
+   "at": "2026-12-31T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46251022/2017-Tesla-Model-S-5YJSA1E28HF194716",
+   "photo": "https://images.bid.cars/046251022_6b2b9e7f4f7c2/2017-Tesla-Model-S-5YJSA1E28HF194716-",
+   "photos": 18,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    4440,
+    7280
+   ],
+   "seller": "Progressive",
+   "doc": "Salvage (Utah)",
+   "damage": "Удар, ходовая часть",
+   "km": 201957,
+   "status": "Не на ходу",
+   "runs": false,
+   "key": true,
+   "acv": 17446,
+   "erc": 24351,
+   "bid": 0,
+   "dealer": false,
+   "cls": "U",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "air",
+      1
+     ],
+     [
+      "suspension",
+      1
+     ],
+     [
+      "paint",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Кузов почти без повреждений, но машина лежит на правом переднем колесе. На приборке красные ошибки.",
+    "risk": "Страховая оценила ремонт в $24 351 при целом кузове. Вероятен удар низом по батарее.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-79362576",
+   "vin": "5YJSA1E49KF332871",
+   "year": 2019,
+   "trim": "Performance, Ludicrous",
+   "auction": "Copart",
+   "at": "2027-01-04T15:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-79362576/2019-Tesla-MODEL-S-5YJSA1E49KF332871",
+   "photo": "https://images.bid.cars/179362576_6b2a2e6397169/2019-Tesla-MODEL-S-5YJSA1E49KF332871-",
+   "photos": 11,
+   "loc": "Spartanburg (SC)",
+   "port": "Savannah (GA)",
+   "est": [
+    5100,
+    7000
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Salvage (Georgia)",
+   "damage": "Передняя часть",
+   "km": 127251,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 0,
+   "erc": 0,
+   "bid": 4100,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 380,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "hood",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ],
+     [
+      "beam",
+      1
+     ]
+    ],
+    "summary": "Удар в правый перед: согнут капот, выбита фара (лежит в багажнике), сломаны крепления. Подушки не сработали, экран работает.",
+    "risk": "На приборке несколько предупреждений. Лот уже выставляли, ставка дошла до $4 100."
+   },
+   "relisted": 4100
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-74287566",
+   "vin": "5YJSA1E27KF312021",
+   "year": 2019,
+   "trim": "100D",
+   "auction": "Copart",
+   "at": "2027-01-04T20:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-74287566/2019-Tesla-MODEL-S-5YJSA1E27KF312021",
+   "photo": "https://images.bid.cars/174287566_6b29f62638a18/2019-Tesla-MODEL-S-5YJSA1E27KF312021-",
+   "photos": 12,
+   "loc": "Adelanto (CA)",
+   "port": "Los Angeles (CA)",
+   "est": [
+    6710,
+    9060
+   ],
+   "seller": "USAA",
+   "doc": "Salvage (California)",
+   "damage": "Передняя часть",
+   "km": 314961,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 20574,
+   "erc": 19041,
+   "bid": 0,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 440,
+    "sea": 1745,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ]
+    ],
+    "summary": "Разорваны левый угол бампера и левое крыло, задета фара. Капот, салон и подушки целые.",
+    "risk": "Пробег 315 тыс. км: спросите про состояние батареи.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   }
+  }
+ ],
+ "rate": 0.9361,
+ "checked": "2026-12-28T20:26:03Z",
+ "updated": "2026-12-28T20:26:03Z"
+}

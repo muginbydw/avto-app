@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Аукционы Tesla Model S</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-secondary-bg-color,#eef0f3);
+  --card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#fff));
+  --text:var(--tg-theme-text-color,#14171a);
+  --hint:var(--tg-theme-hint-color,#6b747d);
+  --link:var(--tg-theme-link-color,#1f6fc4);
+  --btn:var(--tg-theme-button-color,#1f6fc4);
+  --btn-text:var(--tg-theme-button-text-color,#fff);
+  --line:color-mix(in srgb,var(--hint) 24%,transparent);
+  --good:#1d8a4e;--warn:#b86a00;--bad:#c9342c;
+}
+.dark{--good:#4cc27f;--warn:#f0a640;--bad:#ff7a70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 0 calc(var(--tg-safe-area-inset-bottom,0px) + 20px)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:0 12px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 0 10px}
+h1{font-size:21px;line-height:1.2;margin:0}
+.muted{color:var(--hint);font-size:14px}
+.filters{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.filters label{display:block;background:var(--card);border-radius:10px;padding:6px 10px 4px}
+.filters span{display:block;color:var(--hint);font-size:12px}
+.filters select{width:100%;border:0;background:transparent;padding:0;min-height:26px;appearance:auto}
+.filters option{color:#14171a;background:#fff}
+.alert{background:var(--card);border-left:4px solid var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:15px}
+.lot{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:14px;overflow:hidden;margin:0 0 12px;padding:0}
+.shot{position:relative;aspect-ratio:16/9;background:var(--line)}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;left:10px;bottom:10px;background:rgba(12,15,18,.78);color:#fff;font-size:13px;border-radius:6px;padding:3px 8px}
+.in{padding:12px 14px 14px}
+.lot h2{font-size:18px;margin:0 0 2px;line-height:1.25}
+.lot p{margin:6px 0 10px;font-size:15px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.nums b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.nums span{font-size:12px;color:var(--hint);display:block;line-height:1.25}
+.cmp{margin-top:10px;font-size:14px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#0c0f12;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:contain;scroll-snap-align:center}
+.count{text-align:right;margin:4px 0 0}
+section{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
+section h3{margin:0 0 8px;font-size:17px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}
+.row b,.row em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.row.sum{font-size:17px;font-weight:600}
+.row small{display:block;color:var(--hint);font-size:13px}
+.row.txt b{white-space:normal;font-weight:400}
+.bid{display:flex;gap:10px;align-items:center;margin:4px 0 8px}
+.bid input[type=range]{flex:1;min-width:0;accent-color:var(--btn);height:32px}
+.bid input[type=number]{width:104px;border:1px solid var(--line);border-radius:10px;background:transparent;padding:8px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:9px;min-height:38px;padding:6px 10px;font-size:14px}
+.risk{border-left:4px solid var(--bad);padding-left:10px;margin:10px 0 0;font-size:15px}
+.link{display:block;width:100%;border:0;border-radius:12px;background:var(--btn);color:var(--btn-text);padding:13px;font-weight:600;margin:12px 0}
+.back{border:0;background:transparent;color:var(--link);padding:12px 0;min-height:44px}
+.cur{border:1px solid var(--line);background:transparent;border-radius:9px;min-height:36px;min-width:44px;font-weight:600}
+.empty{text-align:center;padding:40px 16px;color:var(--hint)}
+</style>
+</head>
+<body>
+<div class="wrap" id="list">
+  <div class="top"><div><h1>Tesla Model S 2017–2020</h1><div class="muted" id="upd">Загружаю лоты…</div></div>
+    <button class="cur" id="cur" aria-label="Сменить валюту">$</button></div>
+  <div class="alert" id="alert" hidden></div>
+  <div class="filters">
+    <label><span>Аукцион</span><select id="fA"><option value="">Все</option><option>Copart</option><option>IAAI</option></select></label>
+    <label><span>Год</span><select id="fY"><option value="">Все</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option></select></label>
+    <label><span>Повреждения</span><select id="fS"><option value="">Любые</option><option value="2">Только лёгкие</option><option value="3">Кроме тяжёлых</option></select></label>
+    <label><span>Порядок</span><select id="fO"><option value="at">Скоро торги</option><option value="sum">Дешевле с ремонтом</option><option value="rep">Дешевле ремонт</option><option value="km">Меньше пробег</option></select></label>
+  </div>
+  <div id="lots"></div>
+</div>
+<div class="wrap" id="lot" hidden></div>
+<script src="calc.js?v=1"></script>
+<script>
+var tg = window.Telegram && window.Telegram.WebApp;
+var inTg = !!(tg && tg.initData);
+var S = { lots: [], cur: 'USD', open: null, y: 0 };
+var $ = function (id) { return document.getElementById(id); };
+var SEV = ['', 'Мелочи', 'Лёгкие', 'Средние', 'Серьёзные', 'Тяжёлые'];
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function num(v) { return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
+function money(usd, rough) {
+  var v = S.cur === 'USD' ? usd : usd * S.rate;
+  v = rough ? Math.round(v / 10) * 10 : Math.round(v);
+  return S.cur === 'USD' ? '$' + num(v) : num(v) + '\u00a0€';
+}
+function range(r) {
+  var a = money(r[0], true), b = money(r[1], true);
+  return a === b ? a : a.replace('\u00a0€', '') + '–' + b.replace('$', '');
+}
+function when(l) {
+  var d = new Date(l.at), now = new Date();
+  var t = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  var day = d.toDateString() === now.toDateString() ? 'сегодня' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  return d < now ? 'Торги прошли ' + day : 'Торги ' + day + ' в ' + t;
+}
+function km(l) { return l.km ? num(l.km) + '\u00a0км' : 'пробег неизвестен'; }
+function sevClass(n) { return n <= 2 ? 'good' : n === 3 ? 'warn' : 'bad'; }
+function haptic(kind) { try { if (inTg && tg.isVersionAtLeast('6.1')) kind === 'sel' ? tg.HapticFeedback.selectionChanged() : tg.HapticFeedback.impactOccurred('light'); } catch (e) {} }
+
+function prepare(l) {
+  var r = [0, 0];
+  l.ai.items.forEach(function (i) { var p = S.parts[i[0]]; r[0] += p[1] * i[1]; r[1] += p[2] * i[1]; });
+  l.ai.repair_eur = r;
+  l.sim = Calc.similar(S.stats, l);
+  l.expect = Math.max(Math.round(Calc.mid(l.est) / 100) * 100, l.bid || 0);
+  if (l.final) l.expect = l.final;
+  l.sum = Calc.total(l, l.expect, S.rate);
+  return l;
+}
+function compare(l, bid) {
+  if (!l.sim) return '';
+  var p = Math.round((bid / l.sim.mean - 1) * 100);
+  if (Math.abs(p) < 3) return '<span>на уровне средней</span>';
+  return p < 0 ? '<span class="good">на ' + -p + ' % ниже средней</span>' : '<span class="bad">на ' + p + ' % выше средней</span>';
+}
+function renderList() {
+  var a = $('fA').value, y = $('fY').value, s = $('fS').value, o = $('fO').value, now = Date.now();
+  var L = S.lots.filter(function (l) {
+    return (!a || l.auction === a) && (!y || l.year === +y) && (!s || l.ai.severity <= +s) && Date.parse(l.at) > now - 3 * 3600e3;
+  });
+  var key = { at: function (l) { return Date.parse(l.at); }, sum: function (l) { return Calc.mid(l.sum.all); },
+    rep: function (l) { return Calc.mid(l.ai.repair_eur); }, km: function (l) { return l.km || 1e9; } }[o];
+  L.sort(function (p, q) { return key(p) - key(q); });
+  $('upd').textContent = L.length + ' из ' + S.lots.length + ' лотов, проверено ' +
+    new Date(S.checked).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  $('lots').innerHTML = L.map(function (l) {
+    return '<button class="lot" data-id="' + esc(l.id) + '"><div class="shot"><img loading="lazy" referrerpolicy="no-referrer" alt="Фото лота" src="' + esc(l.photo) + '1.jpg">' +
+      '<span class="badge">' + esc(l.auction) + ' · ' + esc(when(l)) + '</span></div><div class="in">' +
+      '<h2>' + l.year + ' Model S, ' + esc(l.trim) + '</h2><div class="muted">' + km(l) + ' · ' + esc(l.loc) + '</div>' +
+      '<p><b class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity] + ' повреждения.</b> ' + esc(l.ai.summary) + '</p>' +
+      '<div class="nums"><div><span>Ремонт</span><b>' + range(l.sum.repair) + '</b></div>' +
+      '<div><span>В Клайпеде</span><b>' + money(l.sum.landed) + '</b></div>' +
+      '<div><span>С ремонтом</span><b>' + range(l.sum.all) + '</b></div></div>' +
+      '<div class="cmp">Ставка сейчас ' + money(l.bid) + ', ожидаемая ' + money(l.expect) +
+      (l.sim ? '. Средняя за такие в 2026: <b>' + money(l.sim.mean) + '</b>' : '') + '</div></div></button>';
+  }).join('') || '<div class="empty">Под эти фильтры лотов нет. Измените год или аукцион.</div>';
+}
+function costs(l, bid) {
+  var t = Calc.total(l, bid, S.rate), c = Calc.customs(t.landed, 0.1), z = Calc.customs(t.landed, 0);
+  function row(n, v, note, cls) { return '<div class="row ' + (cls || '') + '"><span>' + n + (note ? '<small>' + note + '</small>' : '') + '</span><b>' + v + '</b></div>'; }
+  var h = row('Ставка', money(t.bid)) + row('Сборы ' + l.auction, money(t.fee)) +
+    row('Довоз до порта', money(t.tow), l.port ? 'порт ' + esc(l.port) : 'площадка не указана, сумма приблизительная') +
+    row('Море до Клайпеды', money(t.sea)) + row('Сбор bid.cars', money(t.service), 'без НДС') +
+    row('Итого в Клайпеде', money(t.landed), '', 'sum') + row('Ремонт', range(t.repair)) +
+    row('Вместе с ремонтом', range(t.all), '', 'sum');
+  if (l.ai.battery_eur) h += row('Если нужна батарея', '+ ' + range([l.ai.battery_eur[0] / S.rate, l.ai.battery_eur[1] / S.rate]), 'в итог не входит');
+  h += row('Возможные доплаты', 'по ' + money(100), 'опасный груз, ограничение на покупку; в итог не входят');
+  h += row('Растаможка в Литве', range([z.duty + z.vat, c.duty + c.vat]), 'НДС 21 %, пошлина 0 % с сертификатом происхождения или 10 %; без услуг брокера, в итог не входит');
+  return h;
+}
+function openLot(id) {
+  var l = S.lots.filter(function (x) { return x.id === id; })[0];
+  if (!l) return;
+  if (!S.open) S.y = window.scrollY;
+  S.open = id; S.bidNow = l.expect;
+  var g = l.sim, pics = '';
+  for (var i = 1; i <= l.photos; i++) pics += '<img ' + (i > 2 ? 'loading="lazy" ' : '') + 'referrerpolicy="no-referrer" alt="Фото ' + i + '" src="' + esc(l.photo) + i + '.jpg">';
+  function r(n, v) { return v ? '<div class="row txt"><span>' + n + '</span><b>' + esc(v) + '</b></div>' : ''; }
+  var how = g ? (g.sameDamage ? 'с таким же типом удара' : 'с любыми повреждениями') + (g.runs === '1' ? ', на ходу' : g.runs === '0' ? ', не на ходу или без данных' : '') : '';
+  $('lot').innerHTML = (inTg ? '' : '<button class="back" id="back">Назад к списку</button>') +
+    '<div class="gal" id="gal">' + pics + '</div><div class="muted count" id="cnt">1 из ' + l.photos + '</div>' +
+    '<div class="top"><div><h1>' + l.year + ' Model S, ' + esc(l.trim) + '</h1><div class="muted">' + esc(l.auction) + ', лот ' + esc(l.id) + '. ' + esc(when(l)) + '</div></div></div>' +
+    '<section><h3>Повреждения: <span class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity].toLowerCase() + '</span></h3>' + esc(l.ai.summary) +
+    (l.ai.risk ? '<div class="risk">' + esc(l.ai.risk) + '</div>' : '') + '</section>' +
+    '<section><h3>Стоимость до Клайпеды</h3><div class="bid"><input type="range" id="rng" aria-label="Ставка" min="500" max="30000" step="100"><input type="number" id="nmb" aria-label="Ставка в долларах" inputmode="numeric" min="0" step="50"></div>' +
+    '<div class="chips"><button class="chip" data-b="' + l.expect + '">Ожидаемая $' + num(l.expect) + '</button>' +
+    (g ? '<button class="chip" data-b="' + g.mean + '">Средняя 2026 $' + num(g.mean) + '</button>' : '') +
+    (l.buy ? '<button class="chip" data-b="' + l.buy + '">Купить сейчас $' + num(l.buy) + '</button>' : '') + '</div><div id="costs"></div></section>' +
+    (g ? '<section><h3>Цены таких лотов за 2026 год</h3><div class="row"><span>Средняя ставка<small>' + g.n + ' продаж, Model S ' + g.years + ' года, ' + how + '</small></span><b>' + money(g.mean) + '</b></div>' +
+      '<div class="row"><span>Половина продаж</span><b>' + range([g.q25, g.q75]) + '</b></div><div class="row"><span>Выбранная ставка</span><b id="cmp"></b></div>' +
+      '<div class="muted">Пробег и комплектация в средней не учтены.</div></section>' : '') +
+    '<section><h3>Из чего состоит ремонт</h3>' + l.ai.items.map(function (i) {
+      var p = S.parts[i[0]]; return '<div class="row"><span>' + esc(p[0]) + (i[1] > 1 ? ' × ' + i[1] : '') + '</span><b>' + range([p[1] * i[1] / S.rate, p[2] * i[1] / S.rate]) + '</b></div>'; }).join('') +
+    '<div class="muted">Оценка по фотографиям: б/у детали, работа и покраска в Литве. Скрытые повреждения на фото не видны.</div></section>' +
+    '<section><h3>Данные аукциона</h3>' + r('Пробег', km(l)) + r('Состояние', l.status) + r('Ключ', l.key ? 'есть' : 'нет') + r('Документ', l.doc) + r('Продавец', l.seller) +
+    r('Повреждение', l.damage) + r('Место', l.loc) + r('Оценка bid.cars', '$' + num(l.est[0]) + '–' + num(l.est[1])) + r('Ставка при проверке', '$' + num(l.bid)) +
+    r('Цена целой машины', l.acv ? '$' + num(l.acv) : '') + r('Ремонт по оценке страховой', l.erc ? '$' + num(l.erc) : '') + r('Прошлая ставка', l.relisted ? '$' + num(l.relisted) : '') + r('VIN', l.vin) + '</section>' +
+    (inTg ? '' : '<button class="link" id="go">Открыть лот на bid.cars</button>');
+  $('list').hidden = true; $('lot').hidden = false; window.scrollTo(0, 0);
+  function setBid(v, from) {
+    v = Math.max(0, Math.min(200000, +v || 0)); S.bidNow = v;
+    if (from !== 'r') $('rng').value = v; if (from !== 'n') $('nmb').value = v;
+    $('costs').innerHTML = costs(l, v); if ($('cmp')) $('cmp').innerHTML = compare(l, v);
+  }
+  $('rng').oninput = function () { setBid(this.value, 'r'); };
+  $('nmb').oninput = function () { setBid(this.value, 'n'); };
+  $('lot').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { haptic('sel'); setBid(b.dataset.b); }; });
+  $('gal').onscroll = function () { $('cnt').textContent = Math.round(this.scrollLeft / this.clientWidth) + 1 + ' из ' + l.photos; };
+  if ($('back')) $('back').onclick = closeLot;
+  if ($('go')) $('go').onclick = goSite;
+  setBid(l.expect);
+  if (inTg) { tg.BackButton.show(); tg.MainButton.setText('Открыть лот на bid.cars').show(); }
+}
+function goSite() {
+  var l = S.lots.filter(function (x) { return x.id === S.open; })[0];
+  if (inTg) tg.openLink(l.url); else window.open(l.url, '_blank', 'noopener');
+}
+function closeLot() {
+  S.open = null; $('lot').hidden = true; $('lot').innerHTML = ''; $('list').hidden = false; window.scrollTo(0, S.y);
+  if (inTg) { tg.BackButton.hide(); tg.MainButton.hide(); }
+}
+function scheme() { document.documentElement.classList.toggle('dark', !!(tg && tg.colorScheme === 'dark')); }
+
+if (inTg) {
+  tg.ready(); tg.expand(); scheme(); tg.onEvent('themeChanged', scheme);
+  if (tg.isVersionAtLeast('6.1')) { tg.setHeaderColor('secondary_bg_color'); tg.BackButton.onClick(closeLot); }
+  tg.MainButton.onClick(goSite);
+}
+['fA', 'fY', 'fS', 'fO'].forEach(function (i) { $(i).onchange = function () { haptic('sel'); renderList(); }; });
+$('lots').onclick = function (e) { var b = e.target.closest('.lot'); if (b) { haptic(); openLot(b.dataset.id); } };
+$('cur').onclick = function () { S.cur = S.cur === 'USD' ? 'EUR' : 'USD'; this.textContent = S.cur === 'USD' ? '$' : '€'; haptic('sel'); renderList(); };
+function get(f) { return fetch(f + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); }); }
+function load() {
+  Promise.all([get('data.json'), get('stats.json'), get('prices.json')]).then(function (d) {
+    S.rate = d[0].rate; S.stats = d[1]; S.parts = d[2].parts; S.checked = d[0].checked || d[0].updated;
+    S.lots = d[0].lots.map(prepare);
+    if (d[0].alert) { $('alert').hidden = false; $('alert').textContent = d[0].alert.text; }
+    renderList();
+    var p = inTg && tg.initDataUnsafe && tg.initDataUnsafe.start_param || new URLSearchParams(location.search).get('lot');
+    if (p) openLot(String(p).replace('lot_', ''));
+  }).catch(function () {
+    $('upd').textContent = '';
+    $('lots').innerHTML = '<div class="empty">Не удалось загрузить лоты.<br><button class="chip" onclick="load()">Повторить</button></div>';
+  });
+}
+load();
+</script>
+</body>
+</html>
