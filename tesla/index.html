@@ -131,20 +131,32 @@ function pics(l, big) {
       : 'https://cs.copart.com/v1/AUTH_svc.pdoc00001/ids-c-prod-lpp/' + i + '_ful.jpg';
   });
 }
-// Фото грузятся с серверов аукционов. При отказе две повторные попытки, потом надпись вместо значка
-document.addEventListener('error', function (e) {
-  var i = e.target;
-  if (!i || i.tagName !== 'IMG' || !i.closest('.shot,.gal')) return;
-  var n = +(i.dataset.n || 0), u = i.dataset.u || i.src;
-  if (n < 2) {
-    i.dataset.n = n + 1; i.dataset.u = u;
-    setTimeout(function () { i.src = u + (u.indexOf('?') < 0 ? '?' : '&') + 'r=' + (n + 1); }, 1500 * (n + 1) + Math.random() * 1500);
-  } else {
-    var d = document.createElement('div');
-    d.className = 'nophoto'; d.textContent = 'Фото не загрузилось с ' + (u.indexOf('iaai') > 0 ? 'IAAI' : 'Copart');
-    i.replaceWith(d);
-  }
-}, true);
+// Серверы фото Copart открываются не из каждой сети, поэтому их фото идут через сервис картинок weserv.nl,
+// а прямой адрес запасной. У IAAI наоборот. После трёх неудач вместо фото появляется надпись.
+function sources(u, big) {
+  var via = 'https://images.weserv.nl/?url=' + encodeURIComponent(u.replace('https://', '')) + '&w=' + (big ? 960 : 720) + '&output=webp&q=80';
+  return u.indexOf('copart') > 0 ? [via, u, via + '&r=1'] : [u, via, u + '&r=1'];
+}
+function img(u, big, attrs) { return '<img ' + attrs + ' data-u="' + esc(u) + '" data-big="' + (big ? 1 : '') + '" src="' + esc(sources(u, big)[0]) + '">'; }
+function nextSource(i) {
+  var u = i.dataset.u, n = +(i.dataset.n || 0) + 1, src = sources(u, i.dataset.big)[n];
+  i.dataset.n = n; i.dataset.w = 0;
+  if (src) { i.src = src; return; }
+  var d = document.createElement('div');
+  d.className = 'nophoto'; d.textContent = 'Фото не загрузилось с ' + (u.indexOf('iaai') > 0 ? 'IAAI' : 'Copart');
+  i.replaceWith(d);
+}
+document.addEventListener('error', function (e) { if (e.target && e.target.dataset && e.target.dataset.u) nextSource(e.target); }, true);
+// Заблокированный адрес может не дать ошибку, а просто молчать: через 10 секунд пробуем следующий
+function watchPhotos() {
+  document.querySelectorAll('img[data-u]').forEach(function (i) {
+    if (i.complete && i.naturalWidth) return;
+    var r = i.getBoundingClientRect();
+    if (!r.width || r.bottom < 0 || r.top > innerHeight || r.right <= 0 || r.left >= innerWidth) return;
+    i.dataset.w = +(i.dataset.w || 0) + 1;
+    if (+i.dataset.w >= 10) nextSource(i);
+  });
+}
 function battery(l) {
   var k = l.kwh || [];
   return k.length === 1 ? k[0] + '\u00a0кВт·ч' : k.length ? k.slice(0, -1).join(', ') + ' или ' + k[k.length - 1] + '\u00a0кВт·ч, точно не известно' : 'не известна';
@@ -226,7 +238,7 @@ function renderList() {
     new Date(S.checked).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   $('lots').innerHTML = L.map(function (l) {
     return '<button class="lot' + (l.auction === 'IAAI' ? ' iaai' : '') + '" data-id="' + esc(l.id) + '"><div class="shot"><span class="auc">' + esc(l.auction) + '</span>' +
-      (l.imgs && l.imgs.length ? '<img loading="lazy" alt="Фото лота" src="' + esc(pics(l)[0]) + '">' : '<div class="nophoto">Фото этого лота есть только на bid.cars</div>') + timer(l) + '</div>' +
+      (l.imgs && l.imgs.length ? img(pics(l)[0], false, 'loading="lazy" alt="Фото лота"') : '<div class="nophoto">Фото этого лота есть только на bid.cars</div>') + timer(l) + '</div>' +
       (l.flood ? '<div class="flood">Утопленник: машина после наводнения</div>' : '') + '<div class="in">' +
       '<h2>' + l.year + ' Model S, ' + esc(l.trim) + '</h2><div class="muted">' + km(l) + ' · ' + esc(l.loc) + '</div>' +
       '<div class="facts"><span class="fact">Батарея ' + battery(l) + '</span><span class="fact">' + esc(seller(l)) + '</span><span class="fact">' + esc(when(l)) + '</span></div>' +
@@ -268,7 +280,7 @@ function openLot(id) {
   var how = g ? (g.sameDamage ? 'с таким же типом удара' : 'с любыми повреждениями') + (g.runs === '1' ? ', на ходу' : g.runs === '0' ? ', не на ходу или без данных' : '') : '';
   $('lot').innerHTML = (inTg ? '' : '<button class="back" id="back">Назад к списку</button>') +
     (l.imgs && l.imgs.length ? '<div class="gal" id="gal">' + pics(l, true).map(function (u, i) {
-      return '<img ' + (i > 1 ? 'loading="lazy" ' : '') + 'alt="Фото ' + (i + 1) + '" src="' + esc(u) + '">'; }).join('') + '</div><div class="muted count" id="cnt">1 из ' + l.imgs.length + '</div>' : '') +
+      return img(u, true, (i > 1 ? 'loading="lazy" ' : '') + 'alt="Фото ' + (i + 1) + '"'); }).join('') + '</div><div class="muted count" id="cnt">1 из ' + l.imgs.length + '</div>' : '') +
     '<div class="top"><div><h1>' + l.year + ' Model S, ' + esc(l.trim) + '</h1><div class="muted">' + esc(l.auction) + ', лот ' + esc(l.id) + '. ' + esc(when(l)) + '</div></div></div>' + results(l) +
     (l.flood ? '<section class="flood-box">Утопленник: машина после наводнения. Ремонт в расчёте не включает батарею, проводку и блоки.</section>' : '') +
     '<section><h3>Повреждения: <span class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity].toLowerCase() + '</span></h3>' + esc(l.ai.summary) +
@@ -343,7 +355,7 @@ function load() {
     $('lots').innerHTML = '<div class="empty">Не удалось загрузить лоты.<br><button class="chip" onclick="load()">Повторить</button></div>';
   });
 }
-setInterval(tick, 1000);
+setInterval(function () { tick(); watchPhotos(); }, 1000);
 load();
 </script>
 </body>
