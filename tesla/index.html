@@ -36,11 +36,18 @@ h1{font-size:21px;line-height:1.2;margin:0}
 .filters select{width:100%;border:0;background:transparent;padding:0;min-height:26px;appearance:auto}
 .filters option{color:#14171a;background:#fff}
 .alert{background:var(--card);border-left:4px solid var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:15px}
-.lot{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:14px;overflow:hidden;margin:0 0 12px;padding:0}
+.lot{display:block;width:100%;text-align:left;background:var(--card);border:4px solid #1fa35a;border-radius:16px;overflow:hidden;margin:0 0 22px;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.16)}
+.lot.iaai{border-color:#d93025}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs button{border:0;border-radius:9px;background:transparent;min-height:40px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--card)}
+.auc{position:absolute;right:10px;top:10px;background:#1fa35a;color:#fff;font-size:14px;font-weight:700;border-radius:7px;padding:3px 9px}
+.iaai .auc{background:#d93025}
 .shot{position:relative;aspect-ratio:16/10;background:var(--line)}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .timer{position:absolute;left:10px;bottom:10px;background:rgba(12,15,18,.82);color:#fff;font-size:14px;font-weight:600;border-radius:7px;padding:4px 9px;font-variant-numeric:tabular-nums}
 .timer.soon{background:#c9342c}
+.timer.sold{background:#167a43}.timer.pending{background:#a85f00}.timer.unsold,.timer.wait{background:#4a525a}
 .nophoto{display:flex;align-items:center;justify-content:center;height:100%;padding:0 24px 24px;text-align:center;color:var(--hint);font-size:14px}
 .flood{background:#c9342c;color:#fff;font-weight:700;font-size:16px;padding:10px 14px}
 section.flood-box{background:#c9342c;color:#fff;font-weight:600}
@@ -84,6 +91,7 @@ section h3{margin:0 0 8px;font-size:17px}
   <div class="top"><div><h1>Tesla Model S 2017–2020</h1><div class="muted" id="upd">Загружаю лоты…</div></div>
     <button class="cur" id="cur" aria-label="Сменить валюту">$</button></div>
   <div class="alert" id="alert" hidden></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tNow" aria-selected="true">Торги</button><button role="tab" id="tArc" aria-selected="false">Архив</button></div>
   <div class="filters">
     <label><span>Аукцион</span><select id="fA"><option value="">Все</option><option>Copart</option><option>IAAI</option></select></label>
     <label><span>Год</span><select id="fY"><option value="">Все</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option></select></label>
@@ -97,7 +105,7 @@ section h3{margin:0 0 8px;font-size:17px}
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 var inTg = !!(tg && tg.initData);
-var S = { lots: [], cur: 'USD', open: null, y: 0 };
+var S = { lots: [], cur: 'USD', open: null, y: 0, arc: false };
 var $ = function (id) { return document.getElementById(id); };
 var SEV = ['', 'Мелочи', 'Лёгкие', 'Средние', 'Серьёзные', 'Тяжёлые'];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -151,12 +159,22 @@ function left(at) {
   var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), p = function (n) { return ('0' + n).slice(-2); };
   return 'До торгов ' + (d ? d + '\u00a0д ' : '') + p(h) + ':' + p(m) + ':' + p(s % 60);
 }
+// Лот уходит в архив, когда известен итог или прошло 3 часа после начала торгов
+function isPast(l) { return !!l.sale || Date.parse(l.at) < Date.now() - 3 * 3600e3; }
+function saleText(l) {
+  if (!l.sale) return 'Торги прошли, жду итог';
+  return saleState(l.sale);
+}
+function saleState(s) {
+  var p = s.usd ? '$' + num(s.usd) : '';
+  return s.state === 'sold' ? 'Продан за ' + p : s.state === 'pending' ? 'Ставка ' + p + ', решение продавца неизвестно' : 'Не продан' + (p ? ', ставка ' + p + ' не принята' : '');
+}
 function tick() {
-  document.querySelectorAll('.timer').forEach(function (e) {
+  document.querySelectorAll('.timer[data-at]').forEach(function (e) {
     e.textContent = left(e.dataset.at); e.classList.toggle('soon', Date.parse(e.dataset.at) - Date.now() < 3600e3);
   });
 }
-function timer(l) { return '<span class="timer" data-at="' + esc(l.at) + '"></span>'; }
+function timer(l) { return isPast(l) ? '<span class="timer ' + (l.sale ? l.sale.state : 'wait') + '">' + esc(saleText(l)) + '</span>' : '<span class="timer" data-at="' + esc(l.at) + '"></span>'; }
 function km(l) { return l.km ? num(l.km) + '\u00a0км' : 'пробег неизвестен'; }
 function sevClass(n) { return n <= 2 ? 'good' : n === 3 ? 'warn' : 'bad'; }
 function haptic(kind) { try { if (inTg && tg.isVersionAtLeast('6.1')) kind === 'sel' ? tg.HapticFeedback.selectionChanged() : tg.HapticFeedback.impactOccurred('light'); } catch (e) {} }
@@ -167,7 +185,7 @@ function prepare(l) {
   l.ai.repair_eur = r;
   l.sim = Calc.similar(S.stats, l);
   l.expect = Math.max(Math.round(Calc.mid(l.est) / 100) * 100, l.bid || 0);
-  if (l.final) l.expect = l.final;
+  if (l.sale && l.sale.usd) l.expect = l.sale.usd;
   l.sum = Calc.total(l, l.expect, S.rate);
   l.value = Calc.value(l, S.raw);
   return l;
@@ -196,29 +214,30 @@ function appraisal(l, bid) {
     '<div class="muted">Растаможка не учтена.</div>';
 }
 function renderList() {
-  var a = $('fA').value, y = $('fY').value, s = $('fS').value, o = $('fO').value, now = Date.now();
+  var a = $('fA').value, y = $('fY').value, s = $('fS').value, o = $('fO').value;
   var L = S.lots.filter(function (l) {
-    return (!a || l.auction === a) && (!y || l.year === +y) && (!s || l.ai.severity <= +s) && Date.parse(l.at) > now - 3 * 3600e3;
+    return (!a || l.auction === a) && (!y || l.year === +y) && (!s || l.ai.severity <= +s) && isPast(l) === S.arc;
   });
   var key = { at: function (l) { return Date.parse(l.at); }, sum: function (l) { return Calc.mid(l.sum.all); },
     rep: function (l) { return Calc.mid(l.ai.repair_eur); }, km: function (l) { return l.km || 1e9; } }[o];
-  L.sort(function (p, q) { return key(p) - key(q); });
-  $('upd').textContent = L.length + ' из ' + S.lots.length + ' лотов, проверено ' +
+  var dir = S.arc && o === 'at' ? -1 : 1;
+  L.sort(function (p, q) { return (key(p) - key(q)) * dir; });
+  $('upd').textContent = L.length + ' из ' + S.lots.filter(function (l) { return isPast(l) === S.arc; }).length + ' лотов, проверено ' +
     new Date(S.checked).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   $('lots').innerHTML = L.map(function (l) {
-    return '<button class="lot" data-id="' + esc(l.id) + '"><div class="shot">' +
+    return '<button class="lot' + (l.auction === 'IAAI' ? ' iaai' : '') + '" data-id="' + esc(l.id) + '"><div class="shot"><span class="auc">' + esc(l.auction) + '</span>' +
       (l.imgs && l.imgs.length ? '<img loading="lazy" alt="Фото лота" src="' + esc(pics(l)[0]) + '">' : '<div class="nophoto">Фото этого лота есть только на bid.cars</div>') + timer(l) + '</div>' +
       (l.flood ? '<div class="flood">Утопленник: машина после наводнения</div>' : '') + '<div class="in">' +
       '<h2>' + l.year + ' Model S, ' + esc(l.trim) + '</h2><div class="muted">' + km(l) + ' · ' + esc(l.loc) + '</div>' +
-      '<div class="facts"><span class="fact">Батарея ' + battery(l) + '</span><span class="fact">' + esc(seller(l)) + '</span><span class="fact">' + esc(l.auction) + ', ' + esc(when(l).replace('Торги ', '')) + '</span></div>' +
+      '<div class="facts"><span class="fact">Батарея ' + battery(l) + '</span><span class="fact">' + esc(seller(l)) + '</span><span class="fact">' + esc(when(l)) + '</span></div>' +
       '<p><b class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity] + ' повреждения.</b> ' + esc(l.ai.summary) + '</p>' +
       '<div class="nums"><div><span>Ремонт</span><b>' + range(l.sum.repair) + '</b></div>' +
       '<div><span>В Клайпеде</span><b>' + money(l.sum.landed) + '</b></div>' +
       '<div><span>С ремонтом</span><b>' + range(l.sum.all) + '</b></div></div>' +
       (l.value ? (function (a) { return '<div class="cmp">Проверка оценщика: <b class="' + LEVEL_CLASS[a.level] + '">' + LEVEL[a.level].toLowerCase() + '</b>, ' + (a.max ? 'предельная ставка ' + money(a.max) : 'брать не советую') + '</div>'; })(verdict(l, l.expect)) : '') +
-      '<div class="cmp">Ставка сейчас ' + money(l.bid) + ', ожидаемая ' + money(l.expect) +
+      '<div class="cmp">' + (isPast(l) ? 'Ставка до торгов ' : 'Ставка сейчас ') + money(l.bid) + (isPast(l) ? '' : ', ожидаемая ' + money(l.expect)) +
       (l.sim ? '. Средняя за такие в 2026: <b>' + money(l.sim.mean) + '</b>' : '') + '</div></div></button>';
-  }).join('') || '<div class="empty">Под эти фильтры лотов нет. Измените год или аукцион.</div>';
+  }).join('') || '<div class="empty">' + (S.arc && !S.lots.some(isPast) ? 'Здесь появятся лоты, по которым прошли торги.' : 'Под эти фильтры лотов нет. Измените год или аукцион.') + '</div>';
   tick();
 }
 function costs(l, bid) {
@@ -233,6 +252,12 @@ function costs(l, bid) {
   h += row('Возможные доплаты', 'по ' + money(100), 'опасный груз, ограничение на покупку; в итог не входят');
   return h;
 }
+function results(l) {
+  var old = (l.history || []).slice().reverse();
+  if (!isPast(l) && !old.length) return '';
+  return '<section><h3>' + (isPast(l) ? esc(saleText(l)) : 'Прошлые торги') + '</h3>' + old.map(function (s) {
+    return '<div class="row txt"><span>' + new Date(s.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + '</span><b>' + esc(saleState(s)) + '</b></div>'; }).join('') + '</section>';
+}
 function openLot(id) {
   var l = S.lots.filter(function (x) { return x.id === id; })[0];
   if (!l) return;
@@ -244,12 +269,12 @@ function openLot(id) {
   $('lot').innerHTML = (inTg ? '' : '<button class="back" id="back">Назад к списку</button>') +
     (l.imgs && l.imgs.length ? '<div class="gal" id="gal">' + pics(l, true).map(function (u, i) {
       return '<img ' + (i > 1 ? 'loading="lazy" ' : '') + 'alt="Фото ' + (i + 1) + '" src="' + esc(u) + '">'; }).join('') + '</div><div class="muted count" id="cnt">1 из ' + l.imgs.length + '</div>' : '') +
-    '<div class="top"><div><h1>' + l.year + ' Model S, ' + esc(l.trim) + '</h1><div class="muted">' + esc(l.auction) + ', лот ' + esc(l.id) + '. ' + esc(when(l)) + '</div></div></div>' +
+    '<div class="top"><div><h1>' + l.year + ' Model S, ' + esc(l.trim) + '</h1><div class="muted">' + esc(l.auction) + ', лот ' + esc(l.id) + '. ' + esc(when(l)) + '</div></div></div>' + results(l) +
     (l.flood ? '<section class="flood-box">Утопленник: машина после наводнения. Ремонт в расчёте не включает батарею, проводку и блоки.</section>' : '') +
     '<section><h3>Повреждения: <span class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity].toLowerCase() + '</span></h3>' + esc(l.ai.summary) +
     (l.ai.risk ? '<div class="risk">' + esc(l.ai.risk) + '</div>' : '') + '</section>' +
     '<section><h3>Стоимость до Клайпеды</h3><div class="bid"><input type="range" id="rng" aria-label="Ставка" min="500" max="30000" step="100"><input type="number" id="nmb" aria-label="Ставка в долларах" inputmode="numeric" min="0" step="50"></div>' +
-    '<div class="chips"><button class="chip" data-b="' + l.expect + '">Ожидаемая $' + num(l.expect) + '</button>' +
+    '<div class="chips"><button class="chip" data-b="' + l.expect + '">' + (l.sale && l.sale.usd ? 'Итог торгов $' : 'Ожидаемая $') + num(l.expect) + '</button>' +
     (g ? '<button class="chip" data-b="' + g.mean + '">Средняя 2026 $' + num(g.mean) + '</button>' : '') +
     (l.buy ? '<button class="chip" data-b="' + l.buy + '">Купить сейчас $' + num(l.buy) + '</button>' : '') + '</div><div id="costs"></div></section>' + (l.value ? '<section id="appr"></section>' : '') +
     (g ? '<section><h3>Цены таких лотов за 2026 год</h3><div class="row"><span>Средняя ставка<small>' + g.n + ' продаж, Model S ' + g.years + ' года, ' + how + '</small></span><b>' + money(g.mean) + '</b></div>' +
@@ -295,6 +320,14 @@ if (inTg) {
 }
 ['fA', 'fY', 'fS', 'fO'].forEach(function (i) { $(i).onchange = function () { haptic('sel'); renderList(); }; });
 $('lots').onclick = function (e) { var b = e.target.closest('.lot'); if (b) { haptic(); openLot(b.dataset.id); } };
+function tab(arc) {
+  S.arc = arc; haptic('sel');
+  $('tNow').setAttribute('aria-selected', !arc); $('tArc').setAttribute('aria-selected', arc);
+  $('fO').options[0].textContent = arc ? 'Сначала новые' : 'Скоро торги';
+  renderList();
+}
+$('tNow').onclick = function () { tab(false); };
+$('tArc').onclick = function () { tab(true); };
 $('cur').onclick = function () { S.cur = S.cur === 'USD' ? 'EUR' : 'USD'; this.textContent = S.cur === 'USD' ? '$' : '€'; haptic('sel'); renderList(); };
 function get(f) { return fetch(f + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); }); }
 function load() {

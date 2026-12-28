@@ -125,6 +125,34 @@ def lot_text(lot, parts, rate, head):
     return text
 
 
+def sale_text(lot):
+    s = lot["sale"]
+    price = f"${s['usd']:,}".replace(",", "\u00a0") if s.get("usd") else ""
+    head = {"sold": f"Продан за {price}", "pending": f"Ставка {price}, решение продавца пока неизвестно",
+            "unsold": "Не продан" + (f", ставка {price} не принята" if price else "")}[s["state"]]
+    kwh = " или ".join(map(str, lot.get("kwh") or [])) or "?"
+    km = f"{lot['km']:,} км".replace(",", "\u00a0") if lot.get("km") else "пробег неизвестен"
+    text = (f"<b>{html.escape(head)}</b>\n" + ("🔴 <b>УТОПЛЕННИК</b>\n" if lot.get("flood") else "") +
+            f"{lot['year']} Model S, {html.escape(lot['trim'])}, батарея {kwh} кВт·ч\n"
+            f"{lot['auction']}, {html.escape(lot['loc'])}, {km}\n\n{html.escape(lot['ai']['summary'])}\n")
+    if s.get("landed") and s["state"] != "unsold":
+        text += f"\nВ Клайпеде без ремонта: ${money(s['landed'])}"
+    if s.get("mean"):
+        text += f"\nСредняя за похожие в 2026: ${money(s['mean'])}"
+    if s.get("max"):
+        text += f"\nПредельная ставка по оценке: ${money(s['max'])}"
+    return text
+
+
+def photo(lot):
+    if not lot.get("imgs"):
+        return None
+    first = lot["imgs"][0]
+    if lot.get("iaai"):
+        return f"https://vis.iaai.com/resizer?imageKeys={lot['iaai']}~SID~I{first}&width=845&height=633"
+    return f"https://cs.copart.com/v1/AUTH_svc.pdoc00001/ids-c-prod-lpp/{first}_ful.jpg"
+
+
 def button(text, lot=None):
     url = f"{APP}?lot={lot['id']}" if lot else APP
     return {"inline_keyboard": [[{"text": text, "web_app": {"url": url}}]]}
@@ -142,6 +170,18 @@ class Bot:
             params["reply_markup"] = markup
         call(self.token, "sendMessage", **params)
 
+    def send_card(self, text, lot, markup):
+        if photo(lot):
+            try:
+                call(self.token, "sendPhoto", chat_id=self.state["owner"], photo=photo(lot), caption=text,
+                     parse_mode="HTML", reply_markup=markup)
+                return
+            except TelegramError as e:
+                if e.code != 400:
+                    raise
+                log(f"Фото {lot['id']} не принято")
+        self.send(text, markup)
+
     def setup(self):
         call(self.token, "setChatMenuButton",
              menu_button={"type": "web_app", "text": "Аукционы", "web_app": {"url": APP}})
@@ -157,7 +197,7 @@ class Bot:
             save_state(self.state)
         if chat["id"] == self.state["owner"]:
             self.send("Здесь аукционы Tesla Model S 2017–2020 с Copart и IAAI. "
-                      "Напишу о новых лотах и за час до торгов.", button("Открыть аукционы"))
+                      "Напишу о новых лотах, за час до торгов и когда лот продадут.", button("Открыть аукционы"))
 
     def check_data(self):
         """Новые лоты, напоминания и сообщения о сбоях. Отмечает отправленное сразу."""
@@ -197,6 +237,15 @@ class Bot:
                 self.send(lot_text(lot, parts, rate, "Скоро торги"), button("Смотреть расчёт", lot))
                 st["reminded"].append(mark)
                 save_state(st)
+        # ждущий согласия продавца лот может потом смениться на проданный, поэтому итог входит в отметку
+        done = st.setdefault("sales", [])
+        for lot in data["lots"]:
+            mark = f"{lot['id']}|{lot['at'][:10]}|{lot['sale']['state']}" if lot.get("sale") else None
+            if mark and mark not in done:
+                self.send_card(sale_text(lot), lot, button("Карточка машины", lot))
+                done.append(mark)
+                save_state(st)
+        del done[:-1000]
         if len(st["seen"]) > 2000 or len(st["reminded"]) > 2000:
             st["seen"], st["reminded"] = st["seen"][-1000:], st["reminded"][-1000:]
             save_state(st)

@@ -3,15 +3,17 @@
 python3 tools/merge.py новые.json [--alert "текст" | --clear-alert]
 Файл: {"rate": 0.9361, "lots": [{"id": ..., поля лота}]}. Лоты с тем же id дополняются.
 Дата торгов "at" всегда в UTC. Коды деталей в ai.items должны быть в prices.json.
+Итог торгов: "sale": {"state": "sold" | "pending" | "unsold", "usd": 7200}, остальное допишет sale.js.
+pending: ставка известна, решение продавца ещё нет. При новой дате торгов итог уходит в "history".
 """
 import datetime as dt
 import json
 import pathlib
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data.json"
-KEEP_DAYS = 14
 
 
 def main(argv):
@@ -27,17 +29,24 @@ def main(argv):
             for code, count in lot.get("ai", {}).get("items", []):
                 if code not in parts or count < 1:
                     raise SystemExit(f"{lot['id']}: неизвестная деталь {code}")
+            if "sale" in lot and lot["sale"].get("state") not in ("sold", "pending", "unsold"):
+                raise SystemExit(f"{lot['id']}: неизвестный итог торгов")
             old = lots.setdefault(lot["id"], {"added": stamp})
+            if "sale" in old and lot.get("at", old["at"])[:10] > old["at"][:10]:
+                # лот выставлен заново: прошлый итог уходит в историю
+                past = old.pop("sale")
+                old.setdefault("history", []).append(
+                    {"at": old["at"], "state": past["state"], "usd": past.get("usd")})
             old.update(lot)
         data["checked"] = stamp
     if "--alert" in argv:
         data["alert"] = {"id": stamp, "text": argv[argv.index("--alert") + 1]}
     if "--clear-alert" in argv:
         data.pop("alert", None)
-    limit = (now - dt.timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    data["lots"] = sorted((x for x in lots.values() if x["at"] >= limit), key=lambda x: x["at"])
+    data["lots"] = sorted(lots.values(), key=lambda x: x["at"])
     data["updated"] = stamp
     DATA.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    subprocess.run(["node", str(ROOT / "tools" / "sale.js")], check=True)
     print(len(data["lots"]), "лотов")
 
 
