@@ -856,7 +856,7 @@ function passMethod(c) {
   return '';
 }
 function badge(c) {
-  if (c.kind === 'ok') { var pm = passMethod(c); return '<span class="badge b-ok">✅ Проходная' + (pm ? ' · ' + pm : '') + '</span>'; }
+  if (c.kind === 'ok') return '<span class="badge b-ok">✅ Проходная</span>'; // 28.12: без источника — чем подтверждено, видно по галочкам «Проверки»
   if (c.kind === 'seller') return '<span class="badge b-seller">Проходная со слов продавца</span>';
   if (c.kind === 'check') return '<span class="badge b-soon">⏳ Дата учёта не проверена</span>'; // 26.12: не проходная, пока дату не проверили
   if (!c.passSince) return '';
