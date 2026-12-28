@@ -266,6 +266,7 @@
   .card.sold { opacity: .75; position: relative; }
   .card.sold .x { position: absolute; top: 6px; right: 8px; border: 0; background: rgba(0,0,0,.08); color: var(--text); border-radius: 50%; width: 30px; height: 30px; font-size: 16px; }
   .b-sold { background: #6b7280; color: #fff; font-weight: 700; }
+  .chk { margin: 8px 0; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; } .chk span { white-space: nowrap; } .chk .n { opacity: .55; }
   .actd { margin: 6px 0; } .actd summary { cursor: pointer; color: var(--link); font-size: 14px; padding: 4px 0; }
   table.act { border-collapse: collapse; width: 100%; font-size: 13px; margin: 4px 0 6px; } table.act td, table.act th { padding: 3px 4px; border-bottom: 1px solid var(--bg2); text-align: right; } table.act td:first-child { text-align: left; } table.act th { font-weight: 600; color: var(--muted); }
   .evl { font-size: 12px; max-height: 180px; overflow: auto; } .evl span { color: var(--muted); }
@@ -940,6 +941,26 @@ function kcText(c) {
   var s = String(c.kc || '').replace(/\(\s*скрипт[^()]*\)|\(\s*claude[^()]*\)/gi, '')
     .split(/\s*;\s*/).filter(function (x) { return x && !/источник\s+проходной|скрипт|claude|скрин|не\s+проверен|cloudflare/i.test(x); }).join('; ');
   return noteText(s);
+}
+// 28.12: правило Алексея — под карточкой список обязательных проверок с галочками.
+// Корея: korea-cars, таможенная база, tolom.kg; США: Google, таможенная база, tolom.kg.
+// Источник — столбец «Проверки» («korea-cars: 26.12.2026; таможня: …; tolom: …; google: —»); пока его нет — по уже записанным данным.
+function checkList(c) {
+  var mk = vinMarket(c); if (mk !== 'kr' && mk !== 'us') return null;
+  var col = {}, raw = String(c.checks || '');
+  raw.split(/\s*;\s*/).forEach(function (x) { var m = /^\s*([^:]+?)\s*:\s*(.*)$/.exec(x); if (m) col[m[1].toLowerCase().replace(/\s+/g, '')] = m[2].trim(); });
+  var has = function (keys) { for (var i = 0; i < keys.length; i++) { var v = col[keys[i]]; if (v != null) return !!v && !/^[-—–]$|^жд[её]т|^не\s*делал/i.test(v); } return null; }; // «—», «ждёт», пусто — не сделано; остальное, в т.ч. «нет данных», — сделано
+  var t = [c.kc, c.passText, c.note].join(' ');
+  var kc = has(['korea-cars', 'koreacars', 'korea']), cu = has(['таможня', 'таможеннаябаза', 'customs']), to = has(['tolom', 'tolom.kg', 'толом']), go = has(['google', 'гугл']);
+  if (kc == null) kc = !!String(c.kc || '').trim() && !/не\s+проверен/i.test(c.kc) && /коре|korea|вывоз/i.test(c.kc) || (c.photos || []).some(function (u) { return /korea/i.test(u); });
+  if (cu == null) cu = !!(c.customs || c.customsData || c.customsDate);
+  if (to == null) to = /\d{2}\.\d{2}\.\d{4}|\d{4}/.test(String(c.reg || '')) && !/не\s+получ/i.test(String(c.passText || ''));
+  if (go == null) go = /google|гугл|аукцион/i.test(t);
+  return (mk === 'kr' ? [['Korea-cars', kc]] : [['Google', go]]).concat([['Таможенная база', cu], ['tolom.kg', to]]);
+}
+function checksHtml(c) {
+  var l = checkList(c); if (!l) return '';
+  return '<div class="chk"><b>Проверки:</b> ' + l.map(function (x) { return '<span class="' + (x[1] ? 'y' : 'n') + '">' + (x[1] ? '✅ ' : '○ ') + esc(x[0]) + '</span>'; }).join('') + '</div>';
 }
 function otherChecks(c) {
   var t = kcText(c).replace(/^\s*\d{2}\.\d{2}\.\d{4}\s*:\s*/, '');
@@ -2159,6 +2180,7 @@ function openCar(id, gc) {
     (noteText(c.note) ? '<div class="note' + (kmRolled(c) || crashed(c) || flooded(c) ? ' km' : '') + '"><b>Примечание:</b> ' + esc(noteText(c.note)) + '</div>' : '') +
     // 24.12: по korea-cars в карточке только скриншот (в ленте фото); другие проверки VIN (аукционы США, vinpublic, carstat, Google) — текстом
     (otherChecks(c) ? '<div class="note"><b>Проверка VIN:</b> ' + esc(otherChecks(c)) + '</div>' : '') +
+    checksHtml(c) +
     (c.locked ? '<div class="locked"><div>🔒 Контакты продавца доступны по подписке</div><button class="btn" id="lock-sub">Оформить подписку</button></div>' : '') +
     (phone ? '<div class="contact"><a class="call" id="open-call" href="tel:' + esc(phone) + '" target="_blank">Позвонить</a>' +
       '<a class="wa" id="open-wa" href="' + esc(waUrl(c, phone)) + '" target="_blank">WhatsApp</a></div>' : '') + // 23.12: номер текстом не показываем
