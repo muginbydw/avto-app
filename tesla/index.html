@@ -129,6 +129,7 @@ function when(l) {
   var day = d.toDateString() === now.toDateString() ? 'сегодня' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
   return d < now ? 'Торги прошли ' + day : 'Торги ' + day + ' в ' + t;
 }
+function bidName(l) { return l.sale && l.sale.usd ? 'Итог торгов' : isPast(l) ? 'До торгов' : l.bid_old ? 'Прошлые торги' : 'Ставка сейчас'; }
 function shortWhen(l) {
   var d = new Date(l.at);
   return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '') + ', ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
@@ -206,7 +207,8 @@ function prepare(l) {
   l.sim = Calc.similar(S.stats, l);
   l.expect = Math.max(Math.round(Calc.mid(l.est) / 100) * 100, l.bid || 0);
   if (l.sale && l.sale.usd) l.expect = l.sale.usd;
-  l.sum = Calc.total(l, l.expect, S.rate);
+  l.cur = l.sale && l.sale.usd || l.bid || 0;
+  l.sum = Calc.total(l, l.cur, S.rate);
   l.value = Calc.value(l, S.raw);
   return l;
 }
@@ -249,14 +251,14 @@ function renderList() {
       (l.imgs && l.imgs.length ? img(pics(l)[0], false, 'loading="lazy" alt="Фото лота"') : '<div class="nophoto">Фото этого лота есть только на bid.cars</div>') + timer(l) + '</div>' +
       (l.flood ? '<div class="flood">Утопленник: машина после наводнения</div>' : '') + '<div class="in">' +
       '<div class="head"><div><h2>' + l.year + ' Model S, ' + esc(l.trim) + '</h2><div class="muted">' + km(l) + ' · ' + esc(l.loc) + '</div></div>' +
-      '<div class="now"><span>' + (l.sale && l.sale.usd ? 'Итог торгов' : isPast(l) ? 'До торгов' : l.bid_old ? 'Прошлые торги' : 'Ставка сейчас') + '</span><b>' + money(l.sale && l.sale.usd || l.bid || 0) + '</b></div></div>' +
+      '<div class="now"><span>' + bidName(l) + '</span><b>' + money(l.cur) + '</b></div></div>' +
       '<div class="facts"><span>' + ((l.kwh || []).length ? l.kwh.join('/') + '\u00a0кВт·ч' : 'Батарея: ?') + '</span><span>' + (l.insurer ? 'Страховая' : 'Не страховая') + '</span><span>' + esc(shortWhen(l)) + '</span></div>' +
       '<p><b class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity] + ' повреждения.</b> ' + esc(l.ai.summary) + '</p>' +
       '<div class="nums"><div><span>Ремонт</span><b>' + range(l.sum.repair) + '</b></div>' +
       '<div><span>В Клайпеде</span><b>' + money(l.sum.landed) + '</b></div>' +
       '<div><span>С ремонтом</span><b>' + range(l.sum.all) + '</b></div></div>' +
-      (l.value ? (function (a) { return '<div class="cmp">Проверка оценщика: <b class="' + LEVEL_CLASS[a.level] + '">' + LEVEL[a.level].toLowerCase() + '</b>, ' + (a.max ? 'предельная ставка ' + money(a.max) : 'брать не советую') + '</div>'; })(verdict(l, l.expect)) : '') +
-      '<div class="cmp">' + (isPast(l) ? '' : 'Ожидаемая ставка ' + money(l.expect) + '. ') +
+      (l.value ? (function (a) { return '<div class="cmp">' + (isPast(l) ? 'Проверка оценщика' : 'При ожидаемой ставке ' + money(l.expect)) + ': <b class="' + LEVEL_CLASS[a.level] + '">' + LEVEL[a.level].toLowerCase() + '</b>, ' + (a.max ? 'предельная ставка ' + money(a.max) : 'брать не советую') + '</div>'; })(verdict(l, l.expect)) : '') +
+      '<div class="cmp">' + 
       (l.sim ? 'Средняя за такие в 2026: <b>' + money(l.sim.mean) + '</b>' : '') + '</div></div></button>';
   }).join('') || '<div class="empty">' + (S.arc && !S.lots.some(isPast) ? 'Здесь появятся лоты, по которым прошли торги.' : 'Под эти фильтры лотов нет. Измените год или аукцион.') + '</div>';
   tick();
@@ -283,7 +285,7 @@ function openLot(id) {
   var l = S.lots.filter(function (x) { return x.id === id; })[0];
   if (!l) return;
   if (!S.open) S.y = window.scrollY;
-  S.open = id; S.bidNow = l.expect;
+  S.open = id; S.bidNow = l.cur;
   var g = l.sim;
   function r(n, v) { return v ? '<div class="row txt"><span>' + n + '</span><b>' + esc(v) + '</b></div>' : ''; }
   var how = g ? (g.sameDamage ? 'с таким же типом удара' : 'с любыми повреждениями') + (g.runs === '1' ? ', на ходу' : g.runs === '0' ? ', не на ходу или без данных' : '') : '';
@@ -294,8 +296,9 @@ function openLot(id) {
     (l.flood ? '<section class="flood-box">Утопленник: машина после наводнения. Ремонт в расчёте не включает батарею, проводку и блоки.</section>' : '') +
     '<section><h3>Повреждения: <span class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity].toLowerCase() + '</span></h3>' + esc(l.ai.summary) +
     (l.ai.risk ? '<div class="risk">' + esc(l.ai.risk) + '</div>' : '') + '</section>' +
-    '<section><h3>Стоимость до Клайпеды</h3><div class="bid"><input type="range" id="rng" aria-label="Ставка" min="500" max="30000" step="100"><input type="number" id="nmb" aria-label="Ставка в долларах" inputmode="numeric" min="0" step="50"></div>' +
-    '<div class="chips"><button class="chip" data-b="' + l.expect + '">' + (l.sale && l.sale.usd ? 'Итог торгов $' : 'Ожидаемая $') + num(l.expect) + '</button>' +
+    '<section><h3>Стоимость до Клайпеды</h3><div class="bid"><input type="range" id="rng" aria-label="Ставка" min="0" max="30000" step="25"><input type="number" id="nmb" aria-label="Ставка в долларах" inputmode="numeric" min="0" step="50"></div>' +
+    '<div class="chips"><button class="chip" data-b="' + l.cur + '">' + bidName(l) + ' $' + num(l.cur) + '</button>' +
+    (isPast(l) || l.expect === l.cur ? '' : '<button class="chip" data-b="' + l.expect + '">Ожидаемая $' + num(l.expect) + '</button>') +
     (g ? '<button class="chip" data-b="' + g.mean + '">Средняя 2026 $' + num(g.mean) + '</button>' : '') +
     (l.buy ? '<button class="chip" data-b="' + l.buy + '">Купить сейчас $' + num(l.buy) + '</button>' : '') + '</div><div id="costs"></div></section>' + (l.value ? '<section id="appr"></section>' : '') +
     (g ? '<section><h3>Цены таких лотов за 2026 год</h3><div class="row"><span>Средняя ставка<small>' + g.n + ' продаж, Model S ' + g.years + ' года, ' + how + '</small></span><b>' + money(g.mean) + '</b></div>' +
@@ -320,7 +323,7 @@ function openLot(id) {
   if ($('gal')) $('gal').onscroll = function () { $('cnt').textContent = Math.round(this.scrollLeft / this.clientWidth) + 1 + ' из ' + l.imgs.length; };
   if ($('back')) $('back').onclick = closeLot;
   if ($('go')) $('go').onclick = goSite;
-  setBid(l.expect);
+  setBid(l.cur);
   if (inTg) { tg.BackButton.show(); tg.MainButton.setText('Открыть лот на bid.cars').show(); }
 }
 function goSite() {
