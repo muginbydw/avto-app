@@ -51,8 +51,8 @@ h1{font-size:21px;line-height:1.2;margin:0}
 .nophoto{display:flex;align-items:center;justify-content:center;height:100%;padding:0 24px 24px;text-align:center;color:var(--hint);font-size:14px}
 .flood{background:#c9342c;color:#fff;font-weight:700;font-size:16px;padding:10px 14px}
 section.flood-box{background:#c9342c;color:#fff;font-weight:600}
-.facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
-.fact{border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:14px}
+.facts{display:flex;justify-content:space-between;margin:10px 0 0;padding:8px 0;border:solid var(--line);border-width:1px 0;font-size:clamp(11px,3.6vw,15px);font-weight:600;white-space:nowrap}
+.facts span+span{border-left:1px solid var(--line);padding-left:min(10px,2.2vw)}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#0c0f12;scrollbar-width:none;margin:0 -12px}
 .gal .nophoto{flex:0 0 100%;aspect-ratio:4/3;height:auto;scroll-snap-align:center;color:#c5ccd3}
 .gal::-webkit-scrollbar{display:none}
@@ -124,6 +124,10 @@ function when(l) {
   var t = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   var day = d.toDateString() === now.toDateString() ? 'сегодня' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
   return d < now ? 'Торги прошли ' + day : 'Торги ' + day + ' в ' + t;
+}
+function shortWhen(l) {
+  var d = new Date(l.at);
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '') + ', ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 }
 function pics(l, big) {
   return (l.imgs || []).map(function (i) {
@@ -241,7 +245,7 @@ function renderList() {
       (l.imgs && l.imgs.length ? img(pics(l)[0], false, 'loading="lazy" alt="Фото лота"') : '<div class="nophoto">Фото этого лота есть только на bid.cars</div>') + timer(l) + '</div>' +
       (l.flood ? '<div class="flood">Утопленник: машина после наводнения</div>' : '') + '<div class="in">' +
       '<h2>' + l.year + ' Model S, ' + esc(l.trim) + '</h2><div class="muted">' + km(l) + ' · ' + esc(l.loc) + '</div>' +
-      '<div class="facts"><span class="fact">Батарея ' + battery(l) + '</span><span class="fact">' + esc(seller(l)) + '</span><span class="fact">' + esc(when(l)) + '</span></div>' +
+      '<div class="facts"><span>' + ((l.kwh || []).length ? l.kwh.join('/') + '\u00a0кВт·ч' : 'Батарея: ?') + '</span><span>' + (l.insurer ? 'Страховая' : 'Не страховая') + '</span><span>' + esc(shortWhen(l)) + '</span></div>' +
       '<p><b class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity] + ' повреждения.</b> ' + esc(l.ai.summary) + '</p>' +
       '<div class="nums"><div><span>Ремонт</span><b>' + range(l.sum.repair) + '</b></div>' +
       '<div><span>В Клайпеде</span><b>' + money(l.sum.landed) + '</b></div>' +
