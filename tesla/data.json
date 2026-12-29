@@ -365,6 +365,13 @@
       "ZINV"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 1600,
+    "landed": 3670,
+    "mean": 5983,
+    "max": 3700
    }
   },
   {
@@ -1046,7 +1053,7 @@
    "key": false,
    "acv": 21087,
    "erc": 15148,
-   "bid": 1450,
+   "bid": 4600,
    "dealer": false,
    "cls": "F",
    "fees": {
@@ -1238,7 +1245,7 @@
    "key": true,
    "acv": 12200,
    "erc": 0,
-   "bid": 2650,
+   "bid": 3200,
    "dealer": false,
    "cls": "O",
    "fees": {
@@ -1402,7 +1409,7 @@
    "key": true,
    "acv": 23800,
    "erc": 12861,
-   "bid": 2650,
+   "bid": 4700,
    "dealer": false,
    "cls": "S",
    "fees": {
@@ -2469,7 +2476,7 @@
    "key": true,
    "acv": 17372,
    "erc": 13677,
-   "bid": 1600,
+   "bid": 2150,
    "dealer": false,
    "cls": "R",
    "fees": {
@@ -9717,6 +9724,6 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-29T19:18:51Z",
- "updated": "2026-12-29T19:18:51Z"
+ "checked": "2026-12-29T19:26:55Z",
+ "updated": "2026-12-29T19:26:55Z"
 }
