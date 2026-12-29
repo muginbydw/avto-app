@@ -707,7 +707,7 @@
     }
    },
    "sale": {
-    "state": "pending",
+    "state": "sold",
     "usd": 3300,
     "landed": 5665,
     "mean": 6362,
@@ -1024,7 +1024,7 @@
     "usd": 4850,
     "landed": 7435,
     "mean": 5601,
-    "max": 11700
+    "max": 11800
    }
   },
   {
@@ -8176,6 +8176,174 @@
    }
   },
   {
+   "added": "2026-12-29T19:53:27Z",
+   "id": "1-69154946",
+   "vin": "5YJSA1E27HF223753",
+   "year": 2017,
+   "trim": "75D",
+   "auction": "Copart",
+   "at": "2026-12-31T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-69154946/2017-Tesla-MODEL-S-5YJSA1E27HF223753",
+   "photo": "https://images.bid.cars/169154946_6b33d95e0e547/2017-Tesla-MODEL-S-5YJSA1E27HF223753-",
+   "photos": 12,
+   "loc": "Ft. Worth (TX)",
+   "port": "Houston (TX)",
+   "est": [
+    5730,
+    9410
+   ],
+   "seller": "Страховая компания",
+   "doc": "Salvage (Texas)",
+   "damage": "Мелкие вмятины и царапины",
+   "km": 120841,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 22540,
+   "erc": 26445,
+   "bid": 0,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "M",
+   "fees": {
+    "tow": 440,
+    "sea": 1295,
+    "service": 450
+   },
+   "ai": {
+    "severity": 1,
+    "airbags": false,
+    "items": [
+     [
+      "polish",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "На фото кузов целый, заметных вмятин нет. Салон чёрный, целый, экран работает, машина на ходу.",
+    "risk": "Страховая насчитала ремонт на $26 445, больше цены машины, хотя снаружи она целая. Скорее всего, повреждены батарея или низ: без осмотра снизу не брать.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "kwh": [
+    75
+   ],
+   "insurer": true,
+   "flood": false,
+   "imgs": [
+    "1026/95ea2a082c774bb686f95e128aa19347",
+    "1026/7e990e5b1ebd47b5b8e389b7eff605e7",
+    "1026/6c8ffad29af240e09d77926b436aa1ec",
+    "1026/3ec4935d867a4b359ce8e2bc94b99294",
+    "1026/5b92e2915fbf4c9686a74f2ac7ae4762",
+    "1026/b27c70af7a8a4510a2a87b26bdf7432a",
+    "1026/c5ebd06d71eb41ffaa71c325f84a1949",
+    "1026/edfadbdc0c5a40beb1bfedffb2704cfa",
+    "1026/3d4feda946db42edaa4b32e67506baa9",
+    "1026/a483e9fb398441eb99fdb7c27c75f013",
+    "1026/c0c611e59f224245a407dfa8153b3211",
+    "1026/4162af7ee3fe4d0f908c1374ce697c44"
+   ],
+   "spec": {
+    "built": "14 ноября 2017",
+    "msrp": 100990,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "Black Premium Interior",
+    "opts": {
+     "С": [
+      "INBPP/QTPP",
+      "RFFG",
+      "ME02",
+      "X037",
+      "LP01",
+      "IDCF",
+      "PS01",
+      "UTSB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "CW00",
+      "IX00",
+      "AF00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "WTSG",
+      "X001",
+      "FG02",
+      "X007",
+      "PMNG",
+      "X027",
+      "X028",
+      "X021",
+      "TIC6"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "X003",
+      "APFB",
+      "APBS",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X011",
+      "USSB",
+      "CPF0",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "INBPP",
+      "LT5P",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "QTPP",
+      "RENA",
+      "S32P",
+      "SC00",
+      "TD00",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
+  },
+  {
    "added": "2026-12-29T19:18:51Z",
    "id": "1-65167456",
    "model": "X",
@@ -9724,6 +9892,6 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-29T19:26:55Z",
- "updated": "2026-12-29T19:26:55Z"
+ "checked": "2026-12-29T19:53:27Z",
+ "updated": "2026-12-29T19:53:27Z"
 }
