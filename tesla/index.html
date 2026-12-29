@@ -346,7 +346,7 @@ function openLot(id) {
     (l.buy ? '<button class="chip" data-b="' + l.buy + '">Купить сейчас $' + num(l.buy) + '</button>' : '') + '</div><div id="costs"></div></section>' + (l.value ? '<section id="appr"></section>' : '') +
     (g ? '<section><h3>Цены таких лотов за 2026 год</h3><div class="row"><span>Средняя ставка<small>' + g.n + ' продаж, ' + modelName(l) + ' ' + g.years + ' года, ' + how + '</small></span><b>' + money(g.mean) + '</b></div>' +
       '<div class="row"><span>Половина продаж</span><b>' + range([g.q25, g.q75]) + '</b></div><div class="row"><span>Выбранная ставка</span><b id="cmp"></b></div>' +
-      '<div class="muted">Пробег и комплектация в средней не учтены.</div></section>' : '') +
+      '<div class="muted">' + (l.model === 'X' ? 'По торгам с 25 августа 2026. ' : '') + 'Пробег и комплектация в средней не учтены.</div></section>' : '') +
     '<section><h3>Из чего состоит ремонт</h3>' + l.ai.items.map(function (i) {
       var p = S.parts[i[0]]; return '<div class="row"><span>' + esc(p[0]) + (i[1] > 1 ? ' × ' + i[1] : '') + '</span><b>' + range([p[1] * i[1] / S.rate, p[2] * i[1] / S.rate]) + '</b></div>'; }).join('') +
     '<div class="muted">Оценка по фотографиям: б/у детали, работа и покраска в Литве. Скрытые повреждения на фото не видны.</div></section>' +

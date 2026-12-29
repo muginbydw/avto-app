@@ -9,6 +9,8 @@ const fee = (b, a, d) => c.auctionFee(b, a, d);
 const stats = require('../tesla/stats.json');
 assert.strictEqual(c.similar(stats, { year: 2018, cls: 'F', runs: true }).mean, 8219);
 assert.ok(c.similar(stats, { year: 2020, cls: 'W', runs: false }).n >= 8);
+assert.notStrictEqual(c.similar(stats, { model: 'X', year: 2018, cls: 'F', runs: true }).mean, 8219);
+assert.strictEqual(c.value({ year: 2017, model: 'X' }, [1, 2, 3].map(acv => ({ year: 2017, acv }))), null);
 // Сбор bid.cars в сумму до Клайпеды не входит
 assert.strictEqual(c.total({ auction: 'Copart', fees: { tow: 280, sea: 1195, service: 450 } }, 2600, 0.9).landed, 2600 + 700 + 280 + 1195);
 // Правила оценщика: запас от суммы страховой, предел 75 %, утопленник всегда невыгоден
