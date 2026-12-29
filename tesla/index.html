@@ -49,6 +49,8 @@ h1{font-size:21px;line-height:1.2;margin:0}
 .timer.soon{background:#c9342c}
 .timer.sold{background:#167a43}.timer.pending{background:#a85f00}.timer.unsold,.timer.wait{background:#4a525a}
 .nophoto{display:flex;align-items:center;justify-content:center;height:100%;padding:0 24px 24px;text-align:center;color:var(--hint);font-size:14px}
+.again{background:#ffc21a;color:#1d1600;font-weight:700;font-size:15px;padding:8px 14px}
+section.again{border-radius:14px;padding:12px 14px}
 .flood{background:#c9342c;color:#fff;font-weight:700;font-size:16px;padding:10px 14px}
 section.flood-box{background:#c9342c;color:#fff;font-weight:600}
 .facts{display:flex;justify-content:space-between;margin:10px 0 0;padding:8px 0;border:solid var(--line);border-width:1px 0;font-size:clamp(11px,3.6vw,15px);font-weight:600;white-space:nowrap}
@@ -249,7 +251,7 @@ function renderList() {
   $('lots').innerHTML = L.map(function (l) {
     return '<button class="lot' + (l.auction === 'IAAI' ? ' iaai' : '') + '" data-id="' + esc(l.id) + '"><div class="shot"><span class="auc">' + esc(l.auction) + '</span>' +
       (l.imgs && l.imgs.length ? img(pics(l)[0], false, 'loading="lazy" alt="Фото лота"') : '<div class="nophoto">Фото этого лота есть только на bid.cars</div>') + timer(l) + '</div>' +
-      (l.flood ? '<div class="flood">Утопленник: машина после наводнения</div>' : '') + '<div class="in">' +
+      (l.flood ? '<div class="flood">Утопленник: машина после наводнения</div>' : '') + (again(l) ? '<div class="again">' + esc(again(l)) + '</div>' : '') + '<div class="in">' +
       '<div class="head"><div><h2>' + l.year + ' Model S, ' + esc(l.trim) + '</h2><div class="muted">' + km(l) + ' · ' + esc(l.loc) + '</div></div>' +
       '<div class="now"><span>' + bidName(l) + '</span><b>' + money(l.cur) + '</b></div></div>' +
       '<div class="facts"><span>' + ((l.kwh || []).length ? l.kwh.join('/') + '\u00a0кВт·ч' : 'Батарея: ?') + '</span><span>' + (l.insurer ? 'Страховая' : 'Не страховая') + '</span><span>' + esc(shortWhen(l)) + '</span></div>' +
@@ -275,11 +277,17 @@ function costs(l, bid) {
   h += row('Возможные доплаты', 'по ' + money(100), 'опасный груз, ограничение на покупку; в итог не входят');
   return h;
 }
+// Повторная продажа: на прошлых торгах лот не купили, продавец выставил его снова
+function again(l) {
+  var h = l.history || [], last = h.length ? h[h.length - 1].usd : l.relisted || (l.bid_old ? l.bid : 0);
+  if (!h.length && !last) return '';
+  return 'Повторная продажа' + (h.length > 1 ? ', не продан уже ' + h.length + (h.length < 5 ? ' раза' : ' раз') : '') + (last ? '. Прошлая ставка $' + num(last) : '');
+}
 function results(l) {
   var old = (l.history || []).slice().reverse();
   if (!isPast(l) && !old.length) return '';
   return '<section><h3>' + (isPast(l) ? esc(saleText(l)) : 'Прошлые торги') + '</h3>' + old.map(function (s) {
-    return '<div class="row txt"><span>' + new Date(s.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + '</span><b>' + esc(saleState(s)) + '</b></div>'; }).join('') + '</section>';
+    return '<div class="row txt"><span style="white-space:nowrap">' + new Date(s.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + '</span><b>' + esc(saleState(s)) + '</b></div>'; }).join('') + '</section>';
 }
 function openLot(id) {
   var l = S.lots.filter(function (x) { return x.id === id; })[0];
@@ -292,7 +300,7 @@ function openLot(id) {
   $('lot').innerHTML = (inTg ? '' : '<button class="back" id="back">Назад к списку</button>') +
     (l.imgs && l.imgs.length ? '<div class="gal" id="gal">' + pics(l, true).map(function (u, i) {
       return img(u, true, (i > 1 ? 'loading="lazy" ' : '') + 'alt="Фото ' + (i + 1) + '"'); }).join('') + '</div><div class="muted count" id="cnt">1 из ' + l.imgs.length + '</div>' : '') +
-    '<div class="top"><div><h1>' + l.year + ' Model S, ' + esc(l.trim) + '</h1><div class="muted">' + esc(l.auction) + ', лот ' + esc(l.id) + '. ' + esc(when(l)) + '</div></div></div>' + results(l) +
+    '<div class="top"><div><h1>' + l.year + ' Model S, ' + esc(l.trim) + '</h1><div class="muted">' + esc(l.auction) + ', лот ' + esc(l.id) + '. ' + esc(when(l)) + '</div></div></div>' + (again(l) ? '<section class="again">' + esc(again(l)) + '</section>' : '') + results(l) +
     (l.flood ? '<section class="flood-box">Утопленник: машина после наводнения. Ремонт в расчёте не включает батарею, проводку и блоки.</section>' : '') +
     '<section><h3>Повреждения: <span class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity].toLowerCase() + '</span></h3>' + esc(l.ai.summary) +
     (l.ai.risk ? '<div class="risk">' + esc(l.ai.risk) + '</div>' : '') + '</section>' +

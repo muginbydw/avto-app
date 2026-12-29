@@ -5,6 +5,8 @@ python3 tools/merge.py новые.json [--alert "текст" | --clear-alert]
 Дата торгов "at" всегда в UTC. Коды деталей в ai.items должны быть в prices.json.
 Итог торгов: "sale": {"state": "sold" | "pending" | "unsold", "usd": 7200}, остальное допишет sale.js.
 pending: ставка известна, решение продавца ещё нет. При новой дате торгов итог уходит в "history".
+У нового лота с непустой «Историей продаж» на bid.cars заполнить "history": [{"at", "state": "unsold", "usd"}],
+старые первыми: по ней приложение ставит пометку «Повторная продажа».
 """
 import datetime as dt
 import json
