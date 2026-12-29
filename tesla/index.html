@@ -114,7 +114,7 @@ section h3{margin:0 0 8px;font-size:17px}
   <div id="lots"></div>
 </div>
 <div class="wrap" id="lot" hidden></div>
-<script src="calc.js?v=6"></script>
+<script src="calc.js?v=7"></script>
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 var inTg = !!(tg && tg.initData);
@@ -279,12 +279,13 @@ function costs(l, bid) {
   var h = row('Ставка', money(t.bid)) + row('Сборы ' + l.auction, money(t.fee)) +
     row('Довоз до порта', money(t.tow), l.port ? 'порт ' + esc(l.port) : 'площадка не указана, сумма приблизительная') +
     row('Море до ' + Calc.route(l).port, money(t.sea), t.road ? 'приблизительно' : '') +
+    (t.abroad ? row('Оформление в Грузии', money(t.abroad), 'сборы за реэкспорт ' + money(Calc.route(l).reexport) + ', порт и экспедирование около ' + money(Calc.route(l).terminal)) : '') +
     (t.road ? row('Автовоз из Поти в Минск', 'от ' + money(t.road), 'не на ходу может быть дороже') : '') +
     row('Итого ' + Calc.route(l).at.replace('В', 'в'), money(t.landed), '', 'sum') + row('Ремонт', range(t.repair)) +
     row('Вместе с ремонтом', range(t.all), '', 'sum');
   if (l.ai.battery_eur) h += row('Если нужна батарея', '+ ' + range([l.ai.battery_eur[0] / S.rate, l.ai.battery_eur[1] / S.rate]), 'в итог не входит');
   h += row('Возможные доплаты', 'по ' + money(100), 'опасный груз, ограничение на покупку; в итог не входят');
-  if (t.road) h += row('Оформление в Грузии', 'уточнить', 'выгрузка, хранение и реэкспорт; в итог не входит');
+  if (t.road) h += row('Посредник в Грузии', 'уточнить', 'его вознаграждение и долгое хранение; в итог не входят');
   return h;
 }
 // Повторная продажа: на прошлых торгах лот не купили, продавец выставил его снова

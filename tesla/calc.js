@@ -18,9 +18,11 @@
   }
   // Куда везём. Model S: море до Клайпеды, цена bid.cars. Model X: море до Поти и автовоз до Минска.
   // Поти дороже Клайпеды примерно на 300 $ (solutionauto.by, nashaniva.com), автовоз от 1800 $ (driveship.by, 12.2026).
+  // Реэкспорт из Грузии: 450 лари с 16.11.2026 и около 610 лари агентству МВД (bizzone.info), курс 2,5863: 410 $.
+  // Порт и экспедирование в Поти около 350 $ (carselect.ge; prime-cars.org: 150–400 $).
   var ROUTES = {
-    S: { city: 'Клайпеда', at: 'В Клайпеде', to: 'до Клайпеды', port: 'Клайпеды', extra: 0, road: 0 },
-    X: { city: 'Минск', at: 'В Минске', to: 'до Минска', port: 'Поти', extra: 300, road: 1800 }
+    S: { city: 'Клайпеда', at: 'В Клайпеде', to: 'до Клайпеды', port: 'Клайпеды', extra: 0, road: 0, reexport: 0, terminal: 0 },
+    X: { city: 'Минск', at: 'В Минске', to: 'до Минска', port: 'Поти', extra: 300, road: 1800, reexport: 410, terminal: 350 }
   };
   function model(lot) { return lot.model || 'S'; }
   function route(lot) { return ROUTES[model(lot)]; }
@@ -28,9 +30,9 @@
   function total(lot, bid, rate) {
     var f = lot.fees, r = lot.ai ? lot.ai.repair_eur : null;
     var fee = auctionFee(bid, lot.auction, lot.dealer);
-    var way = route(lot), sea = f.sea + way.extra;
-    var landed = bid + fee + f.tow + sea + way.road;
-    var out = { bid: bid, fee: fee, tow: f.tow, sea: sea, road: way.road, landed: landed };
+    var way = route(lot), sea = f.sea + way.extra, abroad = way.reexport + way.terminal;
+    var landed = bid + fee + f.tow + sea + abroad + way.road;
+    var out = { bid: bid, fee: fee, tow: f.tow, sea: sea, abroad: abroad, road: way.road, landed: landed };
     if (r) { out.repair = [r[0] / rate, r[1] / rate]; out.all = [landed + out.repair[0], landed + out.repair[1]]; }
     return out;
   }
