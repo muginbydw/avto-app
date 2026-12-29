@@ -114,7 +114,7 @@ section h3{margin:0 0 8px;font-size:17px}
   <div id="lots"></div>
 </div>
 <div class="wrap" id="lot" hidden></div>
-<script src="calc.js?v=5"></script>
+<script src="calc.js?v=6"></script>
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 var inTg = !!(tg && tg.initData);
@@ -238,7 +238,7 @@ function appraisal(l, bid) {
     row('Цена целой машины в США', money(l.value.usd), l.value.n ? 'на лоте не указана, взята середина по ' + l.value.n + ' лотам этого года' : 'по данным аукциона') +
     row('Ремонт, верхняя оценка', money(a.repair, true)) +
     row('Запас на скрытые повреждения', money(a.reserve, true), l.erc ? 'с учётом оценки страховой ' + money(l.erc) : '30 % от ремонта, оценки страховой нет') +
-    row('Худший итог в Клайпеде', money(a.sum, true), Math.round(a.share * 100) + ' % от цены целой машины', 'sum') +
+    row('Худший итог ' + Calc.route(l).at.replace('В', 'в'), money(a.sum, true), Math.round(a.share * 100) + ' % от цены целой машины', 'sum') +
     row('Предельная ставка', a.max ? money(a.max) : 'не советую', 'чтобы худший итог был не выше 75 %', 'sum') +
     (l.flood ? '<div class="risk">После наводнения скрытый ущерб по фото не оценить.</div>' :
       (a.insurerSeesMore ? '<div class="risk">Страховая насчитала намного больше, чем видно на фото. Скорее всего, есть скрытые повреждения.</div>' : '') +
@@ -265,7 +265,7 @@ function renderList() {
       '<div class="facts"><span>' + ((l.kwh || []).length ? l.kwh.join('/') + '\u00a0кВт·ч' : 'Батарея: ?') + '</span><span>' + (l.insurer ? 'Страховая' : 'Не страховая') + '</span><span>' + esc(shortWhen(l)) + '</span></div>' +
       '<p><b class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity] + ' повреждения.</b> ' + esc(l.ai.summary) + '</p>' +
       '<div class="nums"><div><span>Ремонт</span><b>' + range(l.sum.repair) + '</b></div>' +
-      '<div><span>В Клайпеде</span><b>' + money(l.sum.landed) + '</b></div>' +
+      '<div><span>' + Calc.route(l).at + '</span><b>' + money(l.sum.landed) + '</b></div>' +
       '<div><span>С ремонтом</span><b>' + range(l.sum.all) + '</b></div></div>' +
       (l.value ? (function (a) { return '<div class="cmp">' + (isPast(l) ? 'Проверка оценщика' : 'При ожидаемой ставке ' + money(l.expect)) + ': <b class="' + LEVEL_CLASS[a.level] + '">' + LEVEL[a.level].toLowerCase() + '</b>, ' + (a.max ? 'предельная ставка ' + money(a.max) : 'брать не советую') + '</div>'; })(verdict(l, l.expect)) : '') +
       '<div class="cmp">' + 
@@ -278,11 +278,13 @@ function costs(l, bid) {
   function row(n, v, note, cls) { return '<div class="row ' + (cls || '') + '"><span>' + n + (note ? '<small>' + note + '</small>' : '') + '</span><b>' + v + '</b></div>'; }
   var h = row('Ставка', money(t.bid)) + row('Сборы ' + l.auction, money(t.fee)) +
     row('Довоз до порта', money(t.tow), l.port ? 'порт ' + esc(l.port) : 'площадка не указана, сумма приблизительная') +
-    row('Море до Клайпеды', money(t.sea)) +
-    row('Итого в Клайпеде', money(t.landed), '', 'sum') + row('Ремонт', range(t.repair)) +
+    row('Море до ' + Calc.route(l).port, money(t.sea), t.road ? 'приблизительно' : '') +
+    (t.road ? row('Автовоз из Поти в Минск', 'от ' + money(t.road), 'не на ходу может быть дороже') : '') +
+    row('Итого ' + Calc.route(l).at.replace('В', 'в'), money(t.landed), '', 'sum') + row('Ремонт', range(t.repair)) +
     row('Вместе с ремонтом', range(t.all), '', 'sum');
   if (l.ai.battery_eur) h += row('Если нужна батарея', '+ ' + range([l.ai.battery_eur[0] / S.rate, l.ai.battery_eur[1] / S.rate]), 'в итог не входит');
   h += row('Возможные доплаты', 'по ' + money(100), 'опасный груз, ограничение на покупку; в итог не входят');
+  if (t.road) h += row('Оформление в Грузии', 'уточнить', 'выгрузка, хранение и реэкспорт; в итог не входит');
   return h;
 }
 // Повторная продажа: на прошлых торгах лот не купили, продавец выставил его снова
@@ -339,7 +341,7 @@ function openLot(id) {
     (l.flood ? '<section class="flood-box">Утопленник: машина после наводнения. Ремонт в расчёте не включает батарею, проводку и блоки.</section>' : '') +
     '<section><h3>Повреждения: <span class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity].toLowerCase() + '</span></h3>' + esc(l.ai.summary) +
     (l.ai.risk ? '<div class="risk">' + esc(l.ai.risk) + '</div>' : '') + '</section>' +
-    '<section><h3>Стоимость до Клайпеды</h3><div class="bid"><input type="range" id="rng" aria-label="Ставка" min="0" max="30000" step="25"><input type="number" id="nmb" aria-label="Ставка в долларах" inputmode="numeric" min="0" step="50"></div>' +
+    '<section><h3>Стоимость ' + Calc.route(l).to + '</h3><div class="bid"><input type="range" id="rng" aria-label="Ставка" min="0" max="30000" step="25"><input type="number" id="nmb" aria-label="Ставка в долларах" inputmode="numeric" min="0" step="50"></div>' +
     '<div class="chips"><button class="chip" data-b="' + l.cur + '">' + bidName(l) + ' $' + num(l.cur) + '</button>' +
     (isPast(l) || l.expect === l.cur ? '' : '<button class="chip" data-b="' + l.expect + '">Ожидаемая $' + num(l.expect) + '</button>') +
     (g ? '<button class="chip" data-b="' + g.mean + '">Средняя 2026 $' + num(g.mean) + '</button>' : '') +

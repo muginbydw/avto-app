@@ -16,12 +16,21 @@
     var buyer = bid >= 15000 ? bid * (dealer ? 0.075 : 0.06) : step(dealer ? DEALER : USUAL, bid);
     return buyer + step(ONLINE, bid) + FIXED[auction];
   }
+  // Куда везём. Model S: море до Клайпеды, цена bid.cars. Model X: море до Поти и автовоз до Минска.
+  // Поти дороже Клайпеды примерно на 300 $ (solutionauto.by, nashaniva.com), автовоз от 1800 $ (driveship.by, 12.2026).
+  var ROUTES = {
+    S: { city: 'Клайпеда', at: 'В Клайпеде', to: 'до Клайпеды', port: 'Клайпеды', extra: 0, road: 0 },
+    X: { city: 'Минск', at: 'В Минске', to: 'до Минска', port: 'Поти', extra: 300, road: 1800 }
+  };
+  function model(lot) { return lot.model || 'S'; }
+  function route(lot) { return ROUTES[model(lot)]; }
   function mid(r) { return (r[0] + r[1]) / 2; }
   function total(lot, bid, rate) {
     var f = lot.fees, r = lot.ai ? lot.ai.repair_eur : null;
     var fee = auctionFee(bid, lot.auction, lot.dealer);
-    var landed = bid + fee + f.tow + f.sea;
-    var out = { bid: bid, fee: fee, tow: f.tow, sea: f.sea, landed: landed };
+    var way = route(lot), sea = f.sea + way.extra;
+    var landed = bid + fee + f.tow + sea + way.road;
+    var out = { bid: bid, fee: fee, tow: f.tow, sea: sea, road: way.road, landed: landed };
     if (r) { out.repair = [r[0] / rate, r[1] / rate]; out.all = [landed + out.repair[0], landed + out.repair[1]]; }
     return out;
   }
@@ -41,7 +50,6 @@
     return { repair: w.repair, reserve: w.reserve, sum: w.sum, share: share, level: level, max: lot.flood ? 0 : max,
       insurerSeesMore: (lot.erc || 0) / w.repair > INSURER * 1.5 };
   }
-  function model(lot) { return lot.model || 'S'; }
   // Цена целой машины: с аукциона, иначе медиана по лотам того же года (не меньше трёх)
   function value(lot, lots) {
     if (lot.acv) return { usd: lot.acv, n: 0 };
@@ -63,6 +71,6 @@
     }
     return null;
   }
-  var api = { auctionFee: auctionFee, total: total, similar: similar, appraise: appraise, value: value, mid: mid };
+  var api = { auctionFee: auctionFee, total: total, route: route, similar: similar, appraise: appraise, value: value, mid: mid };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(this);

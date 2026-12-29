@@ -10,6 +10,7 @@ import socket
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -135,7 +136,7 @@ def sale_text(lot, s):
             f"{lot['year']} Model {lot.get('model', 'S')}, {html.escape(lot['trim'])}, батарея {kwh} кВт·ч\n"
             f"{lot['auction']}, {html.escape(lot['loc'])}, {km}\n\n{html.escape(lot['ai']['summary'])}\n")
     if s.get("landed") and s["state"] != "unsold":
-        text += f"\nВ Клайпеде без ремонта: ${money(s['landed'])}"
+        text += f"\nВ {'Минске' if lot.get('model') == 'X' else 'Клайпеде'} без ремонта: ${money(s['landed'])}"
     if s.get("mean"):
         text += f"\nСредняя за похожие в 2026: ${money(s['mean'])}"
     if s.get("max"):
@@ -170,9 +171,12 @@ class Bot:
         call(self.token, "sendMessage", **params)
 
     def send_card(self, text, lot, markup):
-        if photo(lot):
+        first = photo(lot)
+        # Telegram не всегда может забрать фото прямо с аукциона, вторая попытка через сервис картинок
+        via = first and "https://images.weserv.nl/?w=1080&output=jpg&url=" + urllib.parse.quote(first[8:], safe="")
+        for url in (first, via) if first else ():
             try:
-                call(self.token, "sendPhoto", chat_id=self.state["owner"], photo=photo(lot), caption=text,
+                call(self.token, "sendPhoto", chat_id=self.state["owner"], photo=url, caption=text,
                      parse_mode="HTML", reply_markup=markup)
                 return
             except TelegramError as e:
