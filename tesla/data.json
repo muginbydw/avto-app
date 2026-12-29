@@ -938,7 +938,7 @@
    "key": true,
    "acv": 21445,
    "erc": 0,
-   "bid": 4450,
+   "bid": 0,
    "dealer": false,
    "cls": "O",
    "fees": {
@@ -984,8 +984,8 @@
    ],
    "insurer": false,
    "flood": false,
-   "buy": null,
-   "bid_old": true,
+   "buy": 5200,
+   "bid_old": false,
    "history": [
     {
      "at": "2026-12-16T02:00:00Z",
@@ -1172,8 +1172,8 @@
    ],
    "insurer": false,
    "flood": false,
-   "buy": null,
-   "bid_old": true
+   "buy": 13000,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2396,7 +2396,7 @@
    "key": true,
    "acv": 0,
    "erc": 0,
-   "bid": 4100,
+   "bid": 500,
    "dealer": false,
    "cls": "F",
    "fees": {
@@ -2451,8 +2451,8 @@
    ],
    "insurer": false,
    "flood": false,
-   "buy": null,
-   "bid_old": true
+   "buy": 15500,
+   "bid_old": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2535,6 +2535,6 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-29T06:21:33Z",
- "updated": "2026-12-29T06:21:33Z"
+ "checked": "2026-12-29T07:21:46Z",
+ "updated": "2026-12-29T07:21:46Z"
 }
