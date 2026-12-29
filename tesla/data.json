@@ -92,6 +92,96 @@
    "bid_old": false
   },
   {
+   "added": "2026-12-29T11:24:44Z",
+   "id": "0-46283255",
+   "vin": "5YJSA1E27JF259707",
+   "year": 2018,
+   "trim": "100D",
+   "auction": "IAAI",
+   "at": "2026-12-29T14:30:00Z",
+   "url": "https://bid.cars/ru/lot/0-46283255/2018-Tesla-Model-S-5YJSA1E27JF259707",
+   "photo": "https://images.bid.cars/046283255_6b33871fde7be/2018-Tesla-Model-S-5YJSA1E27JF259707-",
+   "photos": 21,
+   "loc": "Southern New Jersey (NJ)",
+   "port": "Newark (NJ)",
+   "est": [
+    3880,
+    6160
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Junk, только на разбор (Idaho)",
+   "damage": "Электрика",
+   "km": 73016,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 14500,
+   "erc": 14500,
+   "bid": 25,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "O",
+   "fees": {
+    "tow": 300,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "glassSide",
+      1
+     ],
+     [
+      "polish",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "battery_eur": [
+     4700,
+     17000
+    ],
+    "summary": "Только на разбор: по условиям аукциона машину нельзя вернуть на дорогу. Кузов и белый салон почти целые, заднее правое окно закрыто плёнкой, экраны работают.",
+    "risk": "Машину возвращали производителю или выкупали по гарантийному закону, причина не названа, указана электрика. Заряд на фото 0 %. Поставить на учёт в ЕС, скорее всего, не получится, годится на запчасти."
+   },
+   "iaai": 46783401,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    115,
+    116,
+    117,
+    118,
+    119,
+    131,
+    132,
+    152,
+    153,
+    154
+   ],
+   "kwh": [
+    100
+   ],
+   "insurer": false,
+   "flood": false
+  },
+  {
    "added": "2026-12-28T20:26:03Z",
    "id": "1-82459966",
    "vin": "5YJSA1E26LF391232",
@@ -479,6 +569,90 @@
    "insurer": false,
    "flood": false,
    "bid_old": false
+  },
+  {
+   "added": "2026-12-29T11:24:44Z",
+   "id": "0-46963040",
+   "vin": "5YJSA1E20HF211041",
+   "year": 2017,
+   "trim": "75D",
+   "auction": "IAAI",
+   "at": "2026-12-29T15:30:00Z",
+   "url": "https://bid.cars/ru/lot/0-46963040/2017-Tesla-Model-S-5YJSA1E20HF211041",
+   "photo": "https://images.bid.cars/046963040_6b33871395211/2017-Tesla-Model-S-5YJSA1E20HF211041-",
+   "photos": 23,
+   "loc": "Chicago-South (IL)",
+   "port": "Indianapolis (IN)",
+   "est": [
+    3750,
+    7800
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Clean (Indiana)",
+   "damage": "Обычный износ",
+   "km": 174340,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 0,
+   "erc": 0,
+   "bid": 25,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "O",
+   "fees": {
+    "tow": 390,
+    "sea": 1295,
+    "service": 450
+   },
+   "ai": {
+    "severity": 1,
+    "airbags": false,
+    "items": [
+     [
+      "polish",
+      1
+     ],
+     [
+      "paint",
+      1
+     ]
+    ],
+    "summary": "Кузов целый, есть потёртости на заднем бампере. Чёрный салон в хорошем состоянии, оба экрана работают, машина на ходу.",
+    "risk": "Причина продажи не названа. На фото заряд 83 % и ошибок на экране не видно, но состояние батареи по фото не проверить."
+   },
+   "iaai": 47464146,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    115,
+    116,
+    117,
+    118,
+    119,
+    131,
+    132,
+    152,
+    153,
+    154,
+    155,
+    156
+   ],
+   "kwh": [
+    75
+   ],
+   "insurer": false,
+   "flood": false
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2371,6 +2545,102 @@
    "bid_old": false
   },
   {
+   "added": "2026-12-29T11:24:44Z",
+   "id": "0-46275688",
+   "vin": "5YJSA1E29HF187855",
+   "year": 2017,
+   "trim": "75D",
+   "auction": "IAAI",
+   "at": "2026-12-31T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46275688/2017-Tesla-Model-S-5YJSA1E29HF187855",
+   "photo": "https://images.bid.cars/046275688_6b33874187135/2017-Tesla-Model-S-5YJSA1E29HF187855-",
+   "photos": 19,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    5300,
+    8700
+   ],
+   "seller": "Progressive",
+   "doc": "Original (Texas)",
+   "damage": "Удар спереди",
+   "km": 158485,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 20843,
+   "erc": 15214,
+   "bid": 0,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ],
+     [
+      "hood",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "rads",
+      1
+     ]
+    ],
+    "summary": "Снят передний бампер, нет правой фары, помяты капот и край правого крыла. Подушки целы, салон чистый, экраны работают.",
+    "risk": "На стекле пометка о правом переднем колесе: проверьте подвеску и правый лонжерон."
+   },
+   "iaai": 46775805,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    13,
+    115,
+    116,
+    117,
+    118,
+    119,
+    131,
+    132,
+    152
+   ],
+   "kwh": [
+    75
+   ],
+   "insurer": true,
+   "flood": false
+  },
+  {
    "added": "2026-12-28T20:26:03Z",
    "id": "1-79362576",
    "vin": "5YJSA1E49KF332871",
@@ -2535,6 +2805,6 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-29T11:21:46Z",
- "updated": "2026-12-29T11:21:46Z"
+ "checked": "2026-12-29T11:24:44Z",
+ "updated": "2026-12-29T11:24:44Z"
 }
