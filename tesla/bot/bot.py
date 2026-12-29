@@ -125,8 +125,7 @@ def lot_text(lot, parts, rate, head):
     return text
 
 
-def sale_text(lot):
-    s = lot["sale"]
+def sale_text(lot, s):
     price = f"${s['usd']:,}".replace(",", "\u00a0") if s.get("usd") else ""
     head = {"sold": f"Продан за {price}", "pending": f"Ставка {price}, решение продавца пока неизвестно",
             "unsold": "Не продан" + (f", ставка {price} не принята" if price else "")}[s["state"]]
@@ -240,9 +239,16 @@ class Bot:
         # ждущий согласия продавца лот может потом смениться на проданный, поэтому итог входит в отметку
         done = st.setdefault("sales", [])
         for lot in data["lots"]:
-            mark = f"{lot['id']}|{lot['at'][:10]}|{lot['sale']['state']}" if lot.get("sale") else None
-            if mark and mark not in done:
-                self.send_card(sale_text(lot), lot, button("Карточка машины", lot))
+            # history: лот не продан и уже выставлен на новую дату
+            past = [x for x in lot.get("history") or [] if (now - when(x)).days < 3]
+            for s in past + ([{**lot["sale"], "at": lot["at"]}] if lot.get("sale") else []):
+                mark = f"{lot['id']}|{s['at'][:10]}|{s['state']}"
+                if mark in done:
+                    continue
+                text = sale_text(lot, s).rstrip()
+                if s in past:
+                    text += f"\n\nЛот выставлен снова: {local(when(lot)):%d.%m в %H:%M}"
+                self.send_card(text, lot, button("Карточка машины", lot))
                 done.append(mark)
                 save_state(st)
         del done[:-1000]

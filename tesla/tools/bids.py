@@ -23,7 +23,8 @@ def when(day, time, gmt, now):
 
 
 def updates(lines, lots, now):
-    out, new = [], []
+    out, new, relisted = [], [], []
+    stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     for line in lines:
         if line.count("|") != 6:
             print("Пропущена строка:", line)
@@ -39,23 +40,28 @@ def updates(lines, lots, now):
             if not lot.get("sale") and int(bid):
                 fresh["sale"] = {"state": "pending", "usd": int(bid)}
         else:
+            # торги прошли, а лот уже выставлен на новую дату: прошлая ставка не принята
+            if kind == "last" and lot["at"] < stamp and at > lot["at"] and not lot.get("sale"):
+                relisted.append({"id": key, "sale": {"state": "unsold", "usd": int(bid)}})
             fresh.update(bid=int(bid), buy=int(buy) if buy else None, bid_old=kind == "last")
         out.append(fresh)
-    return out, new
+    return out, new, relisted
 
 
 def main(path):
     now = dt.datetime.now(dt.timezone.utc)
     lots = {x["id"]: x for x in json.loads(merge.DATA.read_text("utf-8"))["lots"]}
     lines = [x.strip() for x in pathlib.Path(path).read_text("utf-8").splitlines() if x.strip()]
-    out, new = updates(lines, lots, now)
+    out, new, relisted = updates(lines, lots, now)
     if not out:
         raise SystemExit("Нет ни одного известного лота, данные не тронуты")
     with tempfile.TemporaryDirectory() as folder:
         file = pathlib.Path(folder) / "lots.json"
-        file.write_text(json.dumps({"lots": out}), "utf-8")
-        merge.main([str(file)])
+        for part in filter(None, (relisted, out)):
+            file.write_text(json.dumps({"lots": part}), "utf-8")
+            merge.main([str(file)])
     print("Обновлено:", len(out))
+    print("Не проданы и выставлены снова:", ", ".join(x["id"] for x in relisted) or "нет")
     print("Новые лоты для полной проверки:", ", ".join(new) or "нет")
     seen = {x["id"] for x in out}
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")

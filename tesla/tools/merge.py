@@ -32,7 +32,7 @@ def main(argv):
             if "sale" in lot and lot["sale"].get("state") not in ("sold", "pending", "unsold"):
                 raise SystemExit(f"{lot['id']}: неизвестный итог торгов")
             old = lots.setdefault(lot["id"], {"added": stamp})
-            if "sale" in old and lot.get("at", old["at"])[:10] > old["at"][:10]:
+            if "sale" in old and lot.get("at", old["at"]) > old["at"]:
                 # лот выставлен заново: прошлый итог уходит в историю
                 past = old.pop("sale")
                 if past["state"] == "pending":
