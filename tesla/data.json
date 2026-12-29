@@ -117,7 +117,7 @@
    "key": true,
    "acv": 14500,
    "erc": 14500,
-   "bid": 25,
+   "bid": 875,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -414,7 +414,7 @@
    "key": true,
    "acv": 32925,
    "erc": 0,
-   "bid": 4450,
+   "bid": 4600,
    "dealer": false,
    "cls": "F",
    "fees": {
@@ -462,7 +462,7 @@
      17000
     ]
    },
-   "buy": 23049,
+   "buy": null,
    "imgs": [
     "1226/edede12502e74098b321dbcc45e849e8",
     "1226/6fb2dd64080849719e97f67855e3540c",
@@ -549,7 +549,7 @@
      17000
     ]
    },
-   "buy": 11000,
+   "buy": null,
    "imgs": [
     "1126/56e094852d9b40f69cb0c6ce99889c70",
     "1126/9e9ab9083ede48fc8d9a40a09880ea35",
@@ -596,7 +596,7 @@
    "key": true,
    "acv": 0,
    "erc": 0,
-   "bid": 25,
+   "bid": 875,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -975,7 +975,7 @@
      17000
     ]
    },
-   "buy": 6700,
+   "buy": null,
    "relisted": 5800,
    "imgs": [
     "1226/7e6919654a18494dbadaa01995f48ca0",
@@ -2805,6 +2805,6 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-29T11:24:44Z",
- "updated": "2026-12-29T11:24:44Z"
+ "checked": "2026-12-29T12:21:43Z",
+ "updated": "2026-12-29T12:21:43Z"
 }
