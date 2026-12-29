@@ -1217,6 +1217,13 @@
       "ZCST"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 4900,
+    "landed": 8025,
+    "mean": 4523,
+    "max": 3500
    }
   },
   {
@@ -1381,6 +1388,13 @@
       "ZCST"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 3200,
+    "landed": 6190,
+    "mean": 5766,
+    "max": 5100
    }
   },
   {
@@ -1409,7 +1423,7 @@
    "key": true,
    "acv": 23800,
    "erc": 12861,
-   "bid": 4700,
+   "bid": 4850,
    "dealer": false,
    "cls": "S",
    "fees": {
@@ -1728,6 +1742,13 @@
       "X025"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 8500,
+    "landed": 14720,
+    "mean": 9466,
+    "max": 6800
    }
   },
   {
@@ -1846,6 +1867,13 @@
       "SC05"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 8800,
+    "landed": 14855,
+    "mean": 10260,
+    "max": 800
    }
   },
   {
@@ -2035,6 +2063,13 @@
       "X025"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 1650,
+    "landed": 7340,
+    "mean": 7667,
+    "max": 3600
    }
   },
   {
@@ -6837,7 +6872,7 @@
    "key": true,
    "acv": 20258,
    "erc": 13153,
-   "bid": 4050,
+   "bid": 5100,
    "buy": 8000,
    "bid_old": false,
    "dealer": false,
@@ -9892,6 +9927,6 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-29T20:21:43Z",
- "updated": "2026-12-29T20:21:43Z"
+ "checked": "2026-12-29T21:21:45Z",
+ "updated": "2026-12-29T21:21:45Z"
 }
