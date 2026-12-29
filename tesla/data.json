@@ -89,7 +89,96 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "6 декабря 2018",
+    "msrp": 96490,
+    "drive": "Полный привод",
+    "paint": "Solid Black",
+    "interior": "Black Textile Interior",
+    "opts": {
+     "С": [
+      "RFFG",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "INBTB",
+      "QTTB",
+      "IDBA",
+      "PS01",
+      "UTPB",
+      "DSHG",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PBSB",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "X003",
+      "AU01",
+      "X031",
+      "APH3",
+      "APF0",
+      "APPA",
+      "X011",
+      "USSB",
+      "CPF0",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT1B",
+      "MDLS",
+      "MI03",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-29T11:24:44Z",
@@ -179,7 +268,97 @@
     100
    ],
    "insurer": false,
-   "flood": false
+   "flood": false,
+   "spec": {
+    "built": "1 июня 2018",
+    "msrp": 96490,
+    "drive": "Полный привод",
+    "paint": "Pearl White Multi-Coat Paint",
+    "interior": "White Premium Interior",
+    "opts": {
+     "С": [
+      "RFP2",
+      "INBBW",
+      "QTBW",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "IDBA",
+      "PS01",
+      "UTSB",
+      "DSHG",
+      "LT5W",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PPSW",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "MT10A",
+      "DV4W",
+      "SU01",
+      "BP02",
+      "CH04",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APFS",
+      "X003",
+      "AU01",
+      "APFB",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X011",
+      "USSB",
+      "CPF0",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR00",
+      "BS00",
+      "BTX6",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "MDLS",
+      "MI03",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZINV"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -254,7 +433,36 @@
    "insurer": false,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "17 марта 2020",
+    "msrp": 91090,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "Cream / Oak Wood Décor",
+    "opts": {
+     "С": [
+      "INB3C",
+      "RFFR"
+     ],
+     "К": [
+      "WTD2",
+      "PMNG"
+     ],
+     "П": [],
+     "Э": [
+      "APBS",
+      "Компьютер Autopilot 3.0",
+      "CPF1"
+     ],
+     "О": [
+      "MDLS",
+      "MTS05",
+      "PI01",
+      "SC05"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -386,7 +594,97 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "12 ноября 2018",
+    "msrp": 102490,
+    "drive": "Полный привод",
+    "paint": "Solid Black",
+    "interior": "All Black Premium Interior",
+    "opts": {
+     "С": [
+      "RFP2",
+      "QTFP",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "IDCF",
+      "PS01",
+      "UTSB",
+      "DSHG",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PBSB",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "MT10A",
+      "DV4W",
+      "SU01",
+      "BP02",
+      "CH04",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APF1/APPB",
+      "X003",
+      "AU01",
+      "X031",
+      "APH3",
+      "CPF1",
+      "X011",
+      "USSB",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "APF1",
+      "APPB",
+      "BR00",
+      "BS00",
+      "BTX6",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT5P",
+      "MDLS",
+      "MI03",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "S32P",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZINV"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -481,7 +779,36 @@
    ],
    "insurer": false,
    "flood": false,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "14 марта 2020",
+    "msrp": 91090,
+    "drive": "Полный привод",
+    "paint": "Pearl White Multi-Coat Paint",
+    "interior": "Black and White / Dark Ash Wood",
+    "opts": {
+     "С": [
+      "INB3W",
+      "RFFR"
+     ],
+     "К": [
+      "WTMS",
+      "PPSW"
+     ],
+     "П": [],
+     "Э": [
+      "APBS",
+      "Компьютер Autopilot 3.0",
+      "CPF1"
+     ],
+     "О": [
+      "MDLS",
+      "MTS05",
+      "PI01",
+      "SC04"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -568,7 +895,96 @@
    ],
    "insurer": false,
    "flood": false,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "2 мая 2017",
+    "msrp": 96490,
+    "drive": "Полный привод",
+    "paint": "Deep Blue Metallic",
+    "interior": "Black Textile Interior",
+    "opts": {
+     "С": [
+      "RFFG",
+      "ME02",
+      "X037",
+      "INBTB",
+      "QTTB",
+      "YFFC",
+      "IDBA",
+      "PS01",
+      "UTPB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR01",
+      "LP00",
+      "IX00",
+      "AF00",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "WTAS",
+      "PPSB",
+      "X028",
+      "FG00",
+      "X021",
+      "X026"
+     ],
+     "П": [
+      "DV4W",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "SU00"
+     ],
+     "Э": [
+      "X003",
+      "APFB",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X008",
+      "APPA",
+      "CPF1",
+      "X011",
+      "X044",
+      "USSB",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "GLFR",
+      "HC00",
+      "LT1B",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "TP00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-29T11:24:44Z",
@@ -652,7 +1068,98 @@
     75
    ],
    "insurer": false,
-   "flood": false
+   "flood": false,
+   "spec": {
+    "built": "17 августа 2017",
+    "msrp": 102490,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "Black Leather",
+    "opts": {
+     "С": [
+      "RFP2",
+      "QTSB",
+      "ME02",
+      "X037",
+      "INBLB",
+      "IDBO",
+      "PS01",
+      "UTAB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR01",
+      "LP00",
+      "IX00",
+      "AF00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "WTTB",
+      "PMNG",
+      "X028",
+      "FG00",
+      "X021",
+      "X026"
+     ],
+     "П": [
+      "DV4W",
+      "MT75A",
+      "CH05",
+      "BCMB",
+      "DU00",
+      "SU00",
+      "BP00"
+     ],
+     "Э": [
+      "APF1/APPB",
+      "X003",
+      "AU01",
+      "X031",
+      "X008",
+      "APH2",
+      "CPF1",
+      "X011",
+      "USSB",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "APF1",
+      "APPB",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT1B",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "SC05",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "TP00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -752,7 +1259,99 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "3 декабря 2017",
+    "msrp": 100990,
+    "drive": "Полный привод",
+    "paint": "Pearl White Multi-Coat Paint",
+    "interior": "Black Premium Interior",
+    "opts": {
+     "С": [
+      "INBPP/QTPP",
+      "RFFG",
+      "ME02",
+      "X037",
+      "LP01",
+      "IDBO",
+      "PS01",
+      "UTSB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "CW00",
+      "IX00",
+      "AF00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PPSW",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APF1/APPB",
+      "X003",
+      "X031",
+      "APH3",
+      "CPF1",
+      "X011",
+      "USSB",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "APF1",
+      "APPB",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "INBPP",
+      "LT5P",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "QTPP",
+      "RENA",
+      "S32P",
+      "SC05",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -827,7 +1426,96 @@
    "insurer": false,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "10 сентября 2017",
+    "msrp": 96490,
+    "drive": "Задний привод",
+    "paint": "Solid Black",
+    "interior": "Black Textile Interior",
+    "opts": {
+     "С": [
+      "RFFG",
+      "ME02",
+      "X037",
+      "LP01",
+      "INBTB",
+      "QTTB",
+      "IDBA",
+      "PS01",
+      "UTPB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "CW00",
+      "IX00",
+      "AF00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "PBSB",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "SU01",
+      "MT75R",
+      "BP02",
+      "DV2W",
+      "CH05",
+      "BCMB",
+      "DU01"
+     ],
+     "Э": [
+      "X003",
+      "APFB",
+      "APBS",
+      "X031",
+      "APH3",
+      "X008",
+      "CPF1",
+      "X011",
+      "USSB",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT1B",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -911,7 +1599,98 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "16 марта 2018",
+    "msrp": 97990,
+    "drive": "Полный привод",
+    "paint": "Solid Black",
+    "interior": "Cream Premium Interior",
+    "opts": {
+     "С": [
+      "QTPC",
+      "INLPC",
+      "RFFG",
+      "ME02",
+      "X037",
+      "LP01",
+      "S32C",
+      "IDBO",
+      "PS01",
+      "UTZW",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "CW00",
+      "IX00",
+      "AF00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PBSB",
+      "X027",
+      "X028",
+      "X021",
+      "TIC6"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "X003",
+      "APFB",
+      "APBS",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X011",
+      "USSB",
+      "CPF0",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT5C",
+      "MDLS",
+      "MI03",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -995,7 +1774,97 @@
    ],
    "insurer": false,
    "flood": false,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "18 мая 2017",
+    "msrp": 134490,
+    "drive": "Полный привод",
+    "paint": "Pearl White Multi-Coat Paint",
+    "interior": "Black Leather",
+    "opts": {
+     "С": [
+      "QTPB",
+      "IX01",
+      "ME02",
+      "AF02",
+      "X037",
+      "INWPB",
+      "LP01",
+      "IDBO",
+      "DSH7",
+      "PS01",
+      "UTAW",
+      "LT3B",
+      "DRLH",
+      "TR00",
+      "SR01",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "WTSG",
+      "X001",
+      "FG02",
+      "X007",
+      "X019",
+      "PPSW",
+      "RFBC",
+      "X027",
+      "X028"
+     ],
+     "П": [
+      "MT10L",
+      "BP01",
+      "DV4W",
+      "SU01",
+      "CH04",
+      "BC0R"
+     ],
+     "Э": [
+      "X003",
+      "AU01",
+      "APFB",
+      "APBS",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X011",
+      "X044",
+      "USSB",
+      "CPF0",
+      "PK00",
+      "SP00",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR00",
+      "BS00",
+      "BTX6",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "GLFR",
+      "HC00",
+      "MDLS",
+      "MI01",
+      "PF01",
+      "PI01",
+      "PX00",
+      "PX6D",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIMS",
+      "TM00",
+      "TP03",
+      "WR01",
+      "X024",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1084,7 +1953,97 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "15 августа 2018",
+    "msrp": 105490,
+    "drive": "Полный привод",
+    "paint": "Red Multi-Coat Paint",
+    "interior": "All Black Premium Interior",
+    "opts": {
+     "С": [
+      "QTFP",
+      "RFFG",
+      "ME02",
+      "X037",
+      "LP01",
+      "IDBO",
+      "PS01",
+      "UTSB",
+      "DSHG",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "CW00",
+      "IX00",
+      "AF00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PPMR",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APPF",
+      "APF2",
+      "X003",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X011",
+      "USSB",
+      "CPF0",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT5P",
+      "MDLS",
+      "MI03",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "S32P",
+      "SC00",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1181,7 +2140,97 @@
      "state": "unsold",
      "usd": 4450
     }
-   ]
+   ],
+   "spec": {
+    "built": "17 июня 2017",
+    "msrp": 97490,
+    "drive": "Задний привод",
+    "paint": "Red Multi-Coat Paint",
+    "interior": "Black Textile Interior",
+    "opts": {
+     "С": [
+      "RFFG",
+      "ME02",
+      "X037",
+      "INBTB",
+      "QTTB",
+      "IDBA",
+      "PS01",
+      "UTPB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR01",
+      "CW00",
+      "LP00",
+      "IX00",
+      "AF00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "WTAS",
+      "PPMR",
+      "X028",
+      "FG00",
+      "X021",
+      "X026"
+     ],
+     "П": [
+      "MT75R",
+      "DV2W",
+      "CH05",
+      "BCMB",
+      "DU00",
+      "SU00",
+      "BP00"
+     ],
+     "Э": [
+      "X003",
+      "APFB",
+      "APBS",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X008",
+      "X011",
+      "X044",
+      "USSB",
+      "CPF0",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "GLFR",
+      "HC00",
+      "LT1B",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "TP00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1269,14 +2318,106 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "21 ноября 2017",
+    "msrp": 102490,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "Black Premium Interior",
+    "opts": {
+     "С": [
+      "RFP2",
+      "INBPP/QTPP",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "IDCF",
+      "PS01",
+      "UTSB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PMNG",
+      "X027",
+      "X028",
+      "X021",
+      "WR00"
+     ],
+     "П": [
+      "MT10A",
+      "DV4W",
+      "SU01",
+      "BP02",
+      "CH04",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APF1/APPB",
+      "X003",
+      "AU01",
+      "X031",
+      "APH3",
+      "CPF1",
+      "X011",
+      "USSB",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "APF1",
+      "APPB",
+      "BR00",
+      "BS00",
+      "BTX6",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "INBPP",
+      "LT5P",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI01",
+      "PX00",
+      "QTPP",
+      "RENA",
+      "S32P",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "X025",
+      "ZINV"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
    "id": "1-81896566",
    "vin": "5YJSA1E27HF222652",
    "year": 2017,
-   "trim": "полный привод",
+   "trim": "75D",
    "auction": "Copart",
    "at": "2026-12-31T02:00:00Z",
    "url": "https://bid.cars/ru/lot/1-81896566/2017-Tesla-MODEL-S-5YJSA1E27HF222652",
@@ -1340,14 +2481,103 @@
     "1226/d8d94a08f2794a978f9538b70c5ca270"
    ],
    "kwh": [
-    75,
-    90,
-    100
+    75
    ],
    "insurer": false,
    "flood": false,
    "buy": 13000,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "27 сентября 2017",
+    "msrp": 96490,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "Black Premium Interior",
+    "opts": {
+     "С": [
+      "INBPP/QTPP",
+      "RFFG",
+      "ME02",
+      "X037",
+      "LP01",
+      "IDCF",
+      "PS01",
+      "UTSB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "CW00",
+      "IX00",
+      "AF00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PMNG",
+      "X027",
+      "X028",
+      "X021",
+      "WR00"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "X003",
+      "X031",
+      "APH3",
+      "APF0",
+      "APPA",
+      "CPF1",
+      "X011",
+      "USSB",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "INBPP",
+      "LT5P",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "QTPP",
+      "RENA",
+      "S32P",
+      "SC00",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1436,7 +2666,36 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "30 июля 2019",
+    "msrp": 94090,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "Black and White / Dark Ash Wood",
+    "opts": {
+     "С": [
+      "INBTW",
+      "RFFR"
+     ],
+     "К": [
+      "WTTC",
+      "PMNG"
+     ],
+     "П": [],
+     "Э": [
+      "APBS",
+      "Компьютер Autopilot 3.0",
+      "CPF0"
+     ],
+     "О": [
+      "MDLS",
+      "MTS03",
+      "PI01",
+      "SC04"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1522,14 +2781,103 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "1 марта 2019",
+    "msrp": 100990,
+    "drive": "Полный привод",
+    "paint": "Solid Black",
+    "interior": "All Black Premium Interior",
+    "opts": {
+     "С": [
+      "QTFP",
+      "RFFR",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "IDBO",
+      "PS01",
+      "UTSB",
+      "DSHG",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "WTTC",
+      "X001",
+      "FG02",
+      "X007",
+      "PBSB",
+      "X027",
+      "X028",
+      "X021",
+      "TIC6"
+     ],
+     "П": [
+      "MT10A",
+      "DV4W",
+      "SU01",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APF1",
+      "X003",
+      "AU01",
+      "APBS",
+      "X031",
+      "APH3",
+      "CPF1",
+      "X011",
+      "USSB",
+      "MI04",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR00",
+      "BS00",
+      "BTX6",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT5P",
+      "MDLS",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "S32P",
+      "SC04",
+      "TD00",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZINV"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
    "id": "0-46084586",
    "vin": "5YJSA1E21JF293285",
    "year": 2018,
-   "trim": "полный привод",
+   "trim": "75D",
    "auction": "IAAI",
    "at": "2026-12-31T17:30:00Z",
    "url": "https://bid.cars/ru/lot/0-46084586/2018-Tesla-Model-S-5YJSA1E21JF293285",
@@ -1641,13 +2989,102 @@
     132
    ],
    "kwh": [
-    75,
-    100
+    75
    ],
    "insurer": false,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "6 декабря 2018",
+    "msrp": 97990,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "All Black Premium Interior",
+    "opts": {
+     "С": [
+      "RFP2",
+      "QTFP",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "IDCF",
+      "PS01",
+      "UTSB",
+      "DSHG",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTDS",
+      "X007",
+      "PMNG",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "X003",
+      "AU01",
+      "APFB",
+      "APBS",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X011",
+      "USSB",
+      "CPF0",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT5P",
+      "MDLS",
+      "MI03",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "S32P",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1751,7 +3188,35 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "23 сентября 2020",
+    "msrp": 138590,
+    "drive": "Полный привод",
+    "paint": "Pearl White Multi-Coat Paint",
+    "interior": "Black and White",
+    "opts": {
+     "С": [
+      "INBC3W"
+     ],
+     "К": [
+      "WTTC",
+      "PPSW"
+     ],
+     "П": [],
+     "Э": [
+      "APF2",
+      "APBS",
+      "Компьютер Autopilot 3.0",
+      "CPF1"
+     ],
+     "О": [
+      "MDLS",
+      "MTS08",
+      "SC04"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1844,7 +3309,97 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "20 августа 2018",
+    "msrp": 109490,
+    "drive": "Полный привод",
+    "paint": "Obsidian Black Metallic",
+    "interior": "All Black Premium Interior",
+    "opts": {
+     "С": [
+      "QTFP",
+      "RFFG",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "IDCF",
+      "PS01",
+      "UTSB",
+      "DSHG",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "WTTC",
+      "X001",
+      "FG02",
+      "X007",
+      "PMBL",
+      "X027",
+      "X028",
+      "X021",
+      "TIC6"
+     ],
+     "П": [
+      "MT10A",
+      "DV4W",
+      "SU01",
+      "BP02",
+      "CH04",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APPF",
+      "APF2",
+      "X003",
+      "AU01",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X011",
+      "USSB",
+      "CPF0",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR00",
+      "BS00",
+      "BTX6",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT5P",
+      "MDLS",
+      "MI03",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "S32P",
+      "SC00",
+      "TD00",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZINV"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -1933,7 +3488,96 @@
    ],
    "insurer": true,
    "flood": false,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "3 мая 2017",
+    "msrp": 96990,
+    "drive": "Задний привод",
+    "paint": "Obsidian Black Metallic",
+    "interior": "Black Textile Interior",
+    "opts": {
+     "С": [
+      "ME02",
+      "X037",
+      "INBTB",
+      "QTTB",
+      "YFFC",
+      "IDBA",
+      "PS01",
+      "UTPB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR01",
+      "CW00",
+      "LP00",
+      "IX00",
+      "AF00",
+      "FR04"
+     ],
+     "К": [
+      "WTAS",
+      "PMBL",
+      "RFBC",
+      "X028",
+      "X002",
+      "FG00",
+      "X021",
+      "X026"
+     ],
+     "П": [
+      "MT75R",
+      "DV2W",
+      "CH05",
+      "BCMB",
+      "SU00",
+      "BP00"
+     ],
+     "Э": [
+      "X003",
+      "APFB",
+      "APBS",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X008",
+      "X011",
+      "X044",
+      "USSB",
+      "CPF0",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "GLFR",
+      "HC00",
+      "LT1B",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "TP00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2022,7 +3666,97 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "16 сентября 2017",
+    "msrp": 102490,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "Black Textile Interior",
+    "opts": {
+     "С": [
+      "RFFG",
+      "ME02",
+      "X037",
+      "LP01",
+      "INBTB",
+      "QTTB",
+      "IDBA",
+      "PS01",
+      "UTPB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "CW00",
+      "IX00",
+      "AF00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "PMNG",
+      "X027",
+      "X028",
+      "X021",
+      "WR00"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APF1/APPB",
+      "X003",
+      "X031",
+      "APH3",
+      "X008",
+      "CPF1",
+      "X011",
+      "USSB",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "APF1",
+      "APPB",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT1B",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "SC00",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2092,7 +3826,99 @@
    ],
    "insurer": true,
    "flood": false,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "30 ноября 2017",
+    "msrp": 102490,
+    "drive": "Полный привод",
+    "paint": "Pearl White Multi-Coat Paint",
+    "interior": "Black Premium Interior",
+    "opts": {
+     "С": [
+      "INBPP/QTPP",
+      "RFFG",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "IDCF",
+      "PS01",
+      "UTSB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTDS",
+      "X007",
+      "PPSW",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APF1/APPB",
+      "X003",
+      "AU01",
+      "X031",
+      "APH3",
+      "CPF1",
+      "X011",
+      "USSB",
+      "PK00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "APF1",
+      "APPB",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "INBPP",
+      "LT5P",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI01",
+      "PX00",
+      "QTPP",
+      "RENA",
+      "S32P",
+      "SC05",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2181,7 +4007,34 @@
    ],
    "insurer": true,
    "flood": false,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "26 июля 2019",
+    "msrp": 127590,
+    "drive": "Полный привод",
+    "paint": "Solid Black",
+    "interior": "Cream / Oak Wood Décor",
+    "opts": {
+     "С": [
+      "INBPC"
+     ],
+     "К": [
+      "WTDS",
+      "PBSB"
+     ],
+     "П": [],
+     "Э": [
+      "APBS",
+      "Компьютер Autopilot 3.0",
+      "CPF1"
+     ],
+     "О": [
+      "MDLS",
+      "MTS04",
+      "SC04"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2262,7 +4115,96 @@
    ],
    "insurer": true,
    "flood": true,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "19 сентября 2018",
+    "msrp": 96490,
+    "drive": "Полный привод",
+    "paint": "Solid Black",
+    "interior": "Black Textile Interior",
+    "opts": {
+     "С": [
+      "RFFG",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "INBTB",
+      "QTTB",
+      "IDBA",
+      "PS01",
+      "UTPB",
+      "DSHG",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PBSB",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "X003",
+      "AU01",
+      "X031",
+      "APH3",
+      "APF0",
+      "APPA",
+      "X011",
+      "USSB",
+      "CPF0",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT1B",
+      "MDLS",
+      "MI03",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2359,7 +4301,97 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "2 июля 2018",
+    "msrp": 104490,
+    "drive": "Полный привод",
+    "paint": "Silver Metallic",
+    "interior": "All Black Premium Interior",
+    "opts": {
+     "С": [
+      "RFP2",
+      "QTFP",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "IDCF",
+      "PS01",
+      "UTSB",
+      "DSHG",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTDS",
+      "X007",
+      "PMSS",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "MT10A",
+      "DV4W",
+      "SU01",
+      "BP02",
+      "CH04",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APPF",
+      "APF2",
+      "X003",
+      "AU01",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "CPF1",
+      "X011",
+      "USSB",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR00",
+      "BS00",
+      "BTX6",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT5P",
+      "MDLS",
+      "MI03",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "S32P",
+      "SC00",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2451,7 +4483,98 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "7 декабря 2017",
+    "msrp": 105990,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "Cream Premium Interior",
+    "opts": {
+     "С": [
+      "RFP2",
+      "QTPC",
+      "INLPC",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "S32C",
+      "IDBO",
+      "PS01",
+      "UTZW",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PMNG",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APPF",
+      "APF2",
+      "X003",
+      "AU01",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "CPF1",
+      "X011",
+      "USSB",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT5C",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2542,7 +4665,96 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "28 апреля 2017",
+    "msrp": 103490,
+    "drive": "Полный привод",
+    "paint": "Red Multi-Coat Paint",
+    "interior": "Black Leather",
+    "opts": {
+     "С": [
+      "QTPB",
+      "RFFG",
+      "IX01",
+      "ME02",
+      "AF02",
+      "X037",
+      "INBPB",
+      "LP01",
+      "YFFC",
+      "IDBO",
+      "DSH7",
+      "PS01",
+      "UTAB",
+      "LT3B",
+      "DRLH",
+      "TR00",
+      "SR01",
+      "CW00",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PPMR",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "MT75A",
+      "CH05",
+      "BCMB",
+      "SU00",
+      "BP00"
+     ],
+     "Э": [
+      "APF1/APPB",
+      "X003",
+      "X031",
+      "APH2",
+      "CPF1",
+      "X011",
+      "X044",
+      "USSB",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "APF1",
+      "APPB",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "GLFR",
+      "HC00",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "TP03",
+      "WR01",
+      "X025",
+      "ZINV"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-29T11:24:44Z",
@@ -2638,7 +4850,96 @@
     75
    ],
    "insurer": true,
-   "flood": false
+   "flood": false,
+   "spec": {
+    "built": "30 марта 2017",
+    "msrp": 104490,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "Black Leather",
+    "opts": {
+     "С": [
+      "QTPB",
+      "RFFG",
+      "IX01",
+      "ME02",
+      "AF02",
+      "X037",
+      "INBPB",
+      "LP01",
+      "YFFC",
+      "IDCF",
+      "DSH7",
+      "PS01",
+      "UTAB",
+      "LT3B",
+      "DRLH",
+      "TR00",
+      "SR01",
+      "CW00",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PMNG",
+      "X027",
+      "X028",
+      "X021",
+      "WR00"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "CH05",
+      "BCMB",
+      "BP00"
+     ],
+     "Э": [
+      "APPF",
+      "APF2",
+      "X003",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "CPF1",
+      "X011",
+      "X044",
+      "USSB",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "GLFR",
+      "HC00",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "SC00",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "TP03",
+      "X025",
+      "ZINV"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2722,7 +5023,34 @@
    "insurer": false,
    "flood": false,
    "buy": 15500,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "11 июля 2019",
+    "msrp": 124590,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "All Black / Figured Ash Wood",
+    "opts": {
+     "С": [
+      "INBBP"
+     ],
+     "К": [
+      "WTDS",
+      "PMNG"
+     ],
+     "П": [],
+     "Э": [
+      "APBS",
+      "Компьютер Autopilot 3.0",
+      "CPF1"
+     ],
+     "О": [
+      "MDLS",
+      "MTS04",
+      "SC04"
+     ]
+    }
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -2801,10 +5129,100 @@
    "insurer": true,
    "flood": false,
    "buy": null,
-   "bid_old": false
+   "bid_old": false,
+   "spec": {
+    "built": "27 апреля 2019",
+    "msrp": 94990,
+    "drive": "Полный привод",
+    "paint": "Pearl White Multi-Coat Paint",
+    "interior": "All Black Premium Interior",
+    "opts": {
+     "С": [
+      "QTFP",
+      "RFFR",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "IDBO",
+      "PS01",
+      "UTSB",
+      "DSHG",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PPSW",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "MT10A",
+      "DV4W",
+      "SU01",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "X003",
+      "AU01",
+      "APFB",
+      "APBS",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "CPF1",
+      "X011",
+      "USSB",
+      "MI04",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR00",
+      "BS00",
+      "BTX6",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT5P",
+      "MDLS",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "S32P",
+      "SC05",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZINV"
+     ]
+    }
+   }
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-29T15:21:48Z",
- "updated": "2026-12-29T15:21:48Z"
+ "checked": "2026-12-29T16:26:40Z",
+ "updated": "2026-12-29T16:26:40Z"
 }

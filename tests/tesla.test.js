@@ -21,3 +21,7 @@ assert.ok(c.appraise(lot, a.max, 1, 20000).share <= 0.75 && c.appraise(lot, a.ma
 assert.strictEqual(c.appraise(Object.assign({ flood: true }, lot), 2600, 1, 20000).level, 3);
 assert.strictEqual(c.value({ year: 2017 }, [{ year: 2017, acv: 1 }]), null);
 console.log('tesla: ok');
+// У каждой опции в комплектации есть название
+const names = require('../tesla/options.json');
+require('../tesla/data.json').lots.filter(l => l.spec).forEach(l => Object.values(l.spec.opts).flat()
+  .forEach(k => assert.ok(names[k] || !/^[A-Z0-9/]+$/.test(k), l.id + ': нет названия ' + k)));

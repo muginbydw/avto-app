@@ -74,6 +74,11 @@ section.flood-box{background:#c9342c;color:#fff;font-weight:600}
 .good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
 section{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
 section h3{margin:0 0 8px;font-size:17px}
+#spec h4{margin:16px 0 4px;font-size:15px}
+#spec ul{margin:0 0 12px;padding-left:20px;font-size:15px}
+#spec li{padding:3px 0}
+#spec .off{color:var(--hint)}
+#spec .muted{overflow-wrap:anywhere}
 .row{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
 .row:last-child{border-bottom:0}
 .row b,.row em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
@@ -289,6 +294,31 @@ function results(l) {
   return '<section><h3>' + (isPast(l) ? esc(saleText(l)) : 'Прошлые торги') + '</h3>' + old.map(function (s) {
     return '<div class="row txt"><span style="white-space:nowrap">' + new Date(s.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + '</span><b>' + esc(saleState(s)) + '</b></div>'; }).join('') + '</section>';
 }
+// Заводская комплектация: данные Tesla по VIN с bid.cars, названия опций в options.json
+var GROUPS = { 'П': 'Батарея и привод', 'Э': 'Электроника и безопасность', 'С': 'Салон и комфорт', 'К': 'Кузов и колёса', 'О': 'Дополнительно' };
+function optGroup(c, g) {
+  if (g !== 'О') return g;
+  return /^(BTX|MTS|BR00|PF01|PX6D|X024)/.test(c) ? 'П' : /^(LT|S32|TIG|TP|CW|PI)/.test(c) ? 'С' : /^SC/.test(c) ? 'Э' : /^GLFR/.test(c) ? 'К' : 'О';
+}
+function specs(l) {
+  var s = l.spec, by = {}, off = [], codes = [], seen = {};
+  function r(n, v) { return v ? '<div class="row txt"><span>' + n + '</span><b>' + esc(v) + '</b></div>' : ''; }
+  Object.keys(s.opts).forEach(function (g) {
+    s.opts[g].forEach(function (c) {
+      var n = S.opts[c] || c, to = optGroup(c, g);
+      if (/^[A-Z0-9\/]+$/.test(c)) codes.push(c);
+      if (seen[n]) return;
+      seen[n] = 1;
+      if (/^Без /.test(n)) off.push(n.slice(4));
+      else if (!/^(Код |Ревизия|Заводская конфигурация|Стандартный статус|Стандартная производственная|Версия для рынка|Конфигурация шин|Model S$|Автомобиль из наличия|Индивидуальный заводской)/.test(n)) (by[to] = by[to] || []).push(n);
+    });
+  });
+  function list(a) { return '<ul>' + a.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>'; }
+  return '<h3>Комплектация с завода</h3>' + r('Выпущен', s.built) + r('Цена новой', s.msrp ? '$' + num(s.msrp) : '') + r('Привод', s.drive) + r('Цвет', s.paint) + r('Салон', s.interior) +
+    Object.keys(GROUPS).map(function (g) { return by[g] ? '<h4>' + GROUPS[g] + '</h4>' + list(by[g]) : ''; }).join('') +
+    (off.length ? '<h4>Чего нет</h4><ul class="off">' + off.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
+    '<div class="muted">Данные Tesla по VIN с bid.cars: какой машина вышла с завода. Позже что-то могли заменить или отключить. Коды: ' + esc(codes.join(', ')) + '.</div>';
+}
 function openLot(id) {
   var l = S.lots.filter(function (x) { return x.id === id; })[0];
   if (!l) return;
@@ -300,7 +330,8 @@ function openLot(id) {
   $('lot').innerHTML = (inTg ? '' : '<button class="back" id="back">Назад к списку</button>') +
     (l.imgs && l.imgs.length ? '<div class="gal" id="gal">' + pics(l, true).map(function (u, i) {
       return img(u, true, (i > 1 ? 'loading="lazy" ' : '') + 'alt="Фото ' + (i + 1) + '"'); }).join('') + '</div><div class="muted count" id="cnt">1 из ' + l.imgs.length + '</div>' : '') +
-    '<div class="top"><div><h1>' + l.year + ' Model S, ' + esc(l.trim) + '</h1><div class="muted">' + esc(l.auction) + ', лот ' + esc(l.id) + '. ' + esc(when(l)) + '</div></div></div>' + (again(l) ? '<section class="again">' + esc(again(l)) + '</section>' : '') + results(l) +
+    '<div class="top"><div><h1>' + l.year + ' Model S, ' + esc(l.trim) + '</h1><div class="muted">' + esc(l.auction) + ', лот ' + esc(l.id) + '. ' + esc(when(l)) + '</div></div></div>' + (again(l) ? '<section class="again">' + esc(again(l)) + '</section>' : '') +
+    (l.spec ? '<button class="link" id="spB" aria-expanded="false" aria-controls="spec">Комплектация</button><section id="spec" hidden></section>' : '') + results(l) +
     (l.flood ? '<section class="flood-box">Утопленник: машина после наводнения. Ремонт в расчёте не включает батарею, проводку и блоки.</section>' : '') +
     '<section><h3>Повреждения: <span class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity].toLowerCase() + '</span></h3>' + esc(l.ai.summary) +
     (l.ai.risk ? '<div class="risk">' + esc(l.ai.risk) + '</div>' : '') + '</section>' +
@@ -329,6 +360,11 @@ function openLot(id) {
   $('nmb').oninput = function () { setBid(this.value, 'n'); };
   $('lot').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { haptic('sel'); setBid(b.dataset.b); }; });
   if ($('gal')) $('gal').onscroll = function () { $('cnt').textContent = Math.round(this.scrollLeft / this.clientWidth) + 1 + ' из ' + l.imgs.length; };
+  if ($('spB')) $('spB').onclick = function () {
+    var b = $('spec'), show = b.hidden;
+    if (show && !b.innerHTML) b.innerHTML = specs(l);
+    b.hidden = !show; this.setAttribute('aria-expanded', show); this.textContent = show ? 'Скрыть комплектацию' : 'Комплектация'; haptic();
+  };
   if ($('back')) $('back').onclick = closeLot;
   if ($('go')) $('go').onclick = goSite;
   setBid(l.cur);
@@ -363,8 +399,8 @@ $('tArc').onclick = function () { tab(true); };
 $('cur').onclick = function () { S.cur = S.cur === 'USD' ? 'EUR' : 'USD'; this.textContent = S.cur === 'USD' ? '$' : '€'; haptic('sel'); renderList(); };
 function get(f) { return fetch(f + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); }); }
 function load() {
-  Promise.all([get('data.json'), get('stats.json'), get('prices.json')]).then(function (d) {
-    S.rate = d[0].rate; S.stats = d[1]; S.parts = d[2].parts; S.checked = d[0].checked || d[0].updated;
+  Promise.all([get('data.json'), get('stats.json'), get('prices.json'), get('options.json')]).then(function (d) {
+    S.rate = d[0].rate; S.stats = d[1]; S.parts = d[2].parts; S.opts = d[3]; S.checked = d[0].checked || d[0].updated;
     S.raw = d[0].lots; S.lots = d[0].lots.map(prepare);
     if (d[0].alert) { $('alert').hidden = false; $('alert').textContent = d[0].alert.text; }
     renderList();
