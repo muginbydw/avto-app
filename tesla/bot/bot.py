@@ -1,4 +1,4 @@
-"""Бот аукционов Tesla Model S. Только стандартная библиотека Python 3.9+.
+"""Бот аукционов Tesla Model S и Model X. Только стандартная библиотека Python 3.9+.
 
 Рядом лежат token.txt (токен от BotFather) и state.json (создаётся сам).
 Проверка без отправки сообщений: python bot.py --check
@@ -114,7 +114,7 @@ def lot_text(lot, parts, rate, head):
     flood = "🔴 <b>УТОПЛЕННИК: машина после наводнения</b>\n" if lot.get("flood") else ""
     who = "страховая" if lot.get("insurer") else "не страховая"
     text = (f"<b>{html.escape(head)}</b>\n{flood}"
-            f"{lot['year']} Model S, {html.escape(lot['trim'])}, батарея {kwh} кВт·ч\n"
+            f"{lot['year']} Model {lot.get('model', 'S')}, {html.escape(lot['trim'])}, батарея {kwh} кВт·ч\n"
             f"{lot['auction']}, {html.escape(lot['loc'])}, {km}\n"
             f"Продавец: {who}\n"
             f"Торги: {local(when(lot)):%d.%m в %H:%M}\n\n"
@@ -132,7 +132,7 @@ def sale_text(lot, s):
     kwh = " или ".join(map(str, lot.get("kwh") or [])) or "?"
     km = f"{lot['km']:,} км".replace(",", "\u00a0") if lot.get("km") else "пробег неизвестен"
     text = (f"<b>{html.escape(head)}</b>\n" + ("🔴 <b>УТОПЛЕННИК</b>\n" if lot.get("flood") else "") +
-            f"{lot['year']} Model S, {html.escape(lot['trim'])}, батарея {kwh} кВт·ч\n"
+            f"{lot['year']} Model {lot.get('model', 'S')}, {html.escape(lot['trim'])}, батарея {kwh} кВт·ч\n"
             f"{lot['auction']}, {html.escape(lot['loc'])}, {km}\n\n{html.escape(lot['ai']['summary'])}\n")
     if s.get("landed") and s["state"] != "unsold":
         text += f"\nВ Клайпеде без ремонта: ${money(s['landed'])}"
@@ -195,7 +195,7 @@ class Bot:
             self.state["owner"] = chat["id"]
             save_state(self.state)
         if chat["id"] == self.state["owner"]:
-            self.send("Здесь аукционы Tesla Model S 2017–2020 с Copart и IAAI. "
+            self.send("Здесь аукционы Tesla Model S и Model X 2017–2020 с Copart и IAAI. "
                       "Напишу о новых лотах, за час до торгов и когда лот продадут.", button("Открыть аукционы"))
 
     def check_data(self):
@@ -240,7 +240,8 @@ class Bot:
         done = st.setdefault("sales", [])
         for lot in data["lots"]:
             # history: лот не продан и уже выставлен на новую дату
-            past = [x for x in lot.get("history") or [] if (now - when(x)).days < 3]
+            # торги до того, как лот попал в список, не новость
+            past = [x for x in lot.get("history") or [] if (now - when(x)).days < 3 and x["at"] >= lot.get("added", "")]
             for s in past + ([{**lot["sale"], "at": lot["at"]}] if lot.get("sale") else []):
                 mark = f"{lot['id']}|{s['at'][:10]}|{s['state']}"
                 if mark in done:
