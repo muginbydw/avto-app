@@ -386,7 +386,7 @@
    "key": true,
    "acv": 13400,
    "erc": 0,
-   "bid": 5300,
+   "bid": 5800,
    "dealer": true,
    "cls": "M",
    "fees": {
@@ -684,6 +684,13 @@
       "ZINV"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 3300,
+    "landed": 5665,
+    "mean": 6362,
+    "max": 0
    }
   },
   {
@@ -806,182 +813,6 @@
       "MTS05",
       "PI01",
       "SC04"
-     ]
-    }
-   }
-  },
-  {
-   "added": "2026-12-28T20:26:03Z",
-   "id": "1-76082366",
-   "vin": "5YJSA1E27HF198322",
-   "year": 2017,
-   "trim": "75D",
-   "auction": "Copart",
-   "at": "2026-12-29T15:00:00Z",
-   "url": "https://bid.cars/ru/lot/1-76082366/2017-Tesla-MODEL-S-5YJSA1E27HF198322",
-   "photo": "https://images.bid.cars/176082366_6b00a71df1c26/2017-Tesla-MODEL-S-5YJSA1E27HF198322-",
-   "photos": 12,
-   "loc": "Indianapolis (IN)",
-   "port": "Indianapolis (IN)",
-   "est": [
-    3700,
-    11500
-   ],
-   "seller": "Не страховая компания",
-   "doc": "Clean (West Virginia)",
-   "damage": "Передняя часть",
-   "km": null,
-   "status": "нет данных",
-   "runs": false,
-   "key": false,
-   "acv": 0,
-   "erc": 0,
-   "bid": 10100,
-   "dealer": false,
-   "cls": "F",
-   "fees": {
-    "tow": 305,
-    "sea": 1295,
-    "service": 450
-   },
-   "ai": {
-    "severity": 2,
-    "airbags": false,
-    "items": [
-     [
-      "bumperF",
-      1
-     ],
-     [
-      "paint",
-      1
-     ],
-     [
-      "polish",
-      1
-     ],
-     [
-      "key",
-      1
-     ],
-     [
-      "diag",
-      1
-     ]
-    ],
-    "summary": "Поцарапан и треснут справа передний бампер, остальной кузов ровный. Машину не открывали: салон снят только через стекло.",
-    "risk": "Ключа нет, пробег неизвестен, запуск не проверяли.",
-    "battery_eur": [
-     4700,
-     17000
-    ]
-   },
-   "buy": null,
-   "imgs": [
-    "1126/56e094852d9b40f69cb0c6ce99889c70",
-    "1126/9e9ab9083ede48fc8d9a40a09880ea35",
-    "1126/5153d0e7c7ab405294c03db41350bf0b",
-    "1126/0b9956d507c04373a2c5e590274c115e",
-    "1126/f07ba3c7e61944c39fa62ce3718e5d6f",
-    "1126/f41246e481254995bac37ca8be9e04fe",
-    "1126/9123f13fb4974ba399d403aef4b977d7",
-    "1126/03dd93ad75ac414a95995e332ffad4bb",
-    "1126/b626dcf75a8d4525874d4924bf06a044",
-    "1126/583ee8a9ec9f44bbb0cb4b04809b3ae4",
-    "1126/19e232e205c246c9b135dabe8af623ce"
-   ],
-   "kwh": [
-    75
-   ],
-   "insurer": false,
-   "flood": false,
-   "bid_old": false,
-   "spec": {
-    "built": "2 мая 2017",
-    "msrp": 96490,
-    "drive": "Полный привод",
-    "paint": "Deep Blue Metallic",
-    "interior": "Black Textile Interior",
-    "opts": {
-     "С": [
-      "RFFG",
-      "ME02",
-      "X037",
-      "INBTB",
-      "QTTB",
-      "YFFC",
-      "IDBA",
-      "PS01",
-      "UTPB",
-      "DSH5",
-      "DRLH",
-      "TR00",
-      "SR01",
-      "LP00",
-      "IX00",
-      "AF00",
-      "FR04"
-     ],
-     "К": [
-      "X001",
-      "WTAS",
-      "PPSB",
-      "X028",
-      "FG00",
-      "X021",
-      "X026"
-     ],
-     "П": [
-      "DV4W",
-      "MT75A",
-      "BP02",
-      "CH05",
-      "BCMB",
-      "SU00"
-     ],
-     "Э": [
-      "X003",
-      "APFB",
-      "X031",
-      "Компьютер Autopilot 3.0",
-      "APH4",
-      "X008",
-      "APPA",
-      "CPF1",
-      "X011",
-      "X044",
-      "USSB",
-      "PK00",
-      "AU00",
-      "SP00",
-      "X014",
-      "X040"
-     ],
-     "О": [
-      "ADPX2",
-      "BR04",
-      "BS00",
-      "BTX5",
-      "COUS",
-      "CW02",
-      "DCF0",
-      "GLFR",
-      "HC00",
-      "LT1B",
-      "MDLS",
-      "MI01",
-      "PF00",
-      "PI00",
-      "PX00",
-      "RENA",
-      "SC04",
-      "TD00",
-      "TIG4",
-      "TM00",
-      "TP00",
-      "WR01",
-      "X025",
-      "ZCST"
      ]
     }
    }
@@ -1159,6 +990,13 @@
       "ZCST"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 4850,
+    "landed": 7435,
+    "mean": 5601,
+    "max": 11700
    }
   },
   {
@@ -1187,7 +1025,7 @@
    "key": false,
    "acv": 21087,
    "erc": 15148,
-   "bid": 1300,
+   "bid": 1400,
    "dealer": false,
    "cls": "F",
    "fees": {
@@ -2578,6 +2416,189 @@
      ]
     }
    }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "1-76082366",
+   "vin": "5YJSA1E27HF198322",
+   "year": 2017,
+   "trim": "75D",
+   "auction": "Copart",
+   "at": "2026-12-31T12:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-76082366/2017-Tesla-MODEL-S-5YJSA1E27HF198322",
+   "photo": "https://images.bid.cars/176082366_6b00a71df1c26/2017-Tesla-MODEL-S-5YJSA1E27HF198322-",
+   "photos": 12,
+   "loc": "Indianapolis (IN)",
+   "port": "Indianapolis (IN)",
+   "est": [
+    3700,
+    11500
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Clean (West Virginia)",
+   "damage": "Передняя часть",
+   "km": null,
+   "status": "нет данных",
+   "runs": false,
+   "key": false,
+   "acv": 0,
+   "erc": 0,
+   "bid": 10100,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 305,
+    "sea": 1295,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "paint",
+      1
+     ],
+     [
+      "polish",
+      1
+     ],
+     [
+      "key",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Поцарапан и треснут справа передний бампер, остальной кузов ровный. Машину не открывали: салон снят только через стекло.",
+    "risk": "Ключа нет, пробег неизвестен, запуск не проверяли.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "buy": null,
+   "imgs": [
+    "1126/56e094852d9b40f69cb0c6ce99889c70",
+    "1126/9e9ab9083ede48fc8d9a40a09880ea35",
+    "1126/5153d0e7c7ab405294c03db41350bf0b",
+    "1126/0b9956d507c04373a2c5e590274c115e",
+    "1126/f07ba3c7e61944c39fa62ce3718e5d6f",
+    "1126/f41246e481254995bac37ca8be9e04fe",
+    "1126/9123f13fb4974ba399d403aef4b977d7",
+    "1126/03dd93ad75ac414a95995e332ffad4bb",
+    "1126/b626dcf75a8d4525874d4924bf06a044",
+    "1126/583ee8a9ec9f44bbb0cb4b04809b3ae4",
+    "1126/19e232e205c246c9b135dabe8af623ce"
+   ],
+   "kwh": [
+    75
+   ],
+   "insurer": false,
+   "flood": false,
+   "bid_old": true,
+   "spec": {
+    "built": "2 мая 2017",
+    "msrp": 96490,
+    "drive": "Полный привод",
+    "paint": "Deep Blue Metallic",
+    "interior": "Black Textile Interior",
+    "opts": {
+     "С": [
+      "RFFG",
+      "ME02",
+      "X037",
+      "INBTB",
+      "QTTB",
+      "YFFC",
+      "IDBA",
+      "PS01",
+      "UTPB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR01",
+      "LP00",
+      "IX00",
+      "AF00",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "WTAS",
+      "PPSB",
+      "X028",
+      "FG00",
+      "X021",
+      "X026"
+     ],
+     "П": [
+      "DV4W",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "SU00"
+     ],
+     "Э": [
+      "X003",
+      "APFB",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X008",
+      "APPA",
+      "CPF1",
+      "X011",
+      "X044",
+      "USSB",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "GLFR",
+      "HC00",
+      "LT1B",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "TP00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   },
+   "history": [
+    {
+     "at": "2026-12-29T15:00:00Z",
+     "state": "unsold",
+     "usd": 10100
+    }
+   ]
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -5223,6 +5244,6 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-29T16:26:40Z",
- "updated": "2026-12-29T16:26:40Z"
+ "checked": "2026-12-29T16:29:20Z",
+ "updated": "2026-12-29T16:29:20Z"
 }
