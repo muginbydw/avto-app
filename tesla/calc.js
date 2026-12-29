@@ -41,20 +41,22 @@
     return { repair: w.repair, reserve: w.reserve, sum: w.sum, share: share, level: level, max: lot.flood ? 0 : max,
       insurerSeesMore: (lot.erc || 0) / w.repair > INSURER * 1.5 };
   }
+  function model(lot) { return lot.model || 'S'; }
   // Цена целой машины: с аукциона, иначе медиана по лотам того же года (не меньше трёх)
   function value(lot, lots) {
     if (lot.acv) return { usd: lot.acv, n: 0 };
-    var v = lots.filter(function (x) { return x.acv && x.year === lot.year; }).map(function (x) { return x.acv; }).sort(function (a, b) { return a - b; });
+    var v = lots.filter(function (x) { return x.acv && x.year === lot.year && model(x) === model(lot); }).map(function (x) { return x.acv; }).sort(function (a, b) { return a - b; });
     if (v.length < 3) return null;
     var m = v.length >> 1;
     return { usd: v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2, n: v.length };
   }
   // Самая близкая группа продаж, где не меньше 8 машин
   function similar(stats, lot) {
+    var groups = model(lot) === 'X' ? stats.groupsX || {} : stats.groups;
     var y = lot.year % 100, pair = y < 19 ? '17-18' : '19-20', c = lot.cls || 'O', r = lot.runs ? '1' : '0';
     var tries = [[y, c, r], [y, c, '*'], [pair, c, r], [pair, c, '*'], [y, '*', r]];
     for (var i = 0; i < tries.length; i++) {
-      var g = stats.groups[tries[i].join('')];
+      var g = groups[tries[i].join('')];
       if (g && g[0] >= 8) return { n: g[0], mean: g[1], median: g[2], q25: g[3], q75: g[4],
         years: tries[i][0] === pair ? '20' + pair.replace('-', '–20') : String(lot.year),
         sameDamage: tries[i][1] !== '*', runs: tries[i][2] };
