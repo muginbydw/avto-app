@@ -7,6 +7,8 @@ python3 tools/merge.py новые.json [--alert "текст" | --clear-alert]
 pending: ставка известна, решение продавца ещё нет. При новой дате торгов итог уходит в "history".
 У нового лота с непустой «Историей продаж» на bid.cars заполнить "history": [{"at", "state": "unsold", "usd"}],
 старые первыми: по ней приложение ставит пометку «Повторная продажа».
+В приложении только лоты страховых. Лот с "insurer": false убирается, его номер попадает в "skip",
+чтобы больше не считаться новым. Достаточно передать {"id": ..., "insurer": false}.
 """
 import datetime as dt
 import json
@@ -27,7 +29,12 @@ def main(argv):
     if argv and not argv[0].startswith("--"):
         new = json.loads(pathlib.Path(argv[0]).read_text("utf-8"))
         data["rate"] = new.get("rate", data.get("rate"))
+        skip = set(data.get("skip", []))
         for lot in new["lots"]:
+            if lot.get("insurer") is False:
+                lots.pop(lot["id"], None)
+                skip.add(lot["id"])
+                continue
             for code, count in lot.get("ai", {}).get("items", []):
                 if code not in parts or count < 1:
                     raise SystemExit(f"{lot['id']}: неизвестная деталь {code}")
@@ -42,6 +49,7 @@ def main(argv):
                 old.setdefault("history", []).append(
                     {"at": old["at"], "state": past["state"], "usd": past.get("usd")})
             old.update(lot)
+        data["skip"] = sorted(skip)
         data["checked"] = stamp
     if "--alert" in argv:
         data["alert"] = {"id": stamp, "text": argv[argv.index("--alert") + 1]}

@@ -22,7 +22,7 @@ def when(day, time, gmt, now):
     return min(found, key=lambda x: abs(x - now)).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def updates(lines, lots, now):
+def updates(lines, lots, now, skip=()):
     out, new, relisted = [], [], []
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     for line in lines:
@@ -30,6 +30,8 @@ def updates(lines, lots, now):
             print("Пропущена строка:", line)
             continue
         key, day, time, gmt, kind, bid, buy = line.split("|")
+        if key in skip:
+            continue
         if key not in lots:
             if kind != "end":
                 new.append(key)
@@ -50,9 +52,10 @@ def updates(lines, lots, now):
 
 def main(path):
     now = dt.datetime.now(dt.timezone.utc)
-    lots = {x["id"]: x for x in json.loads(merge.DATA.read_text("utf-8"))["lots"]}
+    data = json.loads(merge.DATA.read_text("utf-8"))
+    lots = {x["id"]: x for x in data["lots"]}
     lines = [x.strip() for x in pathlib.Path(path).read_text("utf-8").splitlines() if x.strip()]
-    out, new, relisted = updates(lines, lots, now)
+    out, new, relisted = updates(lines, lots, now, data.get("skip", []))
     if not out:
         raise SystemExit("Нет ни одного известного лота, данные не тронуты")
     with tempfile.TemporaryDirectory() as folder:
