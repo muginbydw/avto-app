@@ -715,137 +715,6 @@
    }
   },
   {
-   "added": "2026-12-28T20:26:03Z",
-   "id": "1-82341086",
-   "vin": "5YJSA1E20LF390657",
-   "year": 2020,
-   "trim": "Long Range Plus",
-   "auction": "Copart",
-   "at": "2026-12-29T15:00:00Z",
-   "url": "https://bid.cars/ru/lot/1-82341086/2020-Tesla-MODEL-S-5YJSA1E20LF390657",
-   "photo": "https://images.bid.cars/182341086_6b29bde751336/2020-Tesla-MODEL-S-5YJSA1E20LF390657-",
-   "photos": 12,
-   "loc": "Harrisburg (PA)",
-   "port": "Newark (NJ)",
-   "est": [
-    9740,
-    14490
-   ],
-   "seller": "Не страховая компания",
-   "doc": "Clean (Pennsylvania)",
-   "damage": "Передняя и задняя часть",
-   "km": 109004,
-   "status": "Заводится",
-   "runs": false,
-   "key": true,
-   "acv": 32925,
-   "erc": 0,
-   "bid": 5700,
-   "dealer": false,
-   "cls": "F",
-   "fees": {
-    "tow": 380,
-    "sea": 1195,
-    "service": 450
-   },
-   "ai": {
-    "severity": 3,
-    "airbags": true,
-    "items": [
-     [
-      "bumperF",
-      1
-     ],
-     [
-      "fender",
-      1
-     ],
-     [
-      "paint",
-      1
-     ],
-     [
-      "airbagSide",
-      1
-     ],
-     [
-      "srs",
-      1
-     ],
-     [
-      "beam",
-      1
-     ],
-     [
-      "diag",
-      1
-     ]
-    ],
-    "summary": "Снаружи повреждения небольшие: бампер с дырами и оторванным низом, вмятина на правом крыле. На фото салона видны раскрытые боковые шторки.",
-    "risk": "Шторки сработали, хотя кузов почти целый. Возможен наезд на препятствие: осмотрите низ и батарею.",
-    "battery_eur": [
-     4700,
-     17000
-    ]
-   },
-   "buy": null,
-   "imgs": [
-    "1226/edede12502e74098b321dbcc45e849e8",
-    "1226/6fb2dd64080849719e97f67855e3540c",
-    "1226/f67313c2556f4c1585f911421176fc00",
-    "1226/52e5810b2bab424ea6250c43d5cf41c1",
-    "1226/6d31e05755734db599f921aefc5a5bd9",
-    "1226/50ebbb09db8342c6b467985906fc7421",
-    "1226/867908d6a40440318aaad9c8befffab1",
-    "1226/17af2508cf7441779d0591064aef904e",
-    "1226/079665c7f16d46eabfe19d50c3deda34",
-    "1226/c122b5527260416988515efc26e79e2d",
-    "1226/4df16248036a4ecf8c320ebbd05d94fa"
-   ],
-   "kwh": [
-    100
-   ],
-   "insurer": false,
-   "flood": false,
-   "bid_old": false,
-   "spec": {
-    "built": "14 марта 2020",
-    "msrp": 91090,
-    "drive": "Полный привод",
-    "paint": "Pearl White Multi-Coat Paint",
-    "interior": "Black and White / Dark Ash Wood",
-    "opts": {
-     "С": [
-      "INB3W",
-      "RFFR"
-     ],
-     "К": [
-      "WTMS",
-      "PPSW"
-     ],
-     "П": [],
-     "Э": [
-      "APBS",
-      "Компьютер Autopilot 3.0",
-      "CPF1"
-     ],
-     "О": [
-      "MDLS",
-      "MTS05",
-      "PI01",
-      "SC04"
-     ]
-    }
-   },
-   "sale": {
-    "state": "pending",
-    "usd": 9400,
-    "landed": 12085,
-    "mean": 8020,
-    "max": 15300
-   }
-  },
-  {
    "added": "2026-12-29T11:24:44Z",
    "id": "0-46963040",
    "vin": "5YJSA1E20HF211041",
@@ -9567,12 +9436,143 @@
   },
   {
    "added": "2026-12-28T20:26:03Z",
+   "id": "1-82341086",
+   "vin": "5YJSA1E20LF390657",
+   "year": 2020,
+   "trim": "Long Range Plus",
+   "auction": "Copart",
+   "at": "2027-01-05T15:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-82341086/2020-Tesla-MODEL-S-5YJSA1E20LF390657",
+   "photo": "https://images.bid.cars/182341086_6b29bde751336/2020-Tesla-MODEL-S-5YJSA1E20LF390657-",
+   "photos": 12,
+   "loc": "Harrisburg (PA)",
+   "port": "Newark (NJ)",
+   "est": [
+    9740,
+    14490
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Clean (Pennsylvania)",
+   "damage": "Передняя и задняя часть",
+   "km": 109004,
+   "status": "Заводится",
+   "runs": false,
+   "key": true,
+   "acv": 32925,
+   "erc": 0,
+   "bid": 9400,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 380,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": true,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "paint",
+      1
+     ],
+     [
+      "airbagSide",
+      1
+     ],
+     [
+      "srs",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Снаружи повреждения небольшие: бампер с дырами и оторванным низом, вмятина на правом крыле. На фото салона видны раскрытые боковые шторки.",
+    "risk": "Шторки сработали, хотя кузов почти целый. Возможен наезд на препятствие: осмотрите низ и батарею.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "buy": null,
+   "imgs": [
+    "1226/edede12502e74098b321dbcc45e849e8",
+    "1226/6fb2dd64080849719e97f67855e3540c",
+    "1226/f67313c2556f4c1585f911421176fc00",
+    "1226/52e5810b2bab424ea6250c43d5cf41c1",
+    "1226/6d31e05755734db599f921aefc5a5bd9",
+    "1226/50ebbb09db8342c6b467985906fc7421",
+    "1226/867908d6a40440318aaad9c8befffab1",
+    "1226/17af2508cf7441779d0591064aef904e",
+    "1226/079665c7f16d46eabfe19d50c3deda34",
+    "1226/c122b5527260416988515efc26e79e2d",
+    "1226/4df16248036a4ecf8c320ebbd05d94fa"
+   ],
+   "kwh": [
+    100
+   ],
+   "insurer": false,
+   "flood": false,
+   "bid_old": true,
+   "spec": {
+    "built": "14 марта 2020",
+    "msrp": 91090,
+    "drive": "Полный привод",
+    "paint": "Pearl White Multi-Coat Paint",
+    "interior": "Black and White / Dark Ash Wood",
+    "opts": {
+     "С": [
+      "INB3W",
+      "RFFR"
+     ],
+     "К": [
+      "WTMS",
+      "PPSW"
+     ],
+     "П": [],
+     "Э": [
+      "APBS",
+      "Компьютер Autopilot 3.0",
+      "CPF1"
+     ],
+     "О": [
+      "MDLS",
+      "MTS05",
+      "PI01",
+      "SC04"
+     ]
+    }
+   },
+   "history": [
+    {
+     "at": "2026-12-29T15:00:00Z",
+     "state": "unsold",
+     "usd": 9400
+    }
+   ]
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
    "id": "1-82616776",
    "vin": "5YJSA1E16HF216123",
    "year": 2017,
    "trim": "75, задний привод",
    "auction": "Copart",
-   "at": "2027-01-05T12:00:00Z",
+   "at": "2027-01-05T19:00:00Z",
    "url": "https://bid.cars/ru/lot/1-82616776/2017-Tesla-MODEL-S-5YJSA1E16HF216123",
    "photo": "https://images.bid.cars/182616776_6b2c28ac19758/2017-Tesla-MODEL-S-5YJSA1E16HF216123-",
    "photos": 12,
@@ -9934,6 +9934,6 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-30T00:21:58Z",
- "updated": "2026-12-30T00:21:58Z"
+ "checked": "2026-12-30T00:23:42Z",
+ "updated": "2026-12-30T00:23:42Z"
 }
