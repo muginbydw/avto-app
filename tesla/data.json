@@ -1730,6 +1730,13 @@
       "ZCST"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 6325,
+    "landed": 8980,
+    "mean": 8388,
+    "max": 5800
    }
   },
   {
@@ -1758,7 +1765,7 @@
    "key": true,
    "acv": 21445,
    "erc": 0,
-   "bid": 725,
+   "bid": 1600,
    "dealer": false,
    "cls": "O",
    "fees": {
@@ -1945,7 +1952,7 @@
    "key": true,
    "acv": 21939,
    "erc": 14359,
-   "bid": 2150,
+   "bid": 5200,
    "dealer": false,
    "cls": "F",
    "fees": {
@@ -12379,6 +12386,6 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-30T14:22:33Z",
- "updated": "2026-12-30T14:22:33Z"
+ "checked": "2026-12-30T15:22:23Z",
+ "updated": "2026-12-30T15:22:23Z"
 }
