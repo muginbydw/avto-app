@@ -1280,7 +1280,7 @@
     }
    },
    "sale": {
-    "state": "pending",
+    "state": "sold",
     "usd": 5200,
     "landed": 7580,
     "mean": 6829,
@@ -1474,7 +1474,7 @@
    "key": true,
    "acv": 31120,
    "erc": 9213,
-   "bid": 1700,
+   "bid": 3200,
    "dealer": false,
    "cls": "F",
    "fees": {
@@ -6389,7 +6389,7 @@
    "key": false,
    "acv": 24306,
    "erc": 21896,
-   "bid": 2050,
+   "bid": 2350,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -8018,6 +8018,174 @@
    }
   },
   {
+   "added": "2026-12-30T19:53:54Z",
+   "id": "1-80761196",
+   "vin": "5YJSA1E11HF185525",
+   "year": 2017,
+   "trim": "60",
+   "auction": "Copart",
+   "at": "2027-01-05T19:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-80761196/2017-Tesla-MODEL-S-5YJSA1E11HF185525",
+   "photo": "https://images.bid.cars/180761196_6b352ae4ebd2a/2017-Tesla-MODEL-S-5YJSA1E11HF185525-",
+   "photos": 12,
+   "loc": "Phoenix North (AZ)",
+   "port": "Los Angeles (CA)",
+   "est": [
+    3630,
+    5960
+   ],
+   "seller": "Страховая компания",
+   "doc": "Salvage (Arizona)",
+   "damage": "Передняя часть",
+   "km": 208001,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 14271,
+   "erc": 24148,
+   "bid": 175,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "M",
+   "fees": {
+    "tow": 500,
+    "sea": 1745,
+    "service": 450
+   },
+   "ai": {
+    "severity": 1,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "paint",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Кузов почти целый: спереди отошла защита под бампером, вмятин не видно. Чёрный салон целый, экран работает, машина на ходу. Батарея 75 кВт·ч, но с завода программно ограничена до 60.",
+    "risk": "Страховая насчитала ремонт на $24 148, больше цены машины, хотя снаружи она почти целая. Скорее всего, повреждены батарея или низ: без осмотра снизу не брать.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "kwh": [
+    60
+   ],
+   "insurer": true,
+   "flood": false,
+   "imgs": [
+    "1226/f7c59869932e4d448ae7b9f559f0be2f",
+    "1226/5055c3eb827346e2b042235199a89ff8",
+    "1226/2a6c10eabdb145f9b1cec43400281964",
+    "1226/b005079d92b04dbcbe39271f1f87c6cd",
+    "1226/376dcca8d0e74e21a1638764339d1c75",
+    "1226/37609c5be6964c3e819f7b0f9e6e15b3",
+    "1226/cf456d05cb3140ad85e1864ad7d4c9cb",
+    "1226/979373588112442aad561e6143332085",
+    "1226/b7b2265f96a94aa190aa810f61dfaa5d",
+    "1226/6435d7fe361640769d79da02a51ba82b",
+    "1226/6f2522f7ec4a4defa0efc375052bc442"
+   ],
+   "spec": {
+    "built": "2 марта 2017",
+    "msrp": 84490,
+    "drive": "Задний привод",
+    "paint": "Solid Black",
+    "interior": "Black Textile Interior",
+    "opts": {
+     "С": [
+      "RFFG",
+      "ME02",
+      "QTTB",
+      "X037",
+      "YFFC",
+      "IDBA",
+      "PS01",
+      "UTAB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR01",
+      "LP00",
+      "IX00",
+      "AF00",
+      "FR04"
+     ],
+     "К": [
+      "WTAS",
+      "PBSB",
+      "X028",
+      "X002",
+      "FG00",
+      "X021",
+      "X026"
+     ],
+     "П": [
+      "MT60R",
+      "DV2W",
+      "CH05",
+      "BCMB",
+      "SU00",
+      "BP00"
+     ],
+     "Э": [
+      "APF1/APPB",
+      "X003",
+      "X008",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X031",
+      "CPF1",
+      "X011",
+      "X044",
+      "USSB",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "APF1",
+      "APPB",
+      "BR02",
+      "BS00",
+      "BTX5",
+      "BX60",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "GLFR",
+      "LT1B",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "SC00",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "TP00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
+  },
+  {
    "added": "2026-12-30T08:00:21Z",
    "id": "0-46968268",
    "vin": "5YJXCBE20HF065651",
@@ -8601,8 +8769,8 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-30T19:21:58Z",
- "updated": "2026-12-30T19:21:58Z",
+ "checked": "2026-12-30T19:53:54Z",
+ "updated": "2026-12-30T19:53:54Z",
  "skip": [
   "0-45735336",
   "0-46084586",

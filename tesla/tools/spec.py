@@ -44,6 +44,8 @@ def main(argv):
                 "paint": clean(paint), "interior": clean(inside), "opts": opts}
         new = {"id": lot, "spec": spec}
         kwh = sorted({KWH[c] for c in codes if c in KWH})
+        if "BX60" in codes and 75 in kwh:
+            kwh = [60]      # батарея 75, но Tesla программно ограничила её до 60
         if len(kwh) == 1 and known[lot].get("kwh") != kwh:
             print(f"{lot}: батарея {known[lot].get('kwh')} исправлена на {kwh}, проверить trim: {known[lot]['trim']}")
             new["kwh"] = kwh
