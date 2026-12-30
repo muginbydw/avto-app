@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OPTS = ROOT / "options.json"
 KWH = {"BTX5": 75, "BTX6": 100, "MT75A": 75, "MT75R": 75, "MT10A": 100, "MT10L": 100,
        "MTS03": 100, "MTS04": 100, "MTS05": 100, "MTS08": 100,
-       "BTX4": 90, "MT90A": 90, "MTX03": 100, "MTX05": 100, "MTX07": 100}
+       "BTX4": 90, "MT90A": 90, "MTX03": 100, "MTX05": 100, "MTX06": 100, "MTX07": 100}
 
 
 def main(argv):
