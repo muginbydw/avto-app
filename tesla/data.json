@@ -1804,7 +1804,7 @@
    ],
    "insurer": false,
    "flood": false,
-   "buy": 5200,
+   "buy": null,
    "bid_old": false,
    "history": [
     {
@@ -2172,7 +2172,7 @@
    ],
    "insurer": false,
    "flood": false,
-   "buy": 13000,
+   "buy": null,
    "bid_old": false,
    "spec": {
     "built": "27 сентября 2017",
@@ -2454,7 +2454,7 @@
    "acv": 0,
    "erc": 0,
    "bid": 975,
-   "buy": 2100,
+   "buy": null,
    "bid_old": false,
    "dealer": false,
    "cls": "F",
@@ -4229,7 +4229,7 @@
    "key": true,
    "acv": 29193,
    "erc": 29193,
-   "bid": 25,
+   "bid": 625,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -4462,7 +4462,7 @@
    "key": true,
    "acv": 29172,
    "erc": 0,
-   "bid": 0,
+   "bid": 25,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -7256,7 +7256,7 @@
    "key": true,
    "acv": 29153,
    "erc": 26850,
-   "bid": 0,
+   "bid": 25,
    "buy": 11950,
    "bid_old": false,
    "dealer": false,
@@ -11569,6 +11569,6 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-30T11:22:00Z",
- "updated": "2026-12-30T11:22:00Z"
+ "checked": "2026-12-30T12:22:10Z",
+ "updated": "2026-12-30T12:22:10Z"
 }
