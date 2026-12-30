@@ -4796,7 +4796,7 @@
    "key": true,
    "acv": 15901,
    "erc": 22298,
-   "bid": 25,
+   "bid": 1550,
    "dealer": false,
    "cls": "W",
    "fees": {
@@ -7715,7 +7715,7 @@
      17000
     ]
    },
-   "buy": null,
+   "buy": 11000,
    "imgs": [
     "1126/56e094852d9b40f69cb0c6ce99889c70",
     "1126/9e9ab9083ede48fc8d9a40a09880ea35",
@@ -7734,7 +7734,7 @@
    ],
    "insurer": false,
    "flood": false,
-   "bid_old": true,
+   "bid_old": false,
    "spec": {
     "built": "2 мая 2017",
     "msrp": 96490,
@@ -7860,8 +7860,8 @@
    "acv": 0,
    "erc": 0,
    "bid": 8800,
-   "buy": null,
-   "bid_old": true,
+   "buy": 10500,
+   "bid_old": false,
    "dealer": false,
    "cls": "R",
    "fees": {
@@ -9098,7 +9098,7 @@
    "key": true,
    "acv": 20978,
    "erc": 0,
-   "bid": 6700,
+   "bid": 0,
    "dealer": false,
    "cls": "S",
    "fees": {
@@ -9160,8 +9160,8 @@
    ],
    "insurer": true,
    "flood": false,
-   "buy": null,
-   "bid_old": true,
+   "buy": 9400,
+   "bid_old": false,
    "spec": {
     "built": "6 декабря 2018",
     "msrp": 96490,
@@ -9416,9 +9416,9 @@
    "key": true,
    "acv": 0,
    "erc": 0,
-   "bid": 4850,
-   "buy": null,
-   "bid_old": true,
+   "bid": 1550,
+   "buy": 8200,
+   "bid_old": false,
    "dealer": false,
    "cls": "O",
    "fees": {
@@ -9598,7 +9598,7 @@
    "key": true,
    "acv": 12200,
    "erc": 0,
-   "bid": 3200,
+   "bid": 0,
    "dealer": false,
    "cls": "O",
    "fees": {
@@ -9644,8 +9644,8 @@
    ],
    "insurer": false,
    "flood": false,
-   "buy": null,
-   "bid_old": true,
+   "buy": 6200,
+   "bid_old": false,
    "spec": {
     "built": "10 сентября 2017",
     "msrp": 96490,
@@ -9770,9 +9770,9 @@
    "key": false,
    "acv": 23548,
    "erc": 0,
-   "bid": 1650,
-   "buy": null,
-   "bid_old": true,
+   "bid": 0,
+   "buy": 9500,
+   "bid_old": false,
    "dealer": true,
    "cls": "R",
    "fees": {
@@ -9941,6 +9941,6 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-30T06:22:15Z",
- "updated": "2026-12-30T06:22:15Z"
+ "checked": "2026-12-30T07:22:06Z",
+ "updated": "2026-12-30T07:22:06Z"
 }
