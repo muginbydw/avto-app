@@ -1741,193 +1741,6 @@
   },
   {
    "added": "2026-12-28T20:26:03Z",
-   "id": "1-80418076",
-   "vin": "5YJSA1E1XHF204895",
-   "year": 2017,
-   "trim": "75, задний привод",
-   "auction": "Copart",
-   "at": "2026-12-30T15:00:00Z",
-   "url": "https://bid.cars/ru/lot/1-80418076/2017-Tesla-MODEL-S-5YJSA1E1XHF204895",
-   "photo": "https://images.bid.cars/180418076_6b2012e3be471/2017-Tesla-MODEL-S-5YJSA1E1XHF204895-",
-   "photos": 12,
-   "loc": "Trenton (NJ)",
-   "port": "Newark (NJ)",
-   "est": [
-    2600,
-    4650
-   ],
-   "seller": "Не страховая компания",
-   "doc": "Salvage (Virginia)",
-   "damage": "Механическое",
-   "km": null,
-   "status": "нет данных",
-   "runs": false,
-   "key": true,
-   "acv": 21445,
-   "erc": 0,
-   "bid": 1600,
-   "dealer": false,
-   "cls": "O",
-   "fees": {
-    "tow": 280,
-    "sea": 1195,
-    "service": 450
-   },
-   "ai": {
-    "severity": 2,
-    "airbags": false,
-    "items": [
-     [
-      "polish",
-      1
-     ],
-     [
-      "diag",
-      1
-     ]
-    ],
-    "summary": "Кузов почти целый, только царапины на капоте. Экраны на фото не горят, пробег аукцион не указал.",
-    "risk": "Лот заявлен как механическая неисправность, причина не названа. Может стоять из-за батареи или привода.",
-    "battery_eur": [
-     4700,
-     17000
-    ]
-   },
-   "imgs": [
-    "1226/c866166570b249928e22e3b6f7315163",
-    "1226/f51194f5b3364e68b511728648213052",
-    "1226/e5626ec09073465e8a9344624fcbe71f",
-    "1226/11a252b6affe40dbbf8ddca7a0e82118",
-    "1226/8f71e0796e2f456baec6671ed3ba4f27",
-    "1226/15d97a8f689741a28efcf021c7b501b4",
-    "1226/151c6d7825b64158b796b03c7fe425e1",
-    "1226/4e66bd549d2044c5b1a2be9367c8f9d5",
-    "1226/b1018188780e4d2c92b2785ca11b4f36",
-    "1226/cce42755e9c246c9b44d046b70721b31",
-    "1226/85f9d4f6007e44fcbcf242958d693fe5"
-   ],
-   "kwh": [
-    75
-   ],
-   "insurer": false,
-   "flood": false,
-   "buy": null,
-   "bid_old": false,
-   "history": [
-    {
-     "at": "2026-12-16T02:00:00Z",
-     "state": "unsold",
-     "usd": 2600
-    },
-    {
-     "at": "2026-12-21T02:00:00Z",
-     "state": "unsold",
-     "usd": 4650
-    },
-    {
-     "at": "2026-12-23T02:00:00Z",
-     "state": "unsold",
-     "usd": 3850
-    },
-    {
-     "at": "2026-12-29T02:00:00Z",
-     "state": "unsold",
-     "usd": 4450
-    }
-   ],
-   "spec": {
-    "built": "17 июня 2017",
-    "msrp": 97490,
-    "drive": "Задний привод",
-    "paint": "Red Multi-Coat Paint",
-    "interior": "Black Textile Interior",
-    "opts": {
-     "С": [
-      "RFFG",
-      "ME02",
-      "X037",
-      "INBTB",
-      "QTTB",
-      "IDBA",
-      "PS01",
-      "UTPB",
-      "DSH5",
-      "DRLH",
-      "TR00",
-      "SR01",
-      "CW00",
-      "LP00",
-      "IX00",
-      "AF00",
-      "YFCC",
-      "FR04"
-     ],
-     "К": [
-      "X001",
-      "WTAS",
-      "PPMR",
-      "X028",
-      "FG00",
-      "X021",
-      "X026"
-     ],
-     "П": [
-      "MT75R",
-      "DV2W",
-      "CH05",
-      "BCMB",
-      "DU00",
-      "SU00",
-      "BP00"
-     ],
-     "Э": [
-      "X003",
-      "APFB",
-      "APBS",
-      "X031",
-      "Компьютер Autopilot 3.0",
-      "APH4",
-      "X008",
-      "X011",
-      "X044",
-      "USSB",
-      "CPF0",
-      "PK00",
-      "AU00",
-      "SP00",
-      "X014",
-      "X040"
-     ],
-     "О": [
-      "ADPX2",
-      "BR04",
-      "BS00",
-      "BTX5",
-      "COUS",
-      "DCF0",
-      "GLFR",
-      "HC00",
-      "LT1B",
-      "MDLS",
-      "MI01",
-      "PF00",
-      "PI00",
-      "PX00",
-      "RENA",
-      "SC04",
-      "TD00",
-      "TIG4",
-      "TM00",
-      "TP00",
-      "WR01",
-      "X025",
-      "ZCST"
-     ]
-    }
-   }
-  },
-  {
-   "added": "2026-12-28T20:26:03Z",
    "id": "1-48495196",
    "vin": "5YJSA1E22HF222316",
    "year": 2017,
@@ -2104,6 +1917,13 @@
       "ZINV"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 5200,
+    "landed": 7580,
+    "mean": 6829,
+    "max": 6200
    }
   },
   {
@@ -2824,7 +2644,7 @@
    "acv": 0,
    "erc": 0,
    "bid": 275,
-   "buy": 11000,
+   "buy": 10500,
    "bid_old": false,
    "dealer": true,
    "cls": "F",
@@ -3061,7 +2881,7 @@
    "key": true,
    "acv": 31120,
    "erc": 9213,
-   "bid": 1400,
+   "bid": 1700,
    "dealer": false,
    "cls": "F",
    "fees": {
@@ -3730,7 +3550,7 @@
    "key": true,
    "acv": 25332,
    "erc": 19917,
-   "bid": 1650,
+   "bid": 1750,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -4668,7 +4488,7 @@
    "key": true,
    "acv": 29172,
    "erc": 0,
-   "bid": 25,
+   "bid": 1550,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -5400,7 +5220,7 @@
    "key": true,
    "acv": 19363,
    "erc": 17471,
-   "bid": 125,
+   "bid": 25,
    "dealer": false,
    "cls": "R",
    "fees": {
@@ -6961,7 +6781,7 @@
    "key": true,
    "acv": 35475,
    "erc": 30924,
-   "bid": 5200,
+   "bid": 5300,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -9394,6 +9214,198 @@
   },
   {
    "added": "2026-12-28T20:26:03Z",
+   "id": "1-80418076",
+   "vin": "5YJSA1E1XHF204895",
+   "year": 2017,
+   "trim": "75, задний привод",
+   "auction": "Copart",
+   "at": "2027-01-04T12:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-80418076/2017-Tesla-MODEL-S-5YJSA1E1XHF204895",
+   "photo": "https://images.bid.cars/180418076_6b2012e3be471/2017-Tesla-MODEL-S-5YJSA1E1XHF204895-",
+   "photos": 12,
+   "loc": "Trenton (NJ)",
+   "port": "Newark (NJ)",
+   "est": [
+    2600,
+    4650
+   ],
+   "seller": "Не страховая компания",
+   "doc": "Salvage (Virginia)",
+   "damage": "Механическое",
+   "km": null,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 21445,
+   "erc": 0,
+   "bid": 3650,
+   "dealer": false,
+   "cls": "O",
+   "fees": {
+    "tow": 280,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "polish",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Кузов почти целый, только царапины на капоте. Экраны на фото не горят, пробег аукцион не указал.",
+    "risk": "Лот заявлен как механическая неисправность, причина не названа. Может стоять из-за батареи или привода.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "imgs": [
+    "1226/c866166570b249928e22e3b6f7315163",
+    "1226/f51194f5b3364e68b511728648213052",
+    "1226/e5626ec09073465e8a9344624fcbe71f",
+    "1226/11a252b6affe40dbbf8ddca7a0e82118",
+    "1226/8f71e0796e2f456baec6671ed3ba4f27",
+    "1226/15d97a8f689741a28efcf021c7b501b4",
+    "1226/151c6d7825b64158b796b03c7fe425e1",
+    "1226/4e66bd549d2044c5b1a2be9367c8f9d5",
+    "1226/b1018188780e4d2c92b2785ca11b4f36",
+    "1226/cce42755e9c246c9b44d046b70721b31",
+    "1226/85f9d4f6007e44fcbcf242958d693fe5"
+   ],
+   "kwh": [
+    75
+   ],
+   "insurer": false,
+   "flood": false,
+   "buy": null,
+   "bid_old": true,
+   "history": [
+    {
+     "at": "2026-12-16T02:00:00Z",
+     "state": "unsold",
+     "usd": 2600
+    },
+    {
+     "at": "2026-12-21T02:00:00Z",
+     "state": "unsold",
+     "usd": 4650
+    },
+    {
+     "at": "2026-12-23T02:00:00Z",
+     "state": "unsold",
+     "usd": 3850
+    },
+    {
+     "at": "2026-12-29T02:00:00Z",
+     "state": "unsold",
+     "usd": 4450
+    },
+    {
+     "at": "2026-12-30T15:00:00Z",
+     "state": "unsold",
+     "usd": 3650
+    }
+   ],
+   "spec": {
+    "built": "17 июня 2017",
+    "msrp": 97490,
+    "drive": "Задний привод",
+    "paint": "Red Multi-Coat Paint",
+    "interior": "Black Textile Interior",
+    "opts": {
+     "С": [
+      "RFFG",
+      "ME02",
+      "X037",
+      "INBTB",
+      "QTTB",
+      "IDBA",
+      "PS01",
+      "UTPB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR01",
+      "CW00",
+      "LP00",
+      "IX00",
+      "AF00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "WTAS",
+      "PPMR",
+      "X028",
+      "FG00",
+      "X021",
+      "X026"
+     ],
+     "П": [
+      "MT75R",
+      "DV2W",
+      "CH05",
+      "BCMB",
+      "DU00",
+      "SU00",
+      "BP00"
+     ],
+     "Э": [
+      "X003",
+      "APFB",
+      "APBS",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X008",
+      "X011",
+      "X044",
+      "USSB",
+      "CPF0",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "GLFR",
+      "HC00",
+      "LT1B",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "TP00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
    "id": "1-79362576",
    "vin": "5YJSA1E49KF332871",
    "year": 2019,
@@ -9642,8 +9654,8 @@
    "key": true,
    "acv": 18300,
    "erc": 0,
-   "bid": 0,
-   "buy": 3900,
+   "bid": 25,
+   "buy": 3800,
    "bid_old": false,
    "dealer": false,
    "cls": "A",
@@ -11279,7 +11291,7 @@
    "key": true,
    "acv": 0,
    "erc": 0,
-   "bid": 1550,
+   "bid": 5100,
    "buy": 8200,
    "bid_old": false,
    "dealer": false,
@@ -12386,10 +12398,6 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-30T15:22:23Z",
- "updated": "2026-12-30T15:22:23Z",
- "alert": {
-  "id": "2026-12-30T16:21:41Z",
-  "text": "Ставки не обновляются с 16:22: сервер с Chrome не в сети. Проверьте, что сервер включён, а на нём открыты Chrome и приложение Claude."
- }
+ "checked": "2026-12-30T17:22:04Z",
+ "updated": "2026-12-30T17:22:04Z"
 }
