@@ -1217,6 +1217,13 @@
       "SC04"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 11600,
+    "landed": 14385,
+    "mean": 8184,
+    "max": 15800
    }
   },
   {
@@ -1773,6 +1780,13 @@
       "X025"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 9200,
+    "landed": 14790,
+    "mean": 9594,
+    "max": 700
    }
   },
   {
@@ -2359,7 +2373,7 @@
    "key": false,
    "acv": 27000,
    "erc": 0,
-   "bid": 4650,
+   "bid": 4800,
    "dealer": false,
    "cls": "R",
    "fees": {
@@ -2720,7 +2734,7 @@
    "key": true,
    "acv": 19363,
    "erc": 17471,
-   "bid": 3250,
+   "bid": 4700,
    "dealer": false,
    "cls": "R",
    "fees": {
@@ -2899,7 +2913,7 @@
    "key": true,
    "acv": 23918,
    "erc": 13598,
-   "bid": 2100,
+   "bid": 3450,
    "dealer": false,
    "cls": "F",
    "fees": {
@@ -3194,7 +3208,7 @@
    "key": true,
    "acv": 15901,
    "erc": 22298,
-   "bid": 2150,
+   "bid": 2550,
    "dealer": false,
    "cls": "W",
    "fees": {
@@ -3364,7 +3378,7 @@
    "key": true,
    "acv": 22107,
    "erc": 23084,
-   "bid": 3550,
+   "bid": 4450,
    "dealer": false,
    "cls": "F",
    "fees": {
@@ -3734,7 +3748,7 @@
    "key": true,
    "acv": 17446,
    "erc": 24351,
-   "bid": 2550,
+   "bid": 2650,
    "dealer": false,
    "cls": "U",
    "fees": {
@@ -4100,7 +4114,7 @@
    "key": true,
    "acv": 20993,
    "erc": 14464,
-   "bid": 2550,
+   "bid": 3050,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -4298,7 +4312,7 @@
    "key": true,
    "acv": 35475,
    "erc": 30924,
-   "bid": 10300,
+   "bid": 10700,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -5592,7 +5606,7 @@
    "key": true,
    "acv": 26504,
    "erc": 26504,
-   "bid": 1550,
+   "bid": 1850,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6073,7 +6087,7 @@
    "key": false,
    "acv": 24306,
    "erc": 21896,
-   "bid": 4150,
+   "bid": 5300,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6384,7 +6398,7 @@
    "key": true,
    "acv": 31285,
    "erc": 18505,
-   "bid": 4800,
+   "bid": 6300,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6556,7 +6570,7 @@
    "key": true,
    "acv": 30285,
    "erc": 21887,
-   "bid": 4100,
+   "bid": 4400,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -11685,7 +11699,7 @@
    "key": true,
    "acv": 27959,
    "erc": 19873,
-   "bid": 0,
+   "bid": 25,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -12425,8 +12439,8 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-31T16:22:26Z",
- "updated": "2026-12-31T16:22:26Z",
+ "checked": "2026-12-31T17:22:14Z",
+ "updated": "2026-12-31T17:22:14Z",
  "skip": [
   "0-45735336",
   "0-46084586",
