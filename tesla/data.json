@@ -2892,7 +2892,7 @@
    "key": true,
    "acv": 19363,
    "erc": 17471,
-   "bid": 1250,
+   "bid": 2550,
    "dealer": false,
    "cls": "R",
    "fees": {
@@ -5556,7 +5556,7 @@
    "key": true,
    "acv": 26925,
    "erc": 24442,
-   "bid": 75,
+   "bid": 575,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6711,7 +6711,7 @@
    "key": true,
    "acv": 30285,
    "erc": 21887,
-   "bid": 2750,
+   "bid": 3400,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -11209,8 +11209,8 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-31T09:22:20Z",
- "updated": "2026-12-31T09:22:20Z",
+ "checked": "2026-12-31T10:30:10Z",
+ "updated": "2026-12-31T10:30:10Z",
  "skip": [
   "0-45735336",
   "0-46084586",
