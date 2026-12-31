@@ -916,192 +916,6 @@
   },
   {
    "added": "2026-12-28T20:26:03Z",
-   "id": "0-46755296",
-   "vin": "5YJSA1E22JF271697",
-   "year": 2018,
-   "trim": "75D",
-   "auction": "IAAI",
-   "at": "2026-12-30T14:30:00Z",
-   "url": "https://bid.cars/ru/lot/0-46755296/2018-Tesla-Model-S-5YJSA1E22JF271697",
-   "photo": "https://images.bid.cars/046755296_6b2dd19965eda/2018-Tesla-Model-S-5YJSA1E22JF271697-",
-   "photos": 20,
-   "loc": "Templeton (MA)",
-   "port": "Newark (NJ)",
-   "est": [
-    4640,
-    7380
-   ],
-   "seller": "Hanover Insurance",
-   "doc": "Salvage, подлежит ремонту (Massachusetts)",
-   "damage": "Удар сзади",
-   "km": 237367,
-   "status": "На ходу",
-   "runs": true,
-   "key": true,
-   "acv": 17372,
-   "erc": 13677,
-   "bid": 3050,
-   "dealer": false,
-   "cls": "R",
-   "fees": {
-    "tow": 465,
-    "sea": 1195,
-    "service": 450
-   },
-   "ai": {
-    "severity": 2,
-    "airbags": false,
-    "items": [
-     [
-      "bumperR",
-      1
-     ],
-     [
-      "beam",
-      1
-     ],
-     [
-      "paint",
-      1
-     ],
-     [
-      "diag",
-      1
-     ]
-    ],
-    "summary": "Сдвинут задний бампер, справа щель у крыла. Остальной кузов ровный, салон целый, есть два ключа.",
-    "risk": "На фото заметен только сдвинутый бампер, а страховая насчитала $13 677. Проверьте, что под бампером."
-   },
-   "iaai": 47256064,
-   "imgs": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    115,
-    116,
-    117,
-    118,
-    119,
-    131,
-    132,
-    152,
-    153
-   ],
-   "kwh": [
-    75
-   ],
-   "insurer": true,
-   "flood": false,
-   "buy": null,
-   "bid_old": false,
-   "spec": {
-    "built": "15 августа 2018",
-    "msrp": 105490,
-    "drive": "Полный привод",
-    "paint": "Red Multi-Coat Paint",
-    "interior": "All Black Premium Interior",
-    "opts": {
-     "С": [
-      "QTFP",
-      "RFFG",
-      "ME02",
-      "X037",
-      "LP01",
-      "IDBO",
-      "PS01",
-      "UTSB",
-      "DSHG",
-      "DRLH",
-      "TR00",
-      "SR07",
-      "CW00",
-      "IX00",
-      "AF00",
-      "YFCC",
-      "FR04"
-     ],
-     "К": [
-      "X001",
-      "FG02",
-      "WTAS",
-      "X007",
-      "PPMR",
-      "X027",
-      "X028",
-      "X021"
-     ],
-     "П": [
-      "DV4W",
-      "SU01",
-      "MT75A",
-      "BP02",
-      "CH05",
-      "BCMB",
-      "DU00"
-     ],
-     "Э": [
-      "APPF",
-      "APF2",
-      "X003",
-      "X031",
-      "Компьютер Autopilot 3.0",
-      "APH4",
-      "X011",
-      "USSB",
-      "CPF0",
-      "PK00",
-      "AU00",
-      "SP00",
-      "X043",
-      "X014",
-      "X040"
-     ],
-     "О": [
-      "ADPX2",
-      "BR04",
-      "BS00",
-      "BTX5",
-      "COUS",
-      "DCF0",
-      "FMP6",
-      "GLFR",
-      "HC00",
-      "LT5P",
-      "MDLS",
-      "MI03",
-      "PF00",
-      "PI00",
-      "PX00",
-      "RENA",
-      "S32P",
-      "SC00",
-      "TD00",
-      "TIG4",
-      "TM00",
-      "WR01",
-      "X025",
-      "ZCST"
-     ]
-    }
-   },
-   "sale": {
-    "state": "pending",
-    "usd": 6325,
-    "landed": 8980,
-    "mean": 8388,
-    "max": 5800
-   }
-  },
-  {
-   "added": "2026-12-28T20:26:03Z",
    "id": "1-48495196",
    "vin": "5YJSA1E22HF222316",
    "year": 2017,
@@ -5764,7 +5578,7 @@
    "key": true,
    "acv": 26504,
    "erc": 26504,
-   "bid": 25,
+   "bid": 525,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -11223,11 +11037,197 @@
      ]
     }
    }
+  },
+  {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46755296",
+   "vin": "5YJSA1E22JF271697",
+   "year": 2018,
+   "trim": "75D",
+   "auction": "IAAI",
+   "at": "2027-01-08T14:30:00Z",
+   "url": "https://bid.cars/ru/lot/0-46755296/2018-Tesla-Model-S-5YJSA1E22JF271697",
+   "photo": "https://images.bid.cars/046755296_6b2dd19965eda/2018-Tesla-Model-S-5YJSA1E22JF271697-",
+   "photos": 20,
+   "loc": "Templeton (MA)",
+   "port": "Newark (NJ)",
+   "est": [
+    4640,
+    7380
+   ],
+   "seller": "Hanover Insurance",
+   "doc": "Salvage, подлежит ремонту (Massachusetts)",
+   "damage": "Удар сзади",
+   "km": 237367,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 17372,
+   "erc": 13677,
+   "bid": 25,
+   "dealer": false,
+   "cls": "R",
+   "fees": {
+    "tow": 465,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "paint",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Сдвинут задний бампер, справа щель у крыла. Остальной кузов ровный, салон целый, есть два ключа.",
+    "risk": "На фото заметен только сдвинутый бампер, а страховая насчитала $13 677. Проверьте, что под бампером."
+   },
+   "iaai": 47256064,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    115,
+    116,
+    117,
+    118,
+    119,
+    131,
+    132,
+    152,
+    153
+   ],
+   "kwh": [
+    75
+   ],
+   "insurer": true,
+   "flood": false,
+   "buy": 7275,
+   "bid_old": false,
+   "spec": {
+    "built": "15 августа 2018",
+    "msrp": 105490,
+    "drive": "Полный привод",
+    "paint": "Red Multi-Coat Paint",
+    "interior": "All Black Premium Interior",
+    "opts": {
+     "С": [
+      "QTFP",
+      "RFFG",
+      "ME02",
+      "X037",
+      "LP01",
+      "IDBO",
+      "PS01",
+      "UTSB",
+      "DSHG",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "CW00",
+      "IX00",
+      "AF00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PPMR",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APPF",
+      "APF2",
+      "X003",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X011",
+      "USSB",
+      "CPF0",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT5P",
+      "MDLS",
+      "MI03",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "S32P",
+      "SC00",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   },
+   "history": [
+    {
+     "at": "2026-12-30T14:30:00Z",
+     "state": "unsold",
+     "usd": 6325
+    }
+   ]
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-31T10:30:49Z",
- "updated": "2026-12-31T10:30:49Z",
+ "checked": "2026-12-31T11:22:11Z",
+ "updated": "2026-12-31T11:22:11Z",
  "skip": [
   "0-45735336",
   "0-46084586",
