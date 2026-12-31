@@ -9366,6 +9366,242 @@
    }
   },
   {
+   "added": "2026-12-31T13:57:03Z",
+   "id": "0-46318223",
+   "vin": "5YJXCAE29JF133820",
+   "year": 2018,
+   "trim": "100D",
+   "auction": "IAAI",
+   "at": "2027-01-05T14:30:00Z",
+   "url": "https://bid.cars/ru/lot/0-46318223/2018-Tesla-Model-X-5YJXCAE29JF133820",
+   "photo": "https://images.bid.cars/046318223_6b362a3bd634e/2018-Tesla-Model-X-5YJXCAE29JF133820-",
+   "photos": 15,
+   "loc": "Dundalk (MD)",
+   "port": "Newark (NJ)",
+   "est": [
+    8150,
+    12390
+   ],
+   "seller": "Progressive Casualty Insurance",
+   "doc": "Salvage, ущерб больше 75 % (Maryland)",
+   "damage": "Правая часть, электрика",
+   "km": null,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 29449,
+   "erc": 29449,
+   "bid": 0,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 415,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 5,
+    "airbags": true,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ],
+     [
+      "hood",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "rads",
+      1
+     ],
+     [
+      "suspension",
+      2
+     ],
+     [
+      "subframe",
+      1
+     ],
+     [
+      "structure",
+      1
+     ],
+     [
+      "doorF",
+      1
+     ],
+     [
+      "airbagsF",
+      1
+     ],
+     [
+      "airbagSide",
+      1
+     ],
+     [
+      "belts",
+      1
+     ],
+     [
+      "srs",
+      1
+     ],
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "paint",
+      5
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Тяжёлый удар в правый перед: оторвано переднее колесо, разбиты бампер, крыло и фара. Сработали передняя подушка пассажира и боковые шторки. Сзади справа повреждён бампер. Экран не включается.",
+    "risk": "Страховая оценила ремонт в полную стоимость машины и отметила повреждение электрики. Возможны повреждения кузова и батареи. Пробег не указан.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "kwh": [
+    100
+   ],
+   "insurer": true,
+   "flood": false,
+   "model": "X",
+   "iaai": 46818445,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    115,
+    116,
+    117,
+    118,
+    119
+   ],
+   "spec": {
+    "built": "17 ноября 2018",
+    "msrp": 111490,
+    "drive": "Полный привод",
+    "paint": "Solid Black",
+    "interior": "Black and White",
+    "opts": {
+     "С": [
+      "CC04/SR06",
+      "TR01",
+      "INBFW/QLFW",
+      "ME02",
+      "TRA1",
+      "AF02",
+      "LP01",
+      "X037",
+      "IDBA",
+      "UTSB",
+      "S02W",
+      "DSHG",
+      "LT3W",
+      "DRLH",
+      "FR01",
+      "IX00",
+      "RCX0",
+      "YFCC"
+     ],
+     "К": [
+      "X001",
+      "X042",
+      "WT20",
+      "FG02",
+      "X007",
+      "RFPX",
+      "PBSB",
+      "TIC4",
+      "X026",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "MT10A",
+      "DV4W",
+      "SU01",
+      "BP02",
+      "CH04",
+      "AD15",
+      "BCMB",
+      "DU00",
+      "TW00",
+      "AH00"
+     ],
+     "Э": [
+      "APF2",
+      "X003",
+      "AU01",
+      "APBS",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X031",
+      "X011",
+      "USSB",
+      "CPF0",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "BR00",
+      "BS00",
+      "BTX6",
+      "CC04",
+      "CF00",
+      "COUS",
+      "CW02",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "INBFW",
+      "MDLX",
+      "MI03",
+      "PF00",
+      "PI01",
+      "QLFW",
+      "RENA",
+      "SC04",
+      "SR06",
+      "TD00",
+      "TM00",
+      "X025"
+     ]
+    }
+   }
+  },
+  {
    "added": "2026-12-31T08:06:34Z",
    "id": "1-82352516",
    "vin": "5YJSA1E23HF178813",
@@ -10433,6 +10669,192 @@
    }
   },
   {
+   "added": "2026-12-31T13:57:03Z",
+   "id": "0-46771378",
+   "vin": "5YJSA1E26HF190423",
+   "year": 2017,
+   "trim": "75D",
+   "auction": "IAAI",
+   "at": "2027-01-07T17:30:00Z",
+   "url": "https://bid.cars/ru/lot/0-46771378/2017-Tesla-Model-S-5YJSA1E26HF190423",
+   "photo": "https://images.bid.cars/046771378_6b3629f417bae/2017-Tesla-Model-S-5YJSA1E26HF190423-",
+   "photos": 19,
+   "loc": "Los Angeles (CA)",
+   "port": "Los Angeles (CA)",
+   "est": [
+    4960,
+    8150
+   ],
+   "seller": "W Insurance",
+   "doc": "Salvage (California)",
+   "damage": "Левая задняя часть",
+   "km": 207776,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 19512,
+   "erc": 11843,
+   "bid": 0,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "R",
+   "fees": {
+    "tow": 320,
+    "sea": 1745,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "tailgate",
+      1
+     ],
+     [
+      "taillight",
+      1
+     ],
+     [
+      "paint",
+      2
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Лёгкий удар сзади: крышка багажника стоит криво, вмятина и сколы у заднего фонаря и бампера. Чёрный салон целый, экран работает, машина на ходу.",
+    "risk": "Дверь водителя и капот на фото стоят с зазором: проверить, закрываются ли они.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "kwh": [
+    75
+   ],
+   "insurer": true,
+   "flood": false,
+   "iaai": 47272147,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    115,
+    116,
+    117,
+    118,
+    119,
+    131,
+    132,
+    152
+   ],
+   "spec": {
+    "built": "31 марта 2017",
+    "msrp": 102490,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "Black Leather",
+    "opts": {
+     "С": [
+      "RFP2",
+      "QTPB",
+      "IX01",
+      "ME02",
+      "AF02",
+      "INBPB",
+      "LP01",
+      "X037",
+      "YFFC",
+      "IDBO",
+      "DSH7",
+      "PS01",
+      "UTAB",
+      "LT3B",
+      "DRLH",
+      "TR00",
+      "SR01",
+      "CW00",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PMNG",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "SU00"
+     ],
+     "Э": [
+      "APF1/APPB",
+      "X003",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X031",
+      "CPF1",
+      "X011",
+      "X044",
+      "USSB",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "APF1",
+      "APPB",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "GLFR",
+      "HC00",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "TP03",
+      "WR01",
+      "X025",
+      "ZINV"
+     ]
+    }
+   }
+  },
+  {
    "added": "2026-12-30T13:58:19Z",
    "id": "0-46679221",
    "vin": "5YJXCBE21JF136944",
@@ -11039,6 +11461,769 @@
    }
   },
   {
+   "added": "2026-12-31T13:57:03Z",
+   "id": "0-46421025",
+   "vin": "5YJSA1E2XHF216179",
+   "year": 2017,
+   "trim": "75D",
+   "auction": "IAAI",
+   "at": "2027-01-07T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46421025/2017-Tesla-Model-S-5YJSA1E2XHF216179",
+   "photo": "https://images.bid.cars/046421025_6b362a43421af/2017-Tesla-Model-S-5YJSA1E2XHF216179-",
+   "photos": 14,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    4660,
+    7640
+   ],
+   "seller": "Progressive Casualty Insurance",
+   "doc": "Original (Texas)",
+   "damage": "Передняя часть",
+   "km": 158422,
+   "status": "нет данных",
+   "runs": false,
+   "key": false,
+   "acv": 18307,
+   "erc": 11092,
+   "bid": 0,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "hood",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "paint",
+      3
+     ],
+     [
+      "key",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Удар в левый перед: разорван бампер, помяты капот и левое крыло. Фары на вид целые. Чёрный салон целый, экран работает, подушки не сработали.",
+    "risk": "Ключа нет.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "kwh": [
+    75
+   ],
+   "insurer": true,
+   "flood": false,
+   "iaai": 46921391,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    115,
+    116,
+    117,
+    118,
+    119
+   ],
+   "spec": {
+    "built": "10 сентября 2017",
+    "msrp": 96490,
+    "drive": "Полный привод",
+    "paint": "Deep Blue Metallic",
+    "interior": "Black Textile Interior",
+    "opts": {
+     "С": [
+      "RFFG",
+      "ME02",
+      "AF02",
+      "LP01",
+      "INBTB",
+      "QTTB",
+      "X037",
+      "IDBA",
+      "PS01",
+      "UTPB",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PPSB",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "X003",
+      "AU01",
+      "APFB",
+      "APBS",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X031",
+      "X011",
+      "USSB",
+      "CPF0",
+      "PK00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT1B",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "SC04",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
+  },
+  {
+   "added": "2026-12-31T13:57:03Z",
+   "id": "0-46376964",
+   "vin": "5YJSA1E47JF294698",
+   "year": 2018,
+   "trim": "P100D, Ludicrous",
+   "auction": "IAAI",
+   "at": "2027-01-07T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46376964/2018-Tesla-Model-S-5YJSA1E47JF294698",
+   "photo": "https://images.bid.cars/046376964_6b362a433cd5f/2018-Tesla-Model-S-5YJSA1E47JF294698-",
+   "photos": 16,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    7470,
+    11880
+   ],
+   "seller": "Progressive Casualty Insurance",
+   "doc": "Original (Texas)",
+   "damage": "Левая сторона, задняя часть",
+   "km": 164452,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 27959,
+   "erc": 19873,
+   "bid": 0,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "R",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "taillight",
+      1
+     ],
+     [
+      "quarter",
+      1
+     ],
+     [
+      "rearPanel",
+      1
+     ],
+     [
+      "doorR",
+      1
+     ],
+     [
+      "paint",
+      3
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Удар в левый задний угол: снят задний бампер, нет левого фонаря, помято заднее крыло. Чёрный салон целый, экран работает, машина на ходу. Есть полный автопилот (FSD).",
+    "risk": "Снятые детали лежат рядом с машиной: уточнить, отдадут ли их вместе с ней.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "kwh": [
+    100
+   ],
+   "insurer": true,
+   "flood": false,
+   "iaai": 46877297,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    13,
+    115,
+    116,
+    117,
+    118,
+    119
+   ],
+   "spec": {
+    "built": "10 декабря 2018",
+    "msrp": 143990,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "All Black Premium Interior",
+    "opts": {
+     "С": [
+      "RFP2",
+      "QTBS",
+      "INBBS",
+      "ME02",
+      "AF02",
+      "LP01",
+      "X037",
+      "S37P",
+      "IDCF",
+      "PS01",
+      "UTSB",
+      "DSHG",
+      "LT6P",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "WTAB",
+      "X001",
+      "FG02",
+      "X007",
+      "PMNG",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "MT10L",
+      "BP01",
+      "DV4W",
+      "SU01",
+      "CH04",
+      "BC0R",
+      "DU01"
+     ],
+     "Э": [
+      "APPF",
+      "APF2",
+      "X003",
+      "AU01",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X031",
+      "X011",
+      "USSB",
+      "CPF0",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR00",
+      "BS00",
+      "BTX6",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "MDLS",
+      "MI03",
+      "PF01",
+      "PI01",
+      "PX00",
+      "PX6D",
+      "RENA",
+      "SC00",
+      "TD00",
+      "TIMS",
+      "TM00",
+      "WR01",
+      "X024",
+      "ZINV"
+     ]
+    }
+   }
+  },
+  {
+   "added": "2026-12-31T13:57:03Z",
+   "id": "0-46735372",
+   "vin": "5YJXCBE23HF069001",
+   "year": 2017,
+   "trim": "75D, 6 мест",
+   "auction": "IAAI",
+   "at": "2027-01-07T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46735372/2017-Tesla-Model-X-5YJXCBE23HF069001",
+   "photo": "https://images.bid.cars/046735372_6b362a43841b6/2017-Tesla-Model-X-5YJXCBE23HF069001-",
+   "photos": 15,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    7630,
+    13080
+   ],
+   "seller": "Progressive Casualty Insurance",
+   "doc": "Bill of sale (Washington)",
+   "damage": "Левая сторона, подвеска",
+   "km": 96620,
+   "status": "нет данных",
+   "runs": false,
+   "key": true,
+   "acv": 27467,
+   "erc": 21701,
+   "bid": 0,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "S",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 4,
+    "airbags": false,
+    "items": [
+     [
+      "quarter",
+      1
+     ],
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "suspension",
+      2
+     ],
+     [
+      "subframe",
+      1
+     ],
+     [
+      "doorX",
+      1
+     ],
+     [
+      "paint",
+      3
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Удар в левое заднее колесо: колесо оторвано вместе с подвеской, помяты заднее крыло и край двери «крыло сокола», смещён бампер. Перед и чёрный салон целые, экран работает.",
+    "risk": "Документ «Bill of sale», а не титул: до ставки проверить, получится ли вывезти и поставить машину на учёт. Проверить крепления подвески и заднюю часть батареи.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "kwh": [
+    75
+   ],
+   "insurer": true,
+   "flood": false,
+   "model": "X",
+   "iaai": 47236114,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    115,
+    116,
+    117,
+    118,
+    119
+   ],
+   "spec": {
+    "built": "26 сентября 2017",
+    "msrp": 114990,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "Black Premium Interior",
+    "opts": {
+     "С": [
+      "SR04",
+      "TR01",
+      "INBPP/QLPP",
+      "CC02",
+      "ME02",
+      "TRA1",
+      "LP01",
+      "X037",
+      "IDCF",
+      "UTSB",
+      "DSH5",
+      "DRLH",
+      "FR01",
+      "AF00",
+      "CW00",
+      "IX00",
+      "RCX0",
+      "YFCC"
+     ],
+     "К": [
+      "X001",
+      "WTSC",
+      "FG02",
+      "RFPX",
+      "PMNG",
+      "TIC4",
+      "X026",
+      "X028",
+      "X008",
+      "X041",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "AD15",
+      "BCMB",
+      "DU00",
+      "TW00",
+      "AH00"
+     ],
+     "Э": [
+      "X003",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X031",
+      "APPA",
+      "CPF1",
+      "X011",
+      "USSB",
+      "APF0",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "BR04",
+      "BS00",
+      "BTX5",
+      "CF00",
+      "COUS",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "INBPP",
+      "LT5P",
+      "MDLX",
+      "MI02",
+      "PF00",
+      "PI00",
+      "QLPP",
+      "RENA",
+      "S02P",
+      "SC04",
+      "TD00",
+      "TM00",
+      "X025"
+     ]
+    }
+   }
+  },
+  {
+   "added": "2026-12-31T13:57:03Z",
+   "id": "0-46758318",
+   "vin": "5YJXCBE24JF104652",
+   "year": 2018,
+   "trim": "75D, 6 мест",
+   "auction": "IAAI",
+   "at": "2027-01-07T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46758318/2018-Tesla-Model-X-5YJXCBE24JF104652",
+   "photo": "https://images.bid.cars/046758318_6b362a438cb23/2018-Tesla-Model-X-5YJXCBE24JF104652-",
+   "photos": 18,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    5430,
+    8250
+   ],
+   "seller": "Progressive Casualty Insurance",
+   "doc": "Original (Texas)",
+   "damage": "Задняя часть",
+   "km": 294357,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 19603,
+   "erc": 16220,
+   "bid": 0,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "R",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "tailgateX",
+      1
+     ],
+     [
+      "rearPanel",
+      1
+     ],
+     [
+      "paint",
+      2
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Удар сзади: снят задний бампер, помята крышка багажника, повреждены крепления. Перед и белый салон целые, экран работает, машина на ходу.",
+    "risk": "Пробег очень большой, 294 тыс. км, батарея разряжена до 0 %: перед покупкой важно понять, заряжается ли она.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "kwh": [
+    75
+   ],
+   "insurer": true,
+   "flood": false,
+   "model": "X",
+   "iaai": 47259086,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    13,
+    115,
+    116,
+    117,
+    118,
+    119,
+    131,
+    132
+   ],
+   "spec": {
+    "built": "16 июня 2018",
+    "msrp": 120990,
+    "drive": "Полный привод",
+    "paint": "Pearl White Multi-Coat Paint",
+    "interior": "White Premium Interior",
+    "opts": {
+     "С": [
+      "SR04",
+      "INBPW/QLPW",
+      "TR01",
+      "CC02",
+      "ME02",
+      "TRA1",
+      "LP01",
+      "X037",
+      "IDCF",
+      "UTSB",
+      "S02W",
+      "DSHG",
+      "LT3W",
+      "DRLH",
+      "FR01",
+      "AF00",
+      "CW00",
+      "IX00",
+      "RCX0",
+      "YFCC"
+     ],
+     "К": [
+      "X001",
+      "WT20",
+      "FG02",
+      "X007",
+      "RFPX",
+      "PPSW",
+      "TIC4",
+      "X026",
+      "X028",
+      "X041",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "AD15",
+      "BCMB",
+      "DU00",
+      "TW00",
+      "AH00"
+     ],
+     "Э": [
+      "APPF",
+      "APF2",
+      "X003",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X031",
+      "CPF1",
+      "X011",
+      "USSB",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "BR04",
+      "BS00",
+      "BTX5",
+      "CF00",
+      "COUS",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "INBPW",
+      "MDLX",
+      "MI03",
+      "PF00",
+      "PI00",
+      "QLPW",
+      "RENA",
+      "SC00",
+      "TD00",
+      "TM00",
+      "X025"
+     ]
+    }
+   }
+  },
+  {
    "added": "2026-12-28T20:26:03Z",
    "id": "0-46755296",
    "vin": "5YJSA1E22JF271697",
@@ -11226,8 +12411,8 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-31T13:51:47Z",
- "updated": "2026-12-31T13:51:47Z",
+ "checked": "2026-12-31T13:57:04Z",
+ "updated": "2026-12-31T13:57:04Z",
  "skip": [
   "0-45735336",
   "0-46084586",
