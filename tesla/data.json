@@ -1219,7 +1219,7 @@
     }
    },
    "sale": {
-    "state": "pending",
+    "state": "sold",
     "usd": 11600,
     "landed": 14385,
     "mean": 8184,
@@ -1401,7 +1401,7 @@
     }
    },
    "sale": {
-    "state": "pending",
+    "state": "sold",
     "usd": 6600,
     "landed": 9255,
     "mean": 9813,
@@ -1782,7 +1782,7 @@
     }
    },
    "sale": {
-    "state": "pending",
+    "state": "sold",
     "usd": 9200,
     "landed": 14790,
     "mean": 9594,
@@ -2551,7 +2551,7 @@
     }
    },
    "sale": {
-    "state": "pending",
+    "state": "sold",
     "usd": 8300,
     "landed": 11075,
     "mean": 7240,
@@ -6070,7 +6070,7 @@
     }
    },
    "sale": {
-    "state": "pending",
+    "state": "sold",
     "usd": 8400,
     "landed": 11225,
     "mean": 7686,
@@ -12576,11 +12576,195 @@
      "usd": 6325
     }
    ]
+  },
+  {
+   "added": "2026-12-31T19:55:10Z",
+   "id": "1-79084166",
+   "vin": "5YJSA1E29HF232020",
+   "year": 2017,
+   "trim": "75D",
+   "auction": "Copart",
+   "at": "2027-01-08T19:00:00Z",
+   "url": "https://bid.cars/ru/lot/1-79084166/2017-Tesla-MODEL-S-5YJSA1E29HF232020",
+   "photo": "https://images.bid.cars/179084166_6b367c5fbbfe8/2017-Tesla-MODEL-S-5YJSA1E29HF232020-",
+   "photos": 13,
+   "loc": "Tucson (AZ)",
+   "port": "Los Angeles (CA)",
+   "est": [
+    4710,
+    7730
+   ],
+   "seller": "Csaa",
+   "doc": "Salvage (Arizona)",
+   "damage": "Задняя часть",
+   "km": 182625,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 18521,
+   "erc": null,
+   "bid": 0,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "R",
+   "fees": {
+    "tow": 545,
+    "sea": 1745,
+    "service": 450
+   },
+   "ai": {
+    "severity": 2,
+    "airbags": false,
+    "items": [
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "taillight",
+      2
+     ],
+     [
+      "rearPanel",
+      1
+     ],
+     [
+      "paint",
+      2
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Удар сзади: снят задний бампер, повреждены усилитель и нижняя панель, на крышке багажника нет внутренних фонарей и накладки. Перед и бежевый салон целые, экраны работают, машина на ходу.",
+    "risk": "Машина стоит в сервисном режиме: его нужно будет отключить. Снятый бампер лежит рядом, уточнить, отдадут ли его вместе с машиной.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "kwh": [
+    75
+   ],
+   "insurer": true,
+   "flood": false,
+   "imgs": [
+    "1226/ac156a90a5d94e3a91a7b635b510003b",
+    "1226/f2d82c1579d541e6a163aa153709f555",
+    "1226/931f836084c4415cb73d7df448a28f98",
+    "1226/be31d5d11f61452ea5102d0e3d9401ab",
+    "1226/287a5a001a024f1697013fcf6ac6ef04",
+    "1226/9b62f1e33adb46419a59ce5d00d3f0a4",
+    "1226/521234b15ed144bfb12d791c5654031f",
+    "1226/11e64a5328fe456fa5891aa3e3f4f3f2",
+    "1226/727640d32a794cd6872cc3007583dc12",
+    "1226/260f0781bb30465c80b58efbdf7d9d76",
+    "1226/1ec6bad53a6244f885461b3d9ef017e5",
+    "1226/817f8c127e7c4ed78a79e04bdb168aa3"
+   ],
+   "spec": {
+    "built": "15 декабря 2017",
+    "msrp": 102490,
+    "drive": "Полный привод",
+    "paint": "Silver Metallic",
+    "interior": "Cream Premium Interior",
+    "opts": {
+     "С": [
+      "QTPC",
+      "INLPC",
+      "RFFG",
+      "ME02",
+      "LP01",
+      "X037",
+      "S32C",
+      "IDBO",
+      "PS01",
+      "UTZW",
+      "DSH5",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "CW00",
+      "IX00",
+      "AF00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTAS",
+      "X007",
+      "PMSS",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "DV4W",
+      "SU01",
+      "MT75A",
+      "BP02",
+      "CH05",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APF1/APPB",
+      "X003",
+      "APH3",
+      "X031",
+      "CPF1",
+      "X011",
+      "USSB",
+      "PK00",
+      "AU00",
+      "SP00",
+      "X043",
+      "X014",
+      "X040"
+     ],
+     "О": [
+      "Оборудование Autopilot 2.5",
+      "ADPX2",
+      "APF1",
+      "APPB",
+      "BR04",
+      "BS00",
+      "BTX5",
+      "COUS",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT5C",
+      "MDLS",
+      "MI01",
+      "PF00",
+      "PI00",
+      "PX00",
+      "RENA",
+      "SC00",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   }
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-31T19:51:50Z",
- "updated": "2026-12-31T19:51:50Z",
+ "checked": "2026-12-31T19:55:34Z",
+ "updated": "2026-12-31T19:55:34Z",
  "skip": [
   "0-45735336",
   "0-46084586",
