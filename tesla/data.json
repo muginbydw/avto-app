@@ -4410,7 +4410,7 @@
    "key": true,
    "acv": 35475,
    "erc": 30924,
-   "bid": 10700,
+   "bid": 11200,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6402,6 +6402,13 @@
       "ZINV"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 8000,
+    "landed": 11475,
+    "mean": 5433,
+    "max": 5400
    }
   },
   {
@@ -6430,7 +6437,7 @@
    "key": false,
    "acv": 27876,
    "erc": 0,
-   "bid": 750,
+   "bid": 1900,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6696,6 +6703,13 @@
       "ZINV"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 11100,
+    "landed": 14325,
+    "mean": 7837,
+    "max": 14000
    }
   },
   {
@@ -6896,6 +6910,13 @@
       "X025"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 6700,
+    "landed": 12640,
+    "mean": 7263,
+    "max": 0
    }
   },
   {
@@ -12777,8 +12798,8 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-31T20:22:15Z",
- "updated": "2026-12-31T20:22:15Z",
+ "checked": "2026-12-31T21:22:10Z",
+ "updated": "2026-12-31T21:22:10Z",
  "skip": [
   "0-45735336",
   "0-46084586",
