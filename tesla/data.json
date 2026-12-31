@@ -1919,6 +1919,13 @@
       "SC04"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 11250,
+    "landed": 14475,
+    "mean": 11694,
+    "max": 15800
    }
   },
   {
@@ -2373,7 +2380,7 @@
    "key": false,
    "acv": 27000,
    "erc": 0,
-   "bid": 4800,
+   "bid": 7100,
    "dealer": false,
    "cls": "R",
    "fees": {
@@ -3900,6 +3907,13 @@
       "ZINV"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 3475,
+    "landed": 5885,
+    "mean": 6728,
+    "max": 2600
    }
   },
   {
@@ -4114,7 +4128,7 @@
    "key": true,
    "acv": 20993,
    "erc": 14464,
-   "bid": 3050,
+   "bid": 3250,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -5222,7 +5236,7 @@
    "key": true,
    "acv": 26867,
    "erc": 26929,
-   "bid": 2050,
+   "bid": 2800,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -5795,7 +5809,7 @@
    "key": true,
    "acv": 22540,
    "erc": 26445,
-   "bid": 0,
+   "bid": 7400,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6398,7 +6412,7 @@
    "key": true,
    "acv": 31285,
    "erc": 18505,
-   "bid": 6300,
+   "bid": 6600,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -8217,7 +8231,7 @@
    "key": true,
    "acv": 20574,
    "erc": 19041,
-   "bid": 0,
+   "bid": 250,
    "dealer": false,
    "cls": "F",
    "fees": {
@@ -8586,7 +8600,7 @@
    "key": false,
    "acv": 29249,
    "erc": 25257,
-   "bid": 0,
+   "bid": 15,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -8731,7 +8745,7 @@
    "key": true,
    "acv": 27985,
    "erc": 0,
-   "bid": 0,
+   "bid": 60,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -10023,7 +10037,7 @@
    "key": true,
    "acv": 14271,
    "erc": 24148,
-   "bid": 175,
+   "bid": 850,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -12439,8 +12453,8 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-31T17:22:14Z",
- "updated": "2026-12-31T17:22:14Z",
+ "checked": "2026-12-31T18:22:20Z",
+ "updated": "2026-12-31T18:22:20Z",
  "skip": [
   "0-45735336",
   "0-46084586",
