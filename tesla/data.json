@@ -1127,7 +1127,7 @@
    "key": true,
    "acv": 31120,
    "erc": 9213,
-   "bid": 9200,
+   "bid": 9400,
    "dealer": false,
    "cls": "F",
    "fees": {
@@ -1392,6 +1392,13 @@
       "ZINV"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 6600,
+    "landed": 9255,
+    "mean": 9813,
+    "max": 6000
    }
   },
   {
@@ -1420,7 +1427,7 @@
    "key": true,
    "acv": 28072,
    "erc": 16958,
-   "bid": 6300,
+   "bid": 7600,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -1594,7 +1601,7 @@
    "key": true,
    "acv": 25332,
    "erc": 19917,
-   "bid": 6000,
+   "bid": 6600,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -1920,7 +1927,7 @@
    "key": true,
    "acv": 29193,
    "erc": 29193,
-   "bid": 1050,
+   "bid": 3050,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -2706,7 +2713,7 @@
    "key": true,
    "acv": 19363,
    "erc": 17471,
-   "bid": 2750,
+   "bid": 3250,
    "dealer": false,
    "cls": "R",
    "fees": {
@@ -3900,7 +3907,7 @@
    "key": true,
    "acv": 20843,
    "erc": 15214,
-   "bid": 1550,
+   "bid": 1650,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -4086,7 +4093,7 @@
    "key": true,
    "acv": 20993,
    "erc": 14464,
-   "bid": 0,
+   "bid": 25,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6542,7 +6549,7 @@
    "key": true,
    "acv": 30285,
    "erc": 21887,
-   "bid": 3400,
+   "bid": 4100,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6743,7 +6750,7 @@
    "key": false,
    "acv": 38584,
    "erc": 38584,
-   "bid": 975,
+   "bid": 1350,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -7345,7 +7352,7 @@
    "key": true,
    "acv": 23914,
    "erc": 8812,
-   "bid": 2400,
+   "bid": 2550,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -11864,7 +11871,7 @@
    "key": true,
    "acv": 27467,
    "erc": 21701,
-   "bid": 0,
+   "bid": 525,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -12411,8 +12418,8 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-31T14:22:13Z",
- "updated": "2026-12-31T14:22:13Z",
+ "checked": "2026-12-31T15:22:31Z",
+ "updated": "2026-12-31T15:22:31Z",
  "skip": [
   "0-45735336",
   "0-46084586",
