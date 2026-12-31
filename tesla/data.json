@@ -2159,6 +2159,13 @@
       "X025"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 3050,
+    "landed": 8915,
+    "mean": 7095,
+    "max": 0
    }
   },
   {
@@ -2713,6 +2720,13 @@
       "ZCST"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 4900,
+    "landed": 7445,
+    "mean": 7251,
+    "max": 1100
    }
   },
   {
@@ -2892,6 +2906,13 @@
       "ZCST"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 5350,
+    "landed": 7920,
+    "mean": 6941,
+    "max": 3500
    }
   },
   {
@@ -3071,7 +3092,14 @@
      ]
     }
    },
-   "iaai": 47228611
+   "iaai": 47228611,
+   "sale": {
+    "state": "pending",
+    "usd": 5950,
+    "landed": 8545,
+    "mean": 6829,
+    "max": 8800
+   }
   },
   {
    "added": "2026-12-28T20:26:03Z",
@@ -3187,6 +3215,13 @@
       "SC04"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 14100,
+    "landed": 16945,
+    "mean": 10457,
+    "max": 14200
    }
   },
   {
@@ -3357,6 +3392,13 @@
       "ZCST"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 3600,
+    "landed": 6060,
+    "mean": 3063,
+    "max": 0
    }
   },
   {
@@ -3544,6 +3586,13 @@
       "ZCST"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 6650,
+    "landed": 9310,
+    "mean": 8219,
+    "max": 6200
    }
   },
   {
@@ -4610,6 +4659,13 @@
       "X025"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 8000,
+    "landed": 13615,
+    "mean": 7684,
+    "max": 2900
    }
   },
   {
@@ -4993,6 +5049,13 @@
       "X025"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 9050,
+    "landed": 14685,
+    "mean": 8968,
+    "max": 7300
    }
   },
   {
@@ -5207,6 +5270,13 @@
       "X025"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 2850,
+    "landed": 8075,
+    "mean": 7263,
+    "max": 0
    }
   },
   {
@@ -5400,6 +5470,13 @@
       "X025"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 5200,
+    "landed": 10630,
+    "mean": 7263,
+    "max": 4800
    }
   },
   {
@@ -5781,6 +5858,13 @@
       "X025"
      ]
     }
+   },
+   "sale": {
+    "state": "pending",
+    "usd": 5250,
+    "landed": 10680,
+    "mean": 8826,
+    "max": 2800
    }
   },
   {
@@ -5809,7 +5893,7 @@
    "key": true,
    "acv": 22540,
    "erc": 26445,
-   "bid": 7400,
+   "bid": 7800,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6101,7 +6185,7 @@
    "key": false,
    "acv": 24306,
    "erc": 21896,
-   "bid": 5300,
+   "bid": 5500,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6290,7 +6374,7 @@
    "key": false,
    "acv": 27876,
    "erc": 0,
-   "bid": 300,
+   "bid": 550,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6412,7 +6496,7 @@
    "key": true,
    "acv": 31285,
    "erc": 18505,
-   "bid": 6600,
+   "bid": 6700,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -6584,7 +6668,7 @@
    "key": true,
    "acv": 30285,
    "erc": 21887,
-   "bid": 4400,
+   "bid": 5400,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -12453,8 +12537,8 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2026-12-31T18:22:20Z",
- "updated": "2026-12-31T18:22:20Z",
+ "checked": "2026-12-31T19:22:08Z",
+ "updated": "2026-12-31T19:22:08Z",
  "skip": [
   "0-45735336",
   "0-46084586",
