@@ -1790,145 +1790,6 @@
    }
   },
   {
-   "added": "2026-12-28T20:26:03Z",
-   "id": "0-46058297",
-   "vin": "5YJSA1E45LF415795",
-   "year": 2020,
-   "trim": "Performance, Ludicrous",
-   "auction": "IAAI",
-   "at": "2026-12-31T17:30:00Z",
-   "url": "https://bid.cars/ru/lot/0-46058297/2020-Tesla-Model-S-5YJSA1E45LF415795",
-   "photo": "https://images.bid.cars/046058297_6b2c811dc7bba/2020-Tesla-Model-S-5YJSA1E45LF415795-",
-   "photos": 19,
-   "loc": "Los Angeles (CA)",
-   "port": "Los Angeles (CA)",
-   "est": [
-    11320,
-    16840
-   ],
-   "seller": "State Farm",
-   "doc": "Salvage (California)",
-   "damage": "Удар, левый перед",
-   "km": 83850,
-   "status": "На ходу",
-   "runs": true,
-   "key": true,
-   "acv": 38284,
-   "erc": 0,
-   "bid": 10200,
-   "dealer": false,
-   "cls": "F",
-   "fees": {
-    "tow": 320,
-    "sea": 1745,
-    "service": 450
-   },
-   "ai": {
-    "severity": 4,
-    "airbags": false,
-    "items": [
-     [
-      "bumperF",
-      1
-     ],
-     [
-      "hood",
-      1
-     ],
-     [
-      "fender",
-      1
-     ],
-     [
-      "headlight",
-      1
-     ],
-     [
-      "beam",
-      1
-     ],
-     [
-      "rads",
-      1
-     ],
-     [
-      "suspension",
-      1
-     ],
-     [
-      "diag",
-      1
-     ]
-    ],
-    "summary": "Удар в левый передний угол: капот, крыло, фара, бампер и радиатор под замену. Подушки не сработали, салон белый, целый.",
-    "risk": "Проверьте левый лонжерон и подвеску, удар был глубоким. На экране включён сервисный режим и ограничена скорость: нужна диагностика."
-   },
-   "iaai": 46557819,
-   "imgs": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    13,
-    115,
-    116,
-    117,
-    118,
-    119,
-    131,
-    132
-   ],
-   "kwh": [
-    100
-   ],
-   "insurer": true,
-   "flood": false,
-   "buy": null,
-   "bid_old": false,
-   "spec": {
-    "built": "23 сентября 2020",
-    "msrp": 138590,
-    "drive": "Полный привод",
-    "paint": "Pearl White Multi-Coat Paint",
-    "interior": "Black and White",
-    "opts": {
-     "С": [
-      "INBC3W"
-     ],
-     "К": [
-      "WTTC",
-      "PPSW"
-     ],
-     "П": [],
-     "Э": [
-      "APF2",
-      "APBS",
-      "Компьютер Autopilot 3.0",
-      "CPF1"
-     ],
-     "О": [
-      "MDLS",
-      "MTS08",
-      "SC04"
-     ]
-    }
-   },
-   "sale": {
-    "state": "pending",
-    "usd": 11250,
-    "landed": 14475,
-    "mean": 11694,
-    "max": 15800
-   }
-  },
-  {
    "added": "2026-12-29T19:18:51Z",
    "id": "0-46550748",
    "model": "X",
@@ -10478,6 +10339,145 @@
    }
   },
   {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46058297",
+   "vin": "5YJSA1E45LF415795",
+   "year": 2020,
+   "trim": "Performance, Ludicrous",
+   "auction": "IAAI",
+   "at": "2027-01-07T17:30:00Z",
+   "url": "https://bid.cars/ru/lot/0-46058297/2020-Tesla-Model-S-5YJSA1E45LF415795",
+   "photo": "https://images.bid.cars/046058297_6b2c811dc7bba/2020-Tesla-Model-S-5YJSA1E45LF415795-",
+   "photos": 19,
+   "loc": "Los Angeles (CA)",
+   "port": "Los Angeles (CA)",
+   "est": [
+    11320,
+    16840
+   ],
+   "seller": "State Farm",
+   "doc": "Salvage (California)",
+   "damage": "Удар, левый перед",
+   "km": 83850,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 38284,
+   "erc": 0,
+   "bid": 11250,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 320,
+    "sea": 1745,
+    "service": 450
+   },
+   "ai": {
+    "severity": 4,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "hood",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "rads",
+      1
+     ],
+     [
+      "suspension",
+      1
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Удар в левый передний угол: капот, крыло, фара, бампер и радиатор под замену. Подушки не сработали, салон белый, целый.",
+    "risk": "Проверьте левый лонжерон и подвеску, удар был глубоким. На экране включён сервисный режим и ограничена скорость: нужна диагностика."
+   },
+   "iaai": 46557819,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    13,
+    115,
+    116,
+    117,
+    118,
+    119,
+    131,
+    132
+   ],
+   "kwh": [
+    100
+   ],
+   "insurer": true,
+   "flood": false,
+   "buy": null,
+   "bid_old": true,
+   "spec": {
+    "built": "23 сентября 2020",
+    "msrp": 138590,
+    "drive": "Полный привод",
+    "paint": "Pearl White Multi-Coat Paint",
+    "interior": "Black and White",
+    "opts": {
+     "С": [
+      "INBC3W"
+     ],
+     "К": [
+      "WTTC",
+      "PPSW"
+     ],
+     "П": [],
+     "Э": [
+      "APF2",
+      "APBS",
+      "Компьютер Autopilot 3.0",
+      "CPF1"
+     ],
+     "О": [
+      "MDLS",
+      "MTS08",
+      "SC04"
+     ]
+    }
+   },
+   "history": [
+    {
+     "at": "2026-12-31T17:30:00Z",
+     "state": "unsold",
+     "usd": 11250
+    }
+   ]
+  },
+  {
    "added": "2026-12-31T13:57:03Z",
    "id": "0-46771378",
    "vin": "5YJSA1E26HF190423",
@@ -12817,8 +12817,8 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2027-01-01T03:22:08Z",
- "updated": "2027-01-01T03:22:08Z",
+ "checked": "2027-01-01T04:22:00Z",
+ "updated": "2027-01-01T04:22:00Z",
  "skip": [
   "0-45735336",
   "0-46084586",
