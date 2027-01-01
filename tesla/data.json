@@ -3417,200 +3417,6 @@
   },
   {
    "added": "2026-12-28T20:26:03Z",
-   "id": "0-46770602",
-   "vin": "5YJSA1E20JF265834",
-   "year": 2018,
-   "trim": "100D",
-   "auction": "IAAI",
-   "at": "2026-12-31T18:00:00Z",
-   "url": "https://bid.cars/ru/lot/0-46770602/2018-Tesla-Model-S-5YJSA1E20JF265834",
-   "photo": "https://images.bid.cars/046770602_6b2d276425b6c/2018-Tesla-Model-S-5YJSA1E20JF265834-",
-   "photos": 20,
-   "loc": "Electric Vehicle Auctions, площадка не указана",
-   "port": "",
-   "est": [
-    5910,
-    9390
-   ],
-   "seller": "Progressive",
-   "doc": "Salvage, ущерб больше 75 % (Maryland)",
-   "damage": "Удар спереди справа",
-   "km": 229114,
-   "status": "На ходу",
-   "runs": true,
-   "key": true,
-   "acv": 22107,
-   "erc": 23084,
-   "bid": 4450,
-   "dealer": false,
-   "cls": "F",
-   "fees": {
-    "tow": 450,
-    "sea": 1195,
-    "service": 450
-   },
-   "ai": {
-    "severity": 3,
-    "airbags": false,
-    "items": [
-     [
-      "bumperF",
-      1
-     ],
-     [
-      "fender",
-      1
-     ],
-     [
-      "headlight",
-      1
-     ],
-     [
-      "beam",
-      1
-     ],
-     [
-      "rads",
-      1
-     ],
-     [
-      "suspension",
-      1
-     ]
-    ],
-    "summary": "Нет бампера и правой фары, погнуты правое крыло, усилитель и радиатор. Капот почти ровный, салон целый.",
-    "risk": "Горит ошибка подушек. Проверьте правый лонжерон."
-   },
-   "iaai": 47271371,
-   "imgs": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    115,
-    116,
-    117,
-    118,
-    119,
-    131,
-    132,
-    152,
-    153
-   ],
-   "kwh": [
-    100
-   ],
-   "insurer": true,
-   "flood": false,
-   "buy": null,
-   "bid_old": false,
-   "spec": {
-    "built": "2 июля 2018",
-    "msrp": 104490,
-    "drive": "Полный привод",
-    "paint": "Silver Metallic",
-    "interior": "All Black Premium Interior",
-    "opts": {
-     "С": [
-      "RFP2",
-      "QTFP",
-      "ME02",
-      "AF02",
-      "X037",
-      "LP01",
-      "IDCF",
-      "PS01",
-      "UTSB",
-      "DSHG",
-      "DRLH",
-      "TR00",
-      "SR07",
-      "IX00",
-      "YFCC",
-      "FR04"
-     ],
-     "К": [
-      "X001",
-      "FG02",
-      "WTDS",
-      "X007",
-      "PMSS",
-      "X027",
-      "X028",
-      "X021"
-     ],
-     "П": [
-      "MT10A",
-      "DV4W",
-      "SU01",
-      "BP02",
-      "CH04",
-      "BCMB",
-      "DU00"
-     ],
-     "Э": [
-      "APPF",
-      "APF2",
-      "X003",
-      "AU01",
-      "X031",
-      "Компьютер Autopilot 3.0",
-      "APH4",
-      "CPF1",
-      "X011",
-      "USSB",
-      "X013",
-      "PK00",
-      "SP00",
-      "X043",
-      "X040"
-     ],
-     "О": [
-      "ADPX2",
-      "BR00",
-      "BS00",
-      "BTX6",
-      "COUS",
-      "CW02",
-      "DCF0",
-      "FMP6",
-      "GLFR",
-      "HC00",
-      "LT5P",
-      "MDLS",
-      "MI03",
-      "PF00",
-      "PI01",
-      "PX00",
-      "RENA",
-      "S32P",
-      "SC00",
-      "TD00",
-      "TIG4",
-      "TM00",
-      "WR01",
-      "X025",
-      "ZCST"
-     ]
-    }
-   },
-   "sale": {
-    "state": "pending",
-    "usd": 6650,
-    "landed": 9310,
-    "mean": 8219,
-    "max": 6200
-   }
-  },
-  {
-   "added": "2026-12-28T20:26:03Z",
    "id": "0-46535959",
    "vin": "5YJSA1E28HF230694",
    "year": 2017,
@@ -7234,7 +7040,7 @@
    "key": true,
    "acv": 32323,
    "erc": 10634,
-   "bid": 3700,
+   "bid": 3850,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -7525,7 +7331,7 @@
    "key": true,
    "acv": 20696,
    "erc": 16887,
-   "bid": 0,
+   "bid": 150,
    "buy": null,
    "bid_old": false,
    "dealer": false,
@@ -10858,6 +10664,200 @@
    }
   },
   {
+   "added": "2026-12-28T20:26:03Z",
+   "id": "0-46770602",
+   "vin": "5YJSA1E20JF265834",
+   "year": 2018,
+   "trim": "100D",
+   "auction": "IAAI",
+   "at": "2027-01-07T18:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46770602/2018-Tesla-Model-S-5YJSA1E20JF265834",
+   "photo": "https://images.bid.cars/046770602_6b2d276425b6c/2018-Tesla-Model-S-5YJSA1E20JF265834-",
+   "photos": 20,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    5910,
+    9390
+   ],
+   "seller": "Progressive",
+   "doc": "Salvage, ущерб больше 75 % (Maryland)",
+   "damage": "Удар спереди справа",
+   "km": 229114,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 22107,
+   "erc": 23084,
+   "bid": 6650,
+   "dealer": false,
+   "cls": "F",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperF",
+      1
+     ],
+     [
+      "fender",
+      1
+     ],
+     [
+      "headlight",
+      1
+     ],
+     [
+      "beam",
+      1
+     ],
+     [
+      "rads",
+      1
+     ],
+     [
+      "suspension",
+      1
+     ]
+    ],
+    "summary": "Нет бампера и правой фары, погнуты правое крыло, усилитель и радиатор. Капот почти ровный, салон целый.",
+    "risk": "Горит ошибка подушек. Проверьте правый лонжерон."
+   },
+   "iaai": 47271371,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    115,
+    116,
+    117,
+    118,
+    119,
+    131,
+    132,
+    152,
+    153
+   ],
+   "kwh": [
+    100
+   ],
+   "insurer": true,
+   "flood": false,
+   "buy": null,
+   "bid_old": true,
+   "spec": {
+    "built": "2 июля 2018",
+    "msrp": 104490,
+    "drive": "Полный привод",
+    "paint": "Silver Metallic",
+    "interior": "All Black Premium Interior",
+    "opts": {
+     "С": [
+      "RFP2",
+      "QTFP",
+      "ME02",
+      "AF02",
+      "X037",
+      "LP01",
+      "IDCF",
+      "PS01",
+      "UTSB",
+      "DSHG",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "X001",
+      "FG02",
+      "WTDS",
+      "X007",
+      "PMSS",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "MT10A",
+      "DV4W",
+      "SU01",
+      "BP02",
+      "CH04",
+      "BCMB",
+      "DU00"
+     ],
+     "Э": [
+      "APPF",
+      "APF2",
+      "X003",
+      "AU01",
+      "X031",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "CPF1",
+      "X011",
+      "USSB",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR00",
+      "BS00",
+      "BTX6",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "LT5P",
+      "MDLS",
+      "MI03",
+      "PF00",
+      "PI01",
+      "PX00",
+      "RENA",
+      "S32P",
+      "SC00",
+      "TD00",
+      "TIG4",
+      "TM00",
+      "WR01",
+      "X025",
+      "ZCST"
+     ]
+    }
+   },
+   "history": [
+    {
+     "at": "2026-12-31T18:00:00Z",
+     "state": "unsold",
+     "usd": 6650
+    }
+   ]
+  },
+  {
    "added": "2026-12-29T19:18:51Z",
    "id": "0-45707447",
    "model": "X",
@@ -12817,8 +12817,8 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2027-01-01T02:22:07Z",
- "updated": "2027-01-01T02:22:07Z",
+ "checked": "2027-01-01T03:22:08Z",
+ "updated": "2027-01-01T03:22:08Z",
  "skip": [
   "0-45735336",
   "0-46084586",
