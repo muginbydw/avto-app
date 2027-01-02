@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Аукционы Tesla Model S и Model X</title>
+<title>Аукционы Tesla Model S</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
@@ -120,11 +120,10 @@ section h3{margin:0 0 8px;font-size:17px}
 </head>
 <body>
 <div class="wrap" id="list">
-  <div class="top"><div><h1>Tesla 2017–2020</h1><div class="muted" id="upd">Загружаю лоты…</div></div>
+  <div class="top"><div><h1>Tesla Model S 2017–2020</h1><div class="muted" id="upd">Загружаю лоты…</div></div>
     <button class="cur" id="cur" aria-label="Сменить валюту">$</button></div>
   <div class="alert" id="alert" hidden></div>
   <div class="tabs" role="tablist"><button role="tab" id="tNow" aria-selected="true">Торги</button><button role="tab" id="tArc" aria-selected="false">Архив</button><button role="tab" id="tFav" aria-selected="false">Закладки</button></div>
-  <div class="tabs models" role="group" aria-label="Модель"><button data-m="" aria-pressed="true">Все</button><button data-m="S" aria-pressed="false">Model S</button><button data-m="X" aria-pressed="false">Model X</button></div>
   <div class="filters">
     <label><span>Аукцион</span><select id="fA"><option value="">Все</option><option>Copart</option><option>IAAI</option></select></label>
     <label><span>Год</span><select id="fY"><option value="">Все</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option></select></label>
@@ -140,7 +139,7 @@ section h3{margin:0 0 8px;font-size:17px}
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 var inTg = !!(tg && tg.initData);
-var S = { lots: [], cur: 'USD', open: null, y: 0, tab: 'now', model: '' };
+var S = { lots: [], cur: 'USD', open: null, y: 0, tab: 'now' };
 var $ = function (id) { return document.getElementById(id); };
 var SEV = ['', 'Мелочи', 'Лёгкие', 'Средние', 'Серьёзные', 'Тяжёлые'];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -328,13 +327,13 @@ function slide(box) {
 function renderList() {
   var a = $('fA').value, y = $('fY').value, s = $('fS').value, o = $('fO').value;
   var L = S.lots.filter(function (l) {
-    return (!S.model || (l.model || 'S') === S.model) && (!a || l.auction === a) && (!y || l.year === +y) && (!s || l.ai.severity <= +s) && inTab(l);
+    return (!a || l.auction === a) && (!y || l.year === +y) && (!s || l.ai.severity <= +s) && inTab(l);
   });
   var key = { at: function (l) { var t = Date.parse(l.at); return S.tab === 'fav' && isPast(l) ? 1e14 - t : t; }, sum: function (l) { return Calc.mid(l.sum.all); },
     rep: function (l) { return Calc.mid(l.ai.repair_eur); }, km: function (l) { return l.km || 1e9; } }[o];
   var dir = S.tab === 'arc' && o === 'at' ? -1 : 1;
   L.sort(function (p, q) { return (key(p) - key(q)) * dir; });
-  $('upd').textContent = L.length + ' из ' + S.lots.filter(function (l) { return inTab(l) && (!S.model || (l.model || 'S') === S.model); }).length + ' лотов, проверено ' +
+  $('upd').textContent = L.length + ' из ' + S.lots.filter(function (l) { return inTab(l); }).length + ' лотов, проверено ' +
     new Date(S.checked).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   $('lots').innerHTML = L.map(function (l) {
     return '<div class="lot' + (l.auction === 'IAAI' ? ' iaai' : '') + '" data-id="' + esc(l.id) + '"><div class="shot"><span class="auc">' + esc(l.auction) + '</span>' +
@@ -350,7 +349,7 @@ function renderList() {
       (l.value ? (function (a) { return '<div class="cmp">' + (isPast(l) ? 'Проверка оценщика' : 'При ожидаемой ставке ' + money(l.expect)) + ': <b class="' + LEVEL_CLASS[a.level] + '">' + LEVEL[a.level].toLowerCase() + '</b>, ' + (a.max ? 'предельная ставка ' + money(a.max) : 'брать не советую') + '</div>'; })(verdict(l, l.expect)) : '') +
       '<div class="cmp">' + 
       (l.sim ? 'Средняя за такие в 2026: <b>' + money(l.sim.mean) + '</b>' : '') + '</div></div></div>';
-  }).join('') || '<div class="empty">' + (!S.lots.some(inTab) && S.tab !== 'now' ? (S.tab === 'fav' ? 'Закладок пока нет. Нажмите на флажок на фото, и машина появится здесь.' : 'Здесь появятся лоты, по которым прошли торги.') : 'Под эти фильтры лотов нет. Измените модель, год или аукцион.') + '</div>';
+  }).join('') || '<div class="empty">' + (!S.lots.some(inTab) && S.tab !== 'now' ? (S.tab === 'fav' ? 'Закладок пока нет. Нажмите на флажок на фото, и машина появится здесь.' : 'Здесь появятся лоты, по которым прошли торги.') : 'Под эти фильтры лотов нет. Измените год или аукцион.') + '</div>';
   favCount();
   if (nextPhoto) { nextPhoto.disconnect(); document.querySelectorAll('#lots .strip').forEach(function (b) { nextPhoto.observe(b); }); }
   tick();
@@ -579,13 +578,6 @@ function tab(t) {
 $('tNow').onclick = function () { tab('now'); };
 $('tArc').onclick = function () { tab('arc'); };
 $('tFav').onclick = function () { tab('fav'); };
-document.querySelectorAll('.models button').forEach(function (b) {
-  b.onclick = function () {
-    S.model = b.dataset.m; haptic('sel');
-    document.querySelectorAll('.models button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-    renderList();
-  };
-});
 $('cur').onclick = function () { S.cur = S.cur === 'USD' ? 'EUR' : 'USD'; this.textContent = S.cur === 'USD' ? '$' : '€'; haptic('sel'); renderList(); };
 function get(f) { return fetch(f + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); }); }
 function load() {

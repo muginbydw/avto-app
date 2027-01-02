@@ -1,4 +1,4 @@
-"""Бот аукционов Tesla Model S и Model X. Только стандартная библиотека Python 3.9+.
+"""Бот аукционов Tesla Model S. Только стандартная библиотека Python 3.9+.
 
 Рядом лежат token.txt (токен от BotFather) и state.json (создаётся сам).
 Проверка без отправки сообщений: python bot.py --check
@@ -199,7 +199,7 @@ class Bot:
             self.state["owner"] = chat["id"]
             save_state(self.state)
         if chat["id"] == self.state["owner"]:
-            self.send("Здесь аукционы Tesla Model S и Model X 2017–2020 с Copart и IAAI. "
+            self.send("Здесь аукционы Tesla Model S 2017–2020 с Copart и IAAI. "
                       "Напишу о новых лотах, за час до торгов и когда лот продадут.", button("Открыть аукционы"))
 
     def check_data(self):
