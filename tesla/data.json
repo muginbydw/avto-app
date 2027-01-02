@@ -3097,6 +3097,199 @@
    }
   },
   {
+   "added": "2026-12-31T13:57:03Z",
+   "id": "0-46376964",
+   "vin": "5YJSA1E47JF294698",
+   "year": 2018,
+   "trim": "P100D, Ludicrous",
+   "auction": "IAAI",
+   "at": "2027-01-02T00:00:00Z",
+   "url": "https://bid.cars/ru/lot/0-46376964/2018-Tesla-Model-S-5YJSA1E47JF294698",
+   "photo": "https://images.bid.cars/046376964_6b362a433cd5f/2018-Tesla-Model-S-5YJSA1E47JF294698-",
+   "photos": 16,
+   "loc": "Electric Vehicle Auctions, площадка не указана",
+   "port": "",
+   "est": [
+    7470,
+    11880
+   ],
+   "seller": "Progressive Casualty Insurance",
+   "doc": "Original (Texas)",
+   "damage": "Левая сторона, задняя часть",
+   "km": 164452,
+   "status": "На ходу",
+   "runs": true,
+   "key": true,
+   "acv": 27959,
+   "erc": 19873,
+   "bid": 25,
+   "buy": null,
+   "bid_old": false,
+   "dealer": false,
+   "cls": "R",
+   "fees": {
+    "tow": 450,
+    "sea": 1195,
+    "service": 450
+   },
+   "ai": {
+    "severity": 3,
+    "airbags": false,
+    "items": [
+     [
+      "bumperR",
+      1
+     ],
+     [
+      "taillight",
+      1
+     ],
+     [
+      "quarter",
+      1
+     ],
+     [
+      "rearPanel",
+      1
+     ],
+     [
+      "doorR",
+      1
+     ],
+     [
+      "paint",
+      3
+     ],
+     [
+      "diag",
+      1
+     ]
+    ],
+    "summary": "Удар в левый задний угол: снят задний бампер, нет левого фонаря, помято заднее крыло. Чёрный салон целый, экран работает, машина на ходу. Есть полный автопилот (FSD).",
+    "risk": "Снятые детали лежат рядом с машиной: уточнить, отдадут ли их вместе с ней.",
+    "battery_eur": [
+     4700,
+     17000
+    ]
+   },
+   "kwh": [
+    100
+   ],
+   "insurer": true,
+   "flood": false,
+   "iaai": 46877297,
+   "imgs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    13,
+    115,
+    116,
+    117,
+    118,
+    119
+   ],
+   "spec": {
+    "built": "10 декабря 2018",
+    "msrp": 143990,
+    "drive": "Полный привод",
+    "paint": "Midnight Silver Metallic",
+    "interior": "All Black Premium Interior",
+    "opts": {
+     "С": [
+      "RFP2",
+      "QTBS",
+      "INBBS",
+      "ME02",
+      "AF02",
+      "LP01",
+      "X037",
+      "S37P",
+      "IDCF",
+      "PS01",
+      "UTSB",
+      "DSHG",
+      "LT6P",
+      "DRLH",
+      "TR00",
+      "SR07",
+      "IX00",
+      "YFCC",
+      "FR04"
+     ],
+     "К": [
+      "WTAB",
+      "X001",
+      "FG02",
+      "X007",
+      "PMNG",
+      "X027",
+      "X028",
+      "X021"
+     ],
+     "П": [
+      "MT10L",
+      "BP01",
+      "DV4W",
+      "SU01",
+      "CH04",
+      "BC0R",
+      "DU01"
+     ],
+     "Э": [
+      "APPF",
+      "APF2",
+      "X003",
+      "AU01",
+      "Компьютер Autopilot 3.0",
+      "APH4",
+      "X031",
+      "X011",
+      "USSB",
+      "CPF0",
+      "X013",
+      "PK00",
+      "SP00",
+      "X043",
+      "X040"
+     ],
+     "О": [
+      "ADPX2",
+      "BR00",
+      "BS00",
+      "BTX6",
+      "COUS",
+      "CW02",
+      "DCF0",
+      "FMP6",
+      "GLFR",
+      "HC00",
+      "MDLS",
+      "MI03",
+      "PF01",
+      "PI01",
+      "PX00",
+      "PX6D",
+      "RENA",
+      "SC00",
+      "TD00",
+      "TIMS",
+      "TM00",
+      "WR01",
+      "X024",
+      "ZINV"
+     ]
+    }
+   }
+  },
+  {
    "added": "2026-12-31T08:06:34Z",
    "id": "1-76857266",
    "vin": "5YJSA1E23HF203113",
@@ -7870,199 +8063,6 @@
    }
   },
   {
-   "added": "2026-12-31T13:57:03Z",
-   "id": "0-46376964",
-   "vin": "5YJSA1E47JF294698",
-   "year": 2018,
-   "trim": "P100D, Ludicrous",
-   "auction": "IAAI",
-   "at": "2027-01-07T18:00:00Z",
-   "url": "https://bid.cars/ru/lot/0-46376964/2018-Tesla-Model-S-5YJSA1E47JF294698",
-   "photo": "https://images.bid.cars/046376964_6b362a433cd5f/2018-Tesla-Model-S-5YJSA1E47JF294698-",
-   "photos": 16,
-   "loc": "Electric Vehicle Auctions, площадка не указана",
-   "port": "",
-   "est": [
-    7470,
-    11880
-   ],
-   "seller": "Progressive Casualty Insurance",
-   "doc": "Original (Texas)",
-   "damage": "Левая сторона, задняя часть",
-   "km": 164452,
-   "status": "На ходу",
-   "runs": true,
-   "key": true,
-   "acv": 27959,
-   "erc": 19873,
-   "bid": 25,
-   "buy": null,
-   "bid_old": false,
-   "dealer": false,
-   "cls": "R",
-   "fees": {
-    "tow": 450,
-    "sea": 1195,
-    "service": 450
-   },
-   "ai": {
-    "severity": 3,
-    "airbags": false,
-    "items": [
-     [
-      "bumperR",
-      1
-     ],
-     [
-      "taillight",
-      1
-     ],
-     [
-      "quarter",
-      1
-     ],
-     [
-      "rearPanel",
-      1
-     ],
-     [
-      "doorR",
-      1
-     ],
-     [
-      "paint",
-      3
-     ],
-     [
-      "diag",
-      1
-     ]
-    ],
-    "summary": "Удар в левый задний угол: снят задний бампер, нет левого фонаря, помято заднее крыло. Чёрный салон целый, экран работает, машина на ходу. Есть полный автопилот (FSD).",
-    "risk": "Снятые детали лежат рядом с машиной: уточнить, отдадут ли их вместе с ней.",
-    "battery_eur": [
-     4700,
-     17000
-    ]
-   },
-   "kwh": [
-    100
-   ],
-   "insurer": true,
-   "flood": false,
-   "iaai": 46877297,
-   "imgs": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    11,
-    13,
-    115,
-    116,
-    117,
-    118,
-    119
-   ],
-   "spec": {
-    "built": "10 декабря 2018",
-    "msrp": 143990,
-    "drive": "Полный привод",
-    "paint": "Midnight Silver Metallic",
-    "interior": "All Black Premium Interior",
-    "opts": {
-     "С": [
-      "RFP2",
-      "QTBS",
-      "INBBS",
-      "ME02",
-      "AF02",
-      "LP01",
-      "X037",
-      "S37P",
-      "IDCF",
-      "PS01",
-      "UTSB",
-      "DSHG",
-      "LT6P",
-      "DRLH",
-      "TR00",
-      "SR07",
-      "IX00",
-      "YFCC",
-      "FR04"
-     ],
-     "К": [
-      "WTAB",
-      "X001",
-      "FG02",
-      "X007",
-      "PMNG",
-      "X027",
-      "X028",
-      "X021"
-     ],
-     "П": [
-      "MT10L",
-      "BP01",
-      "DV4W",
-      "SU01",
-      "CH04",
-      "BC0R",
-      "DU01"
-     ],
-     "Э": [
-      "APPF",
-      "APF2",
-      "X003",
-      "AU01",
-      "Компьютер Autopilot 3.0",
-      "APH4",
-      "X031",
-      "X011",
-      "USSB",
-      "CPF0",
-      "X013",
-      "PK00",
-      "SP00",
-      "X043",
-      "X040"
-     ],
-     "О": [
-      "ADPX2",
-      "BR00",
-      "BS00",
-      "BTX6",
-      "COUS",
-      "CW02",
-      "DCF0",
-      "FMP6",
-      "GLFR",
-      "HC00",
-      "MDLS",
-      "MI03",
-      "PF01",
-      "PI01",
-      "PX00",
-      "PX6D",
-      "RENA",
-      "SC00",
-      "TD00",
-      "TIMS",
-      "TM00",
-      "WR01",
-      "X024",
-      "ZINV"
-     ]
-    }
-   }
-  },
-  {
    "added": "2027-01-01T08:04:33Z",
    "id": "0-46545977",
    "vin": "5YJSA1E26JF246317",
@@ -8638,8 +8638,8 @@
   }
  ],
  "rate": 0.9361,
- "checked": "2027-01-02T13:21:58Z",
- "updated": "2027-01-02T13:21:58Z",
+ "checked": "2027-01-02T13:51:26Z",
+ "updated": "2027-01-02T13:51:26Z",
  "skip": [
   "0-45735336",
   "0-46084586",
