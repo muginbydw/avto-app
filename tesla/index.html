@@ -36,17 +36,28 @@ h1{font-size:21px;line-height:1.2;margin:0}
 .filters select{width:100%;border:0;background:transparent;padding:0;min-height:26px;appearance:auto}
 .filters option{color:#14171a;background:#fff}
 .alert{background:var(--card);border-left:4px solid var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:15px}
-.lot{display:block;width:100%;text-align:left;background:var(--card);border:4px solid #1fa35a;border-radius:16px;overflow:hidden;margin:0 0 22px;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.16)}
+.lot{cursor:pointer;background:var(--card);border:4px solid #1fa35a;border-radius:16px;overflow:hidden;margin:0 0 22px;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.16)}
 .lot.iaai{border-color:#d93025}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
 .tabs button{border:0;border-radius:9px;background:transparent;min-height:40px;font-weight:600}
-.models{grid-template-columns:repeat(3,1fr)}
 .tabs button[aria-pressed=true],.tabs button[aria-selected=true]{background:var(--card)}
 .auc{position:absolute;right:10px;top:10px;background:#1fa35a;color:#fff;font-size:14px;font-weight:700;border-radius:7px;padding:3px 9px}
 .iaai .auc{background:#d93025}
 .shot{position:relative;aspect-ratio:16/10;background:var(--line)}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
-.timer{position:absolute;left:10px;bottom:10px;background:rgba(12,15,18,.82);color:#fff;font-size:14px;font-weight:600;border-radius:7px;padding:4px 9px;font-variant-numeric:tabular-nums}
+.strip{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip>div{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always}
+.pos{position:absolute;right:10px;bottom:10px;background:rgba(12,15,18,.82);color:#fff;font-size:14px;font-weight:600;border-radius:7px;padding:4px 9px;font-variant-numeric:tabular-nums}
+.step{display:none;position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;border:0;border-radius:10px;background:rgba(12,15,18,.7);color:#fff;font-size:24px;line-height:1}
+.step[data-d="-1"]{left:10px}.step[data-d="1"]{right:10px}
+@media (hover:hover) and (pointer:fine){.step{display:block}}
+.fav{flex:none;align-self:flex-start;width:44px;height:44px;border:0;border-radius:10px;background:var(--card);padding:0;display:grid;place-items:center}
+.fav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.fav[aria-pressed=true] svg{fill:#ffc21a;stroke:#ffc21a}
+.shot .fav{position:absolute;left:10px;top:10px;background:rgba(12,15,18,.7);color:#fff}
+.name{border:0;background:transparent;padding:0;font-weight:inherit;text-align:left}
+.timer{position:absolute;left:10px;max-width:calc(100% - 96px);bottom:10px;background:rgba(12,15,18,.82);color:#fff;font-size:14px;font-weight:600;border-radius:7px;padding:4px 9px;font-variant-numeric:tabular-nums}
 .timer.soon{background:#c9342c}
 .timer.sold{background:#167a43}.timer.pending{background:#a85f00}.timer.unsold,.timer.wait{background:#4a525a}
 .nophoto{display:flex;align-items:center;justify-content:center;height:100%;padding:0 24px 24px;text-align:center;color:var(--hint);font-size:14px}
@@ -112,7 +123,7 @@ section h3{margin:0 0 8px;font-size:17px}
   <div class="top"><div><h1>Tesla 2017–2020</h1><div class="muted" id="upd">Загружаю лоты…</div></div>
     <button class="cur" id="cur" aria-label="Сменить валюту">$</button></div>
   <div class="alert" id="alert" hidden></div>
-  <div class="tabs" role="tablist"><button role="tab" id="tNow" aria-selected="true">Торги</button><button role="tab" id="tArc" aria-selected="false">Архив</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tNow" aria-selected="true">Торги</button><button role="tab" id="tArc" aria-selected="false">Архив</button><button role="tab" id="tFav" aria-selected="false">Закладки</button></div>
   <div class="tabs models" role="group" aria-label="Модель"><button data-m="" aria-pressed="true">Все</button><button data-m="S" aria-pressed="false">Model S</button><button data-m="X" aria-pressed="false">Model X</button></div>
   <div class="filters">
     <label><span>Аукцион</span><select id="fA"><option value="">Все</option><option>Copart</option><option>IAAI</option></select></label>
@@ -129,7 +140,7 @@ section h3{margin:0 0 8px;font-size:17px}
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 var inTg = !!(tg && tg.initData);
-var S = { lots: [], cur: 'USD', open: null, y: 0, arc: false, model: '' };
+var S = { lots: [], cur: 'USD', open: null, y: 0, tab: 'now', model: '' };
 var $ = function (id) { return document.getElementById(id); };
 var SEV = ['', 'Мелочи', 'Лёгкие', 'Средние', 'Серьёзные', 'Тяжёлые'];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -256,22 +267,80 @@ function appraisal(l, bid) {
       (l.ai.battery_eur ? '<div class="risk">Есть риск по батарее. Её замена в эту сумму не входит.</div>' : '')) +
     '<div class="muted">Растаможка не учтена.</div>';
 }
+// Закладки хранятся в облаке Telegram и видны на всех устройствах, копия лежит на самом устройстве
+var Fav = (function () {
+  var KEY = 'tesla_fav', list = [], cloud = inTg && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null, ready = !cloud, early = [];
+  function parse(t) { return String(t || '').split(',').filter(Boolean); }
+  function set(id, on) { list = list.filter(function (x) { return x !== id; }); if (on) list.unshift(id); }
+  function local() { try { localStorage.setItem(KEY, list.join(',')); } catch (e) {} }
+  // в одну запись облака входит 4096 знаков, это больше 300 лотов
+  function save() { list = list.slice(0, 300); local(); if (cloud && ready) cloud.setItem(KEY, list.join(',')); }
+  function pull() {
+    if (!ready) cloud.getItem(KEY, function (err, v) {
+      if (err || ready) return;
+      ready = true;
+      if (v || v === '') list = parse(v);
+      early.forEach(function (o) { set(o[0], o[1]); });
+      if (early.length) save(); else local();
+      showFav();
+    });
+  }
+  try { list = parse(localStorage.getItem(KEY)); } catch (e) {}
+  return {
+    has: function (id) { return list.indexOf(id) >= 0; },
+    toggle: function (id) { var on = list.indexOf(id) < 0; set(id, on); if (!ready) early.push([id, on]); save(); pull(); showFav(); },
+    pull: pull
+  };
+})();
+function favBtn(l) {
+  var on = Fav.has(l.id);
+  return '<button class="fav" data-fav="' + esc(l.id) + '" aria-pressed="' + on + '" aria-label="Закладка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>';
+}
+function favCount() { var n = S.lots.filter(function (l) { return Fav.has(l.id); }).length; $('tFav').textContent = 'Закладки' + (n ? ' ' + n : ''); }
+function showFav() {
+  document.querySelectorAll('.fav').forEach(function (b) { b.setAttribute('aria-pressed', Fav.has(b.dataset.fav)); });
+  favCount();
+  if (S.tab === 'fav' && S.checked) renderList();
+}
+document.addEventListener('click', function (e) { var b = e.target.closest('.fav'); if (b) { haptic('sel'); Fav.toggle(b.dataset.fav); } });
+function inTab(l) { return S.tab === 'fav' ? Fav.has(l.id) : isPast(l) === (S.tab === 'arc'); }
+// Фото в карточке списка: сразу грузится первое, соседние подгружаются по мере листания
+function strip(l) {
+  var n = (l.imgs || []).length;
+  if (!n) return '<div class="nophoto">Фото этого лота есть только на bid.cars</div>';
+  return '<div class="strip">' + l.imgs.map(function (_, i) { return '<div>' + (i ? '' : img(pics(l)[0], false, 'loading="lazy" alt="Фото 1"')) + '</div>'; }).join('') + '</div>' +
+    (n > 1 ? '<button class="step" data-d="-1" aria-label="Предыдущее фото" hidden>‹</button><button class="step" data-d="1" aria-label="Следующее фото">›</button><span class="pos">1/' + n + '</span>' : '');
+}
+function fill(box, i) {
+  var c = box.children[i], id = box.closest('.lot').dataset.id;
+  if (c && !c.firstChild) c.innerHTML = img(pics(S.lots.filter(function (l) { return l.id === id; })[0])[i], false, 'alt="Фото ' + (i + 1) + '"');
+}
+var nextPhoto = window.IntersectionObserver && new IntersectionObserver(function (a) {
+  a.forEach(function (e) { if (e.isIntersecting) { fill(e.target, 1); nextPhoto.unobserve(e.target); } });
+}, { threshold: .6 });
+function slide(box) {
+  var i = Math.round(box.scrollLeft / box.clientWidth) || 0, n = box.children.length, shot = box.parentNode;
+  fill(box, i); fill(box, i + 1);
+  if (n < 2) return;
+  shot.querySelector('.pos').textContent = i + 1 + '/' + n;
+  shot.querySelector('[data-d="-1"]').hidden = !i; shot.querySelector('[data-d="1"]').hidden = i === n - 1;
+}
 function renderList() {
   var a = $('fA').value, y = $('fY').value, s = $('fS').value, o = $('fO').value;
   var L = S.lots.filter(function (l) {
-    return (!S.model || (l.model || 'S') === S.model) && (!a || l.auction === a) && (!y || l.year === +y) && (!s || l.ai.severity <= +s) && isPast(l) === S.arc;
+    return (!S.model || (l.model || 'S') === S.model) && (!a || l.auction === a) && (!y || l.year === +y) && (!s || l.ai.severity <= +s) && inTab(l);
   });
-  var key = { at: function (l) { return Date.parse(l.at); }, sum: function (l) { return Calc.mid(l.sum.all); },
+  var key = { at: function (l) { var t = Date.parse(l.at); return S.tab === 'fav' && isPast(l) ? 1e14 - t : t; }, sum: function (l) { return Calc.mid(l.sum.all); },
     rep: function (l) { return Calc.mid(l.ai.repair_eur); }, km: function (l) { return l.km || 1e9; } }[o];
-  var dir = S.arc && o === 'at' ? -1 : 1;
+  var dir = S.tab === 'arc' && o === 'at' ? -1 : 1;
   L.sort(function (p, q) { return (key(p) - key(q)) * dir; });
-  $('upd').textContent = L.length + ' из ' + S.lots.filter(function (l) { return isPast(l) === S.arc && (!S.model || (l.model || 'S') === S.model); }).length + ' лотов, проверено ' +
+  $('upd').textContent = L.length + ' из ' + S.lots.filter(function (l) { return inTab(l) && (!S.model || (l.model || 'S') === S.model); }).length + ' лотов, проверено ' +
     new Date(S.checked).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   $('lots').innerHTML = L.map(function (l) {
-    return '<button class="lot' + (l.auction === 'IAAI' ? ' iaai' : '') + '" data-id="' + esc(l.id) + '"><div class="shot"><span class="auc">' + esc(l.auction) + '</span>' +
-      (l.imgs && l.imgs.length ? img(pics(l)[0], false, 'loading="lazy" alt="Фото лота"') : '<div class="nophoto">Фото этого лота есть только на bid.cars</div>') + timer(l) + '</div>' +
+    return '<div class="lot' + (l.auction === 'IAAI' ? ' iaai' : '') + '" data-id="' + esc(l.id) + '"><div class="shot"><span class="auc">' + esc(l.auction) + '</span>' +
+      strip(l) + favBtn(l) + timer(l) + '</div>' +
       (l.flood ? '<div class="flood">Утопленник: машина после наводнения</div>' : '') + (again(l) ? '<div class="again">' + esc(again(l)) + '</div>' : '') + '<div class="in">' +
-      '<div class="head"><div><h2>' + l.year + ' ' + modelName(l) + ', ' + esc(l.trim) + '</h2><div class="muted">' + km(l) + ' · ' + esc(l.loc) + '</div></div>' +
+      '<div class="head"><div><h2><button class="name">' + l.year + ' ' + modelName(l) + ', ' + esc(l.trim) + '</button></h2><div class="muted">' + km(l) + ' · ' + esc(l.loc) + '</div></div>' +
       '<div class="now"><span>' + bidName(l) + '</span><b>' + money(l.cur) + '</b></div></div>' +
       '<div class="facts"><span>' + ((l.kwh || []).length ? l.kwh.join('/') + '\u00a0кВт·ч' : 'Батарея: ?') + '</span><span>' + (l.insurer ? 'Страховая' : 'Не страховая') + '</span><span>' + esc(shortWhen(l)) + '</span></div>' +
       '<p><b class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity] + ' повреждения.</b> ' + esc(l.ai.summary) + '</p>' +
@@ -280,8 +349,10 @@ function renderList() {
       '<div><span>С ремонтом</span><b>' + range(l.sum.all) + '</b></div></div>' +
       (l.value ? (function (a) { return '<div class="cmp">' + (isPast(l) ? 'Проверка оценщика' : 'При ожидаемой ставке ' + money(l.expect)) + ': <b class="' + LEVEL_CLASS[a.level] + '">' + LEVEL[a.level].toLowerCase() + '</b>, ' + (a.max ? 'предельная ставка ' + money(a.max) : 'брать не советую') + '</div>'; })(verdict(l, l.expect)) : '') +
       '<div class="cmp">' + 
-      (l.sim ? 'Средняя за такие в 2026: <b>' + money(l.sim.mean) + '</b>' : '') + '</div></div></button>';
-  }).join('') || '<div class="empty">' + (S.arc && !S.lots.some(isPast) ? 'Здесь появятся лоты, по которым прошли торги.' : 'Под эти фильтры лотов нет. Измените модель, год или аукцион.') + '</div>';
+      (l.sim ? 'Средняя за такие в 2026: <b>' + money(l.sim.mean) + '</b>' : '') + '</div></div></div>';
+  }).join('') || '<div class="empty">' + (!S.lots.some(inTab) && S.tab !== 'now' ? (S.tab === 'fav' ? 'Закладок пока нет. Нажмите на флажок на фото, и машина появится здесь.' : 'Здесь появятся лоты, по которым прошли торги.') : 'Под эти фильтры лотов нет. Измените модель, год или аукцион.') + '</div>';
+  favCount();
+  if (nextPhoto) { nextPhoto.disconnect(); document.querySelectorAll('#lots .strip').forEach(function (b) { nextPhoto.observe(b); }); }
   tick();
 }
 function costs(l, bid) {
@@ -348,7 +419,7 @@ function openLot(id) {
   $('lot').innerHTML = (inTg ? '' : '<button class="back" id="back">Назад к списку</button>') +
     (l.imgs && l.imgs.length ? '<div class="gal" id="gal">' + pics(l, true).map(function (u, i) {
       return img(u, true, (i > 1 ? 'loading="lazy" ' : '') + 'alt="Фото ' + (i + 1) + '"'); }).join('') + '</div><div class="muted count" id="cnt">1 из ' + l.imgs.length + '</div>' : '') +
-    '<div class="top"><div><h1>' + l.year + ' ' + modelName(l) + ', ' + esc(l.trim) + '</h1><div class="muted">' + esc(l.auction) + ', лот ' + esc(l.id) + '. ' + esc(when(l)) + '</div></div></div>' + (again(l) ? '<section class="again">' + esc(again(l)) + '</section>' : '') +
+    '<div class="top"><div><h1>' + l.year + ' ' + modelName(l) + ', ' + esc(l.trim) + '</h1><div class="muted">' + esc(l.auction) + ', лот ' + esc(l.id) + '. ' + esc(when(l)) + '</div></div>' + favBtn(l) + '</div>' + (again(l) ? '<section class="again">' + esc(again(l)) + '</section>' : '') +
     (l.spec ? '<button class="link" id="spB" aria-expanded="false" aria-controls="spec">Комплектация</button><section id="spec" hidden></section>' : '') + results(l) +
     (l.flood ? '<section class="flood-box">Утопленник: машина после наводнения. Ремонт в расчёте не включает батарею, проводку и блоки.</section>' : '') +
     '<section><h3>Повреждения: <span class="' + sevClass(l.ai.severity) + '">' + SEV[l.ai.severity].toLowerCase() + '</span></h3>' + esc(l.ai.summary) +
@@ -492,15 +563,22 @@ if (inTg) {
   if (tg.isVersionAtLeast('8.0') && /^(ios|android)/.test(tg.platform)) tg.requestFullscreen();
 }
 ['fA', 'fY', 'fS', 'fO'].forEach(function (i) { $(i).onchange = function () { haptic('sel'); renderList(); }; });
-$('lots').onclick = function (e) { var b = e.target.closest('.lot'); if (b) { haptic(); openLot(b.dataset.id); } };
-function tab(arc) {
-  S.arc = arc; haptic('sel');
-  $('tNow').setAttribute('aria-selected', !arc); $('tArc').setAttribute('aria-selected', arc);
-  $('fO').options[0].textContent = arc ? 'Сначала новые' : 'Скоро торги';
+$('lots').onclick = function (e) {
+  var b = e.target.closest('.lot'), d = e.target.closest('.step');
+  if (d) { var x = d.parentNode.querySelector('.strip'); x.scrollBy({ left: d.dataset.d * x.clientWidth, behavior: 'smooth' }); return; }
+  if (b && !e.target.closest('.fav')) { haptic(); openLot(b.dataset.id); }
+};
+// scroll не всплывает, поэтому ловим его на спуске
+$('lots').addEventListener('scroll', function (e) { if (e.target.classList.contains('strip')) slide(e.target); }, true);
+function tab(t) {
+  S.tab = t; haptic('sel');
+  [['tNow', 'now'], ['tArc', 'arc'], ['tFav', 'fav']].forEach(function (x) { $(x[0]).setAttribute('aria-selected', x[1] === t); });
+  $('fO').options[0].textContent = t === 'arc' ? 'Сначала новые' : 'Скоро торги';
   renderList();
 }
-$('tNow').onclick = function () { tab(false); };
-$('tArc').onclick = function () { tab(true); };
+$('tNow').onclick = function () { tab('now'); };
+$('tArc').onclick = function () { tab('arc'); };
+$('tFav').onclick = function () { tab('fav'); };
 document.querySelectorAll('.models button').forEach(function (b) {
   b.onclick = function () {
     S.model = b.dataset.m; haptic('sel');
@@ -524,6 +602,7 @@ function load() {
   });
 }
 setInterval(function () { tick(); watchPhotos(); }, 1000);
+Fav.pull();
 load();
 </script>
 </body>
